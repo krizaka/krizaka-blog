@@ -2,7 +2,7 @@
    tables and inline styles, dark mode, one 600 px column, the Krizaka mark, a plain-text part, the CASL footer with the
    one-click unsubscribe). The workflow renders it, so the deployed function needs no React: it only fills in what is the
    reader's own (the unsubscribe token) and the sender's (the postal address, a function secret) — see
-   functions/packages/newsletter/send/newsletter.js (fillRendered). */
+   functions/shared/newsletter.js (fillRendered). */
 import { renderEmail } from "@krizaka/email";
 import { siteUrl } from "../lib/links.ts";
 

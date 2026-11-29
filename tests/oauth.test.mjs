@@ -9,7 +9,7 @@ const {
   authorizeUrl,
   resultPage,
   configured,
-} = require("../functions/packages/oauth/auth/oauth.js");
+} = require("../functions/packages/oauth/auth/oauth.generated.js");
 const { main: auth } = require("../functions/packages/oauth/auth/index.js");
 const { main: callback } = require("../functions/packages/oauth/callback/index.js");
 
