@@ -32,7 +32,12 @@ export default function RetiredPost({ locale, slug }: Readonly<{ locale: Locale;
       : shelf
         ? t.retired.linkBasics
         : t.retired.linkStory;
-  const lead = page ? t.retired.leadPage : shelf ? t.retired.leadBasics : t.retired.lead;
+  let lead = t.retired.lead;
+  if (page) {
+    lead = t.retired.leadPage;
+  } else if (shelf) {
+    lead = t.retired.leadBasics;
+  }
   return (
     <>
       <meta httpEquiv="refresh" content={`0; url=${target.href}`} />

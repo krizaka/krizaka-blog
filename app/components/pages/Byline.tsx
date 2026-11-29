@@ -31,17 +31,17 @@ export function Byline({
   const otherHref = localizedPath(otherLang, `/${section}/${otherSlug}/`);
   const author = (t.authors as Record<string, string>)[post.author] ?? post.author;
   const picture = authorPicture(post.author, 40);
+  let mark = <KrizakaLogo size={28} animated={false} />;
+  if (picture?.kind === "custom") {
+    mark = <WuSamaMark size={28} />;
+  } else if (picture?.kind === "default") {
+    /* A 40 px default picture from the org JSON, already sized on the CDN: a plain img. */
+    mark = <img src={picture.src} alt="" width={40} height={40} loading="lazy" decoding="async" />;
+  }
   return (
     <div className="bl-byline">
       <span className="bl-byline-mark" aria-hidden="true">
-        {picture?.kind === "custom" ? (
-          <WuSamaMark size={28} />
-        ) : picture?.kind === "default" ? (
-          // eslint-disable-next-line @next/next/no-img-element -- a 40 px default picture from the org JSON, already sized on the CDN
-          <img src={picture.src} alt="" width={40} height={40} loading="lazy" decoding="async" />
-        ) : (
-          <KrizakaLogo size={28} animated={false} />
-        )}
+        {mark}
       </span>
       <div className="bl-byline-text">
         <p className="bl-byline-name">

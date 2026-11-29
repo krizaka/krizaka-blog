@@ -69,8 +69,6 @@ export const chapterTranslationOf = (c: Chapter): Chapter | undefined =>
 export const nextChapter = (c: Chapter): Chapter | undefined => chaptersOf(c.locale).find((x) => x.chapter > c.chapter);
 /** The chapter before it, in reading order (none on the first). */
 export const previousChapter = (c: Chapter): Chapter | undefined =>
-  chaptersOf(c.locale)
-    .filter((x) => x.chapter < c.chapter)
-    .at(-1);
+  chaptersOf(c.locale).findLast((x) => x.chapter < c.chapter);
 /** A chapter's number as the screens show it: 01, 02… */
 export const chapterNumber = (n: number): string => String(n).padStart(2, "0");

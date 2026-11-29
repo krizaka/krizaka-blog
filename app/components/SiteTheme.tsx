@@ -22,7 +22,8 @@ export function useSiteTheme() {
     () => globalThis.matchMedia(DARK_QUERY).matches,
     () => true,
   );
-  const theme: "dark" | "light" = mode === "system" ? (systemDark ? "dark" : "light") : mode;
+  const systemTheme: "dark" | "light" = systemDark ? "dark" : "light";
+  const theme: "dark" | "light" = mode === "system" ? systemTheme : mode;
   const toggleTheme = useCallback(() => setMode(theme === "dark" ? "light" : "dark"), [theme, setMode]);
   return { theme, toggleTheme };
 }

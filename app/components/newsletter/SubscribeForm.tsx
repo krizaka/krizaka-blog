@@ -18,7 +18,12 @@ import CaptchaWidget, { CAPTCHA_SITE_KEY } from "./CaptchaWidget";
 import "./newsletter.css";
 
 type Status = "idle" | "sending" | "sent" | "error";
-export const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
+export const EMAIL = /^[^\s@<>()",;:]+@(?:[^\s@<>()",;:.]+\.)+[^\s@<>()",;:.]{2,}$/;
+const SUBSCRIBE_ERROR_KEYS: Record<string, "email" | "captcha" | "unavailable"> = {
+  invalid: "email",
+  captcha: "captcha",
+  unavailable: "unavailable",
+};
 export const SUBSCRIBE_URL = "/api/newsletter/subscribe";
 
 export function SubscribeForm({ id = "nl" }: Readonly<{ id?: string }>) {
@@ -61,15 +66,7 @@ export function SubscribeForm({ id = "nl" }: Readonly<{ id?: string }>) {
       setStatus("error");
       setCaptcha(null);
       setCaptchaKey((k) => k + 1);
-      setError(
-        body.error === "invalid"
-          ? n.errors.email
-          : body.error === "captcha"
-            ? n.errors.captcha
-            : body.error === "unavailable"
-              ? n.errors.unavailable
-              : n.errors.other,
-      );
+      setError(n.errors[SUBSCRIBE_ERROR_KEYS[body.error ?? ""] ?? "other"]);
     } catch {
       setStatus("error");
       setError(n.errors.other);

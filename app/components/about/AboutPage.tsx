@@ -45,7 +45,7 @@ export function AboutPage({ locale }: Readonly<{ locale: Locale }>) {
   const a = getDictionary(locale).about;
   const [opening, ...rest] = a.body;
   const path = rest.slice(0, -1);
-  const mission = rest[rest.length - 1];
+  const mission = rest.at(-1);
   const [beforeLab, afterLab] = a.labNote.split("{lab}");
   const [notePage] = a.notes;
 
