@@ -22,11 +22,13 @@ declare global {
   }
 }
 
+const turnstileApi = (): Turnstile | undefined => (globalThis as typeof globalThis & Window).turnstile;
+
 const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 let loading: Promise<void> | null = null;
 
 function loadScript(): Promise<void> {
-  if (window.turnstile) return Promise.resolve();
+  if (turnstileApi()) return Promise.resolve();
   loading ??= new Promise<void>((resolve, reject) => {
     const s = document.createElement("script");
     s.src = SCRIPT;
@@ -60,9 +62,10 @@ export default function CaptchaWidget({
     let id: string | null = null;
     let cancelled = false;
     const mount = () => {
-      if (cancelled || !window.turnstile) return;
-      if (id) window.turnstile.remove(id);
-      id = window.turnstile.render(el, {
+      const ts = turnstileApi();
+      if (cancelled || !ts) return;
+      if (id) ts.remove(id);
+      id = ts.render(el, {
         sitekey: CAPTCHA_SITE_KEY,
         // Invisible unless Cloudflare needs the visitor to act (then the box appears in place).
         appearance: "interaction-only",
@@ -94,7 +97,8 @@ export default function CaptchaWidget({
       cancelled = true;
       stopWaiting();
       watcher?.disconnect();
-      if (id && window.turnstile) window.turnstile.remove(id);
+      const ts = turnstileApi();
+      if (id && ts) ts.remove(id);
     };
   }, [language, onToken]);
 

@@ -20,8 +20,8 @@ export function ShareBar({ url, title }: Readonly<{ url: string; title: string }
 
   useEffect(() => {
     if (!copied) return;
-    const id = window.setTimeout(() => setCopied(false), 2500);
-    return () => window.clearTimeout(id);
+    const id = globalThis.setTimeout(() => setCopied(false), 2500);
+    return () => globalThis.clearTimeout(id);
   }, [copied]);
 
   const share = async () => {
@@ -37,7 +37,7 @@ export function ShareBar({ url, title }: Readonly<{ url: string; title: string }
       await navigator.clipboard.writeText(url);
       setCopied(true);
     } catch {
-      window.prompt(e.copyFallback, url);
+      globalThis.prompt(e.copyFallback, url);
     }
   };
 

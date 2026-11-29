@@ -41,12 +41,12 @@ export function pagesToMeasure(postsDir) {
 
 /** Runs in the page: observes LCP and layout shifts (those without recent input) until read. */
 const observe = () => {
-  window.__vitals = { lcp: 0, cls: 0 };
+  globalThis.__vitals = { lcp: 0, cls: 0 };
   new PerformanceObserver((list) => {
-    for (const e of list.getEntries()) window.__vitals.lcp = e.startTime;
+    for (const e of list.getEntries()) globalThis.__vitals.lcp = e.startTime;
   }).observe({ type: "largest-contentful-paint", buffered: true });
   new PerformanceObserver((list) => {
-    for (const e of list.getEntries()) if (!e.hadRecentInput) window.__vitals.cls += e.value;
+    for (const e of list.getEntries()) if (!e.hadRecentInput) globalThis.__vitals.cls += e.value;
   }).observe({ type: "layout-shift", buffered: true });
 };
 
@@ -66,7 +66,7 @@ async function main() {
       await page.addInitScript(observe);
       await page.goto(`${base}${path}`, { waitUntil: "load" });
       await page.waitForTimeout(BUDGET.settleMs);
-      const metrics = await page.evaluate(() => window.__vitals);
+      const metrics = await page.evaluate(() => globalThis.__vitals);
       console.log(`${path}  LCP ${Math.round(metrics.lcp)} ms  CLS ${metrics.cls.toFixed(3)}`);
       problems.push(...vitalsProblems(path, metrics));
       await context.close();

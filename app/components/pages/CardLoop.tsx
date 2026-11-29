@@ -16,14 +16,14 @@ export function CardLoop({ mp4, webm }: Readonly<{ mp4: string; webm: string }>)
     const video = ref.current;
     const card = video?.closest(".bl-card");
     if (!video || !card) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
     const play = () => {
       setWanted(true);
       void video.play().catch(() => undefined);
     };
     const pause = () => video.pause();
-    if (window.matchMedia("(hover: hover)").matches) {
+    if (globalThis.matchMedia("(hover: hover)").matches) {
       card.addEventListener("pointerenter", play);
       card.addEventListener("pointerleave", pause);
       card.addEventListener("focusin", play);

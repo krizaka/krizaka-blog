@@ -30,7 +30,7 @@ export function ClipPlayer({
     const v = ref.current;
     if (!v) return;
     v.muted = true;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const calm = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
     const io = new IntersectionObserver(
       ([e]) => {
         if (calm.matches) return;
