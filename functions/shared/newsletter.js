@@ -237,7 +237,7 @@ class ListFull extends Error {
     calls, so no idle timer ever fires). These actions are rare; one short connection per statement is the right size. */
 function connect(env) {
   const { Client } = require("pg");
-  const ca = configured(env.DATABASE_CA_CERT) ? env.DATABASE_CA_CERT.replaceAll("\\n", "\n") : undefined;
+  const ca = configured(env.DATABASE_CA_CERT) ? env.DATABASE_CA_CERT.replaceAll(String.raw`\n`, "\n") : undefined;
   const url = new URL(env.DATABASE_URL);
   url.searchParams.delete("sslmode");
   return async (text, params = []) => {
