@@ -5,7 +5,7 @@
    claims the post (so the real send still happens once, later).
    Called by the Newsletter workflow (scripts/newsletter-send.mjs) once the post is live. The row newsletter_posts(slug)
    is the lock: a post is sent once, whatever calls this again. Answers {sent, failed, total} or {already: true}. */
-const nl = require("./newsletter.js");
+const nl = require("./newsletter.generated.js");
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_HTML = 200_000;

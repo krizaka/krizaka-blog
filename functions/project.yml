@@ -12,7 +12,7 @@ packages:
         web: true
   # The newsletter (double opt-in): /api/newsletter/subscribe, /confirm, /unsubscribe, /send. Signed links, a small
   # table on the Postgres cluster, Mailgun to send; nothing stored before the confirmation
-  # (functions/packages/newsletter/subscribe/newsletter.js).
+  # (functions/shared/newsletter.js).
   - name: newsletter
     environment:
       MAIL_API_KEY: ${MAIL_API_KEY}

@@ -13,11 +13,12 @@ const {
 const { main: auth } = require("../functions/packages/oauth/auth/index.js");
 const { main: callback } = require("../functions/packages/oauth/callback/index.js");
 
-test("the two copies of the handshake are identical", async () => {
+test("the two copies of the handshake are the generated ones of functions/shared/oauth.js", async () => {
   const { readFileSync } = await import("node:fs");
-  const a = readFileSync(new URL("../functions/packages/oauth/auth/oauth.js", import.meta.url), "utf8");
-  const b = readFileSync(new URL("../functions/packages/oauth/callback/oauth.js", import.meta.url), "utf8");
-  assert.equal(a, b);
+  const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+  const source = read("../functions/shared/oauth.js");
+  assert.ok(read("../functions/packages/oauth/auth/oauth.generated.js").endsWith(source));
+  assert.ok(read("../functions/packages/oauth/callback/oauth.generated.js").endsWith(source));
 });
 test("a state signed with the secret is accepted while fresh, refused when forged, foreign or old", () => {
   const s = makeState("secret", 1_000_000);

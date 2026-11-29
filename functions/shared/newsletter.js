@@ -1,5 +1,5 @@
 /* The blog's newsletter, as small functions shared by the three actions (subscribe, confirm, unsubscribe) and by the
-   new-post sender (scripts/newsletter-send.mjs). Copied next to each action, identical (tests/newsletter.test.mjs).
+   new-post sender (scripts/newsletter-send.mjs). Source of the copies generated next to each action (scripts/bundle-functions.mjs).
 
    Double opt-in, with nothing stored before the confirmation: the form sends a signed, expiring token by e-mail; only
    the click on it writes the address to the list (table newsletter_subscribers, database krizaka_newsletter on the
@@ -61,7 +61,8 @@ function readToken(token, purpose, secret, now = Date.now()) {
 const localePrefix = (locale) => (locale === "fr" ? "/fr" : "");
 const pageUrl = (locale, path) => `${SITE}${localePrefix(locale)}${path}`;
 /** An action link. `l` (the language) only chooses the page an expired link lands on; the token carries the rest. */
-const actionUrl = (action, token, locale) => `${SITE}/api/newsletter/${action}?t=${encodeURIComponent(token)}${locale === "fr" ? "&l=fr" : ""}`;
+const actionUrl = (action, token, locale) =>
+  `${SITE}/api/newsletter/${action}?t=${encodeURIComponent(token)}${locale === "fr" ? "&l=fr" : ""}`;
 
 /* The words of the e-mails. They live here, not in messages/*.json, because the functions are deployed alone. */
 /** « on 2026-01-01 » when the consent date is known, nothing otherwise. */
@@ -69,37 +70,56 @@ const dateClause = (date, joiner) => (date ? `${joiner}${date}` : "");
 const WORDS = {
   en: {
     confirmSubject: "Confirm your subscription to the Krizaka blog",
-    confirmBody: (link) => `Hello,\n\nSomeone, probably you, asked to receive the new posts of the Krizaka blog (blog.krizaka.com) at this address.\n\nTo confirm, open this link (valid for 48 hours):\n${link}\n\nIf it wasn't you, ignore this e-mail: nothing was recorded, and you won't hear from us again.\n\nOussama`,
+    confirmBody: (link) =>
+      `Hello,\n\nSomeone, probably you, asked to receive the new posts of the Krizaka blog (blog.krizaka.com) at this address.\n\nTo confirm, open this link (valid for 48 hours):\n${link}\n\nIf it wasn't you, ignore this e-mail: nothing was recorded, and you won't hear from us again.\n\nOussama`,
     postSubject: (title) => `New on the Krizaka blog: ${title}`,
     postBody: (title, description, link) => `${title}\n\n${description}\n\nRead it: ${link}\n\nOussama`,
-    why: (date) => `You receive this e-mail because you subscribed to the new posts of blog.krizaka.com${dateClause(date, " on ")} and confirmed it.`,
-    whyConfirm: "You receive this e-mail because this address was entered in the subscription form of blog.krizaka.com.",
+    why: (date) =>
+      `You receive this e-mail because you subscribed to the new posts of blog.krizaka.com${dateClause(date, " on ")} and confirmed it.`,
+    whyConfirm:
+      "You receive this e-mail because this address was entered in the subscription form of blog.krizaka.com.",
     unsubscribe: (link) => `Unsubscribe in one click: ${link}`,
     privacy: `What we keep and why: ${SITE}/newsletter/`,
-    sender: (address) => `Sent by Technologies Krizaka Inc. (Krizaka), ${address}. Contact: https://www.krizaka.com/contact`,
+    sender: (address) =>
+      `Sent by Technologies Krizaka Inc. (Krizaka), ${address}. Contact: https://www.krizaka.com/contact`,
   },
   fr: {
     confirmSubject: "Confirmez votre inscription au blogue Krizaka",
-    confirmBody: (link) => `Bonjour,\n\nQuelqu'un, sans doute vous, a demandé à recevoir les nouveaux billets du blogue Krizaka (blog.krizaka.com) à cette adresse.\n\nPour confirmer, ouvrez ce lien (valable 48 heures) :\n${link}\n\nSi ce n'était pas vous, ignorez ce courriel : rien n'a été enregistré, et vous n'entendrez plus parler de nous.\n\nOussama`,
+    confirmBody: (link) =>
+      `Bonjour,\n\nQuelqu'un, sans doute vous, a demandé à recevoir les nouveaux billets du blogue Krizaka (blog.krizaka.com) à cette adresse.\n\nPour confirmer, ouvrez ce lien (valable 48 heures) :\n${link}\n\nSi ce n'était pas vous, ignorez ce courriel : rien n'a été enregistré, et vous n'entendrez plus parler de nous.\n\nOussama`,
     postSubject: (title) => `Nouveau sur le blogue Krizaka : ${title}`,
     postBody: (title, description, link) => `${title}\n\n${description}\n\nLe lire : ${link}\n\nOussama`,
-    why: (date) => `Vous recevez ce courriel parce que vous vous êtes inscrit aux nouveaux billets de blog.krizaka.com${dateClause(date, " le ")} et que vous l'avez confirmé.`,
-    whyConfirm: "Vous recevez ce courriel parce que cette adresse a été saisie dans le formulaire d'inscription de blog.krizaka.com.",
+    why: (date) =>
+      `Vous recevez ce courriel parce que vous vous êtes inscrit aux nouveaux billets de blog.krizaka.com${dateClause(date, " le ")} et que vous l'avez confirmé.`,
+    whyConfirm:
+      "Vous recevez ce courriel parce que cette adresse a été saisie dans le formulaire d'inscription de blog.krizaka.com.",
     unsubscribe: (link) => `Se désinscrire en un clic : ${link}`,
     privacy: `Ce que nous gardons et pourquoi : ${SITE}/fr/newsletter/`,
-    sender: (address) => `Envoyé par Technologies Krizaka Inc. (Krizaka), ${address}. Contact : https://www.krizaka.com/fr/contact`,
+    sender: (address) =>
+      `Envoyé par Technologies Krizaka Inc. (Krizaka), ${address}. Contact : https://www.krizaka.com/fr/contact`,
   },
 };
 
-const senderAddress = (env) => (configured(env.MAIL_SENDER_ADDRESS) ? env.MAIL_SENDER_ADDRESS.trim() : "Montréal (Québec), Canada");
+const senderAddress = (env) =>
+  configured(env.MAIL_SENDER_ADDRESS) ? env.MAIL_SENDER_ADDRESS.trim() : "Montréal (Québec), Canada";
 
 /** The footer every e-mail carries (CASL: who sends, how to reach them, why you get it, how to stop). */
 function footer(locale, env, { why, unsubscribeLink }) {
   const w = WORDS[locale];
-  return ["", "—", why, unsubscribeLink ? w.unsubscribe(unsubscribeLink) : null, w.privacy, w.sender(senderAddress(env))].filter((l) => l !== null).join("\n");
+  return [
+    "",
+    "—",
+    why,
+    unsubscribeLink ? w.unsubscribe(unsubscribeLink) : null,
+    w.privacy,
+    w.sender(senderAddress(env)),
+  ]
+    .filter((l) => l !== null)
+    .join("\n");
 }
 
-const escapeHtml = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const escapeHtml = (s) =>
+  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 /** A plain HTML version of a text e-mail: paragraphs, links clickable. No image, no tracking pixel. */
 function toHtml(text) {
   const link = (s) => escapeHtml(s).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1">$1</a>');
@@ -119,7 +139,12 @@ function confirmationEmail({ email, locale }, env, now = Date.now(), rendered = 
   const link = actionUrl("confirm", token, locale);
   const mail = rendered?.[locale];
   if (mail) {
-    const fill = (text, html) => text.split(CONFIRM_TOKEN).join(encodeURIComponent(token)).split(SENDER_ADDRESS).join(html ? escapeHtml(senderAddress(env)) : senderAddress(env));
+    const fill = (text, html) =>
+      text
+        .split(CONFIRM_TOKEN)
+        .join(encodeURIComponent(token))
+        .split(SENDER_ADDRESS)
+        .join(html ? escapeHtml(senderAddress(env)) : senderAddress(env));
     return { to: email, subject: mail.subject, text: fill(mail.text, false), html: fill(mail.html, true) };
   }
   const text = `${w.confirmBody(link)}\n${footer(locale, env, { why: w.whyConfirm })}`;
@@ -131,7 +156,12 @@ function confirmationEmail({ email, locale }, env, now = Date.now(), rendered = 
 const UNSUBSCRIBE_TOKEN = "__UNSUBSCRIBE_TOKEN__";
 const SENDER_ADDRESS = "__SENDER_ADDRESS__";
 /** The rendered e-mail of a reader: the placeholders replaced (HTML: the address escaped, the token URL-safe by nature). */
-const fillRendered = (text, { token, address }, html) => text.split(UNSUBSCRIBE_TOKEN).join(encodeURIComponent(token)).split(SENDER_ADDRESS).join(html ? escapeHtml(address) : address);
+const fillRendered = (text, { token, address }, html) =>
+  text
+    .split(UNSUBSCRIBE_TOKEN)
+    .join(encodeURIComponent(token))
+    .split(SENDER_ADDRESS)
+    .join(html ? escapeHtml(address) : address);
 
 function newPostEmail({ email, locale, consentedAt }, post, env) {
   const w = WORDS[locale];
@@ -141,22 +171,41 @@ function newPostEmail({ email, locale, consentedAt }, post, env) {
   /* The designed e-mail, rendered by the workflow with @krizaka/email: the cover, the button, dark mode, a plain-text part. */
   if (typeof post.html === "string" && typeof post.text === "string") {
     const reader = { token, address: senderAddress(env) };
-    return { to: email, subject: typeof post.subject === "string" && post.subject ? post.subject : w.postSubject(post.title), text: fillRendered(post.text, reader, false), html: fillRendered(post.html, reader, true), headers };
+    return {
+      to: email,
+      subject: typeof post.subject === "string" && post.subject ? post.subject : w.postSubject(post.title),
+      text: fillRendered(post.text, reader, false),
+      html: fillRendered(post.html, reader, true),
+      headers,
+    };
   }
   const text = `${w.postBody(post.title, post.description, post.url)}\n${footer(locale, env, { why: w.why(consentedAt ? String(consentedAt).slice(0, 10) : ""), unsubscribeLink })}`;
   return { to: email, subject: w.postSubject(post.title), text, html: toHtml(text), headers };
 }
 
 /* ---- Mailgun (sending only), through fetch (no SDK) ---- */
-const api = (env) => (configured(env.MAIL_API_URL) ? env.MAIL_API_URL.trim() : "https://api.mailgun.net").replace(/\/$/, "");
+const api = (env) =>
+  (configured(env.MAIL_API_URL) ? env.MAIL_API_URL.trim() : "https://api.mailgun.net").replace(/\/$/, "");
 const auth = (env) => `Basic ${Buffer.from("api:" + env.MAIL_API_KEY).toString("base64")}`;
-const mailConfigured = (env) => ["MAIL_API_KEY", "MAIL_DOMAIN", "MAIL_FROM", "MAIL_TOKEN_SECRET"].every((k) => configured(env[k]));
+const mailConfigured = (env) =>
+  ["MAIL_API_KEY", "MAIL_DOMAIN", "MAIL_FROM", "MAIL_TOKEN_SECRET"].every((k) => configured(env[k]));
 const dbConfigured = (env) => configured(env.DATABASE_URL);
 
 async function sendEmail(message, env, fetchImpl = fetch) {
-  const form = new URLSearchParams({ from: env.MAIL_FROM, to: message.to, subject: message.subject, text: message.text, html: message.html, "o:tracking": "no" });
+  const form = new URLSearchParams({
+    from: env.MAIL_FROM,
+    to: message.to,
+    subject: message.subject,
+    text: message.text,
+    html: message.html,
+    "o:tracking": "no",
+  });
   for (const [k, v] of Object.entries(message.headers ?? {})) form.set(`h:${k}`, v);
-  const res = await fetchImpl(`${api(env)}/v3/${env.MAIL_DOMAIN}/messages`, { method: "POST", headers: { Authorization: auth(env), "Content-Type": "application/x-www-form-urlencoded" }, body: form.toString() });
+  const res = await fetchImpl(`${api(env)}/v3/${env.MAIL_DOMAIN}/messages`, {
+    method: "POST",
+    headers: { Authorization: auth(env), "Content-Type": "application/x-www-form-urlencoded" },
+    body: form.toString(),
+  });
   if (!res.ok) throw new Error(`mail ${res.status}`);
 }
 
@@ -192,7 +241,12 @@ function connect(env) {
   const url = new URL(env.DATABASE_URL);
   url.searchParams.delete("sslmode");
   return async (text, params = []) => {
-    const client = new Client({ connectionString: url.toString(), connectionTimeoutMillis: 8_000, statement_timeout: STATEMENT_TIMEOUT_MS, ssl: ca ? { ca, rejectUnauthorized: true } : { rejectUnauthorized: true } });
+    const client = new Client({
+      connectionString: url.toString(),
+      connectionTimeoutMillis: 8_000,
+      statement_timeout: STATEMENT_TIMEOUT_MS,
+      ssl: ca ? { ca, rejectUnauthorized: true } : { rejectUnauthorized: true },
+    });
     await client.connect();
     try {
       return (await client.query(text, params)).rows;
@@ -219,7 +273,9 @@ async function addSubscriber(sql, { email, locale }, now = new Date(), max = MAX
   if (rows.length === 0) throw new ListFull();
   const [{ inserted, before }] = rows;
   if (inserted && Number(before) + 1 === Math.ceil(max * ALERT_RATIO))
-    console.error(`newsletter: ALERT the list reached ${Math.round(ALERT_RATIO * 100)} % of its ceiling (${Number(before) + 1} of ${max})`);
+    console.error(
+      `newsletter: ALERT the list reached ${Math.round(ALERT_RATIO * 100)} % of its ceiling (${Number(before) + 1} of ${max})`,
+    );
 }
 
 /** Removes a subscriber: nothing is kept about someone who left. Already gone is fine (a link clicked twice). */
@@ -230,12 +286,19 @@ async function removeSubscriber(sql, email) {
 /** Every confirmed subscriber: [{ email, locale, consentedAt }]. */
 async function listSubscribers(sql) {
   const rows = await sql("select email, locale, consented_at from newsletter_subscribers order by consented_at");
-  return rows.map((r) => ({ email: r.email, locale: pickLocale(r.locale), consentedAt: r.consented_at instanceof Date ? r.consented_at.toISOString() : String(r.consented_at) }));
+  return rows.map((r) => ({
+    email: r.email,
+    locale: pickLocale(r.locale),
+    consentedAt: r.consented_at instanceof Date ? r.consented_at.toISOString() : String(r.consented_at),
+  }));
 }
 
 /** Claims a post for sending: true the first time only (the primary key is the lock — never sent twice). */
 async function claimPost(sql, slug) {
-  const rows = await sql("insert into newsletter_posts (slug) values ($1) on conflict (slug) do nothing returning slug", [slug]);
+  const rows = await sql(
+    "insert into newsletter_posts (slug) values ($1) on conflict (slug) do nothing returning slug",
+    [slug],
+  );
   return rows.length === 1;
 }
 
@@ -245,7 +308,11 @@ async function releasePost(sql, slug) {
 }
 
 async function recordSent(sql, slug, sent, failed) {
-  await sql("update newsletter_posts set sent = $2, failed = $3, finished_at = now() where slug = $1", [slug, sent, failed]);
+  await sql("update newsletter_posts set sent = $2, failed = $3, finished_at = now() where slug = $1", [
+    slug,
+    sent,
+    failed,
+  ]);
 }
 
 /** Sends a post to every subscriber, in their language when it exists in it; one failure does not stop the others. */
@@ -274,16 +341,63 @@ const sameSecret = (given, expected) => {
 
 /** The CAPTCHA is Cloudflare Turnstile, checked by @krizaka/rate-limit/turnstile (bundled next to the subscribe action:
     scripts/bundle-functions.mjs); only its configuration is read here. */
-const captchaConfigured = (env) => env.ABUSE_CAPTCHA_PROVIDER?.trim().toLowerCase() === "turnstile" && configured(env.ABUSE_CAPTCHA_SECRET_KEY);
+const captchaConfigured = (env) =>
+  env.ABUSE_CAPTCHA_PROVIDER?.trim().toLowerCase() === "turnstile" && configured(env.ABUSE_CAPTCHA_SECRET_KEY);
 
 /** The visitor's address as the platform forwards it (first hop), or "". */
-const clientIp = (args) => String(args?.__ow_headers?.["x-forwarded-for"] ?? "").split(",")[0].trim();
-const json = (statusCode, body) => ({ statusCode, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }, body: JSON.stringify(body) });
-const redirect = (location) => ({ statusCode: 303, headers: { Location: location, "Cache-Control": "no-store" }, body: "" });
+const clientIp = (args) =>
+  String(args?.__ow_headers?.["x-forwarded-for"] ?? "")
+    .split(",")[0]
+    .trim();
+const json = (statusCode, body) => ({
+  statusCode,
+  headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  body: JSON.stringify(body),
+});
+const redirect = (location) => ({
+  statusCode: 303,
+  headers: { Location: location, "Cache-Control": "no-store" },
+  body: "",
+});
 
 module.exports = {
-  SITE, LOCALES, CONFIRM_TTL_MS, configured, normalizeEmail, validEmail, pickLocale, makeToken, readToken, pageUrl, actionUrl,
-  confirmationEmail, newPostEmail, UNSUBSCRIBE_TOKEN, SENDER_ADDRESS, CONFIRM_TOKEN, footer, toHtml, sendEmail, mailConfigured, dbConfigured, connect, addSubscriber, listFull, ListFull, MAX_SUBSCRIBERS, STATEMENT_TIMEOUT_MS,
-  removeSubscriber, listSubscribers, claimPost, releasePost, recordSent, sendPostToAll, sameSecret,
-  captchaConfigured, clientIp, json, redirect, WORDS,
+  SITE,
+  LOCALES,
+  CONFIRM_TTL_MS,
+  configured,
+  normalizeEmail,
+  validEmail,
+  pickLocale,
+  makeToken,
+  readToken,
+  pageUrl,
+  actionUrl,
+  confirmationEmail,
+  newPostEmail,
+  UNSUBSCRIBE_TOKEN,
+  SENDER_ADDRESS,
+  CONFIRM_TOKEN,
+  footer,
+  toHtml,
+  sendEmail,
+  mailConfigured,
+  dbConfigured,
+  connect,
+  addSubscriber,
+  listFull,
+  ListFull,
+  MAX_SUBSCRIBERS,
+  STATEMENT_TIMEOUT_MS,
+  removeSubscriber,
+  listSubscribers,
+  claimPost,
+  releasePost,
+  recordSent,
+  sendPostToAll,
+  sameSecret,
+  captchaConfigured,
+  clientIp,
+  json,
+  redirect,
+  WORDS,
 };

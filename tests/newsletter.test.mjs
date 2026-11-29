@@ -76,10 +76,11 @@ function fakeFetch(answers = {}) {
 }
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
-test("every copy of the newsletter code is identical", () => {
+test("every copy of the newsletter code is the generated one of functions/shared/newsletter.js", () => {
   const read = (a) =>
-    readFileSync(new URL(`../functions/packages/newsletter/${a}/newsletter.js`, import.meta.url), "utf8");
-  for (const a of ["confirm", "unsubscribe", "send"]) assert.equal(read(a), read("subscribe"), a);
+    readFileSync(new URL(`../functions/packages/newsletter/${a}/newsletter.generated.js`, import.meta.url), "utf8");
+  const source = readFileSync(new URL("../functions/shared/newsletter.js", import.meta.url), "utf8");
+  for (const a of ["confirm", "unsubscribe", "send", "subscribe"]) assert.ok(read(a).endsWith(source), a);
 });
 
 test("a confirm token is accepted while fresh, refused when forged, expired or used for another purpose", () => {
@@ -762,7 +763,7 @@ test("the subscribe action checks the CAPTCHA with @krizaka/rate-limit/turnstile
   // No second copy of the siteverify call in the functions.
   for (const a of ["subscribe", "confirm", "unsubscribe", "send"]) {
     assert.doesNotMatch(
-      readFileSync(new URL(`../functions/packages/newsletter/${a}/newsletter.js`, import.meta.url), "utf8"),
+      readFileSync(new URL(`../functions/packages/newsletter/${a}/newsletter.generated.js`, import.meta.url), "utf8"),
       /siteverify/,
     );
   }

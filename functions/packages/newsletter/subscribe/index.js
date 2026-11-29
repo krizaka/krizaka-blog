@@ -1,7 +1,7 @@
 /* POST /api/newsletter/subscribe {email, locale, captchaToken, website} — checks the CAPTCHA, then e-mails a signed
    confirmation link. Nothing is stored here: the address joins the list only when the link is opened (double opt-in).
    The answer is the same whether the address is new or already subscribed (nobody learns who is on the list). */
-const nl = require("./newsletter.js");
+const nl = require("./newsletter.generated.js");
 const designed = require("./confirmation-emails.json"); // @krizaka/email, rendered once per language (scripts/bundle-functions.mjs)
 
 /** True when Turnstile accepts the token (fails closed). The library is an ES module bundled next to this file; a
