@@ -306,7 +306,7 @@ test("the foot's previous and next are the neighbours in reading order, in the c
   const lib = readFileSync(join(root, "lib/chapters.ts"), "utf8");
   assert.match(
     lib,
-    /previousChapter = \(c: Chapter\)[^;]*chaptersOf\(c\.locale\)\s*\.filter\(\(x\) => x\.chapter < c\.chapter\)\s*\.at\(-1\)/,
+    /previousChapter = \(c: Chapter\)[^;]*chaptersOf\(c\.locale\)\s*\.findLast\(\(x\) => x\.chapter < c\.chapter\)/,
   );
   assert.match(
     lib,

@@ -2,7 +2,7 @@
    scripts/gen-favicon.mjs keeps the same function for the mark (tests/og.test.mjs checks they agree). */
 /** `hsl(208 46% 45%)` or `hsl(0 0% 100% / 0.1)` → `#rrggbb` / `rgba(…)`: the renderer of the mark reads neither. */
 export function hslToCss(hsl: string): string {
-  const m = hsl.match(/hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*(?:\/\s*([\d.]+))?\s*\)/);
+  const m = /hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*(?:\/\s*([\d.]+)\s*)?\)/.exec(hsl);
   if (!m) return hsl;
   const [h, s, l] = [Number(m[1]), Number(m[2]) / 100, Number(m[3]) / 100];
   const k = (n: number) => (n + h / 30) % 12;

@@ -56,7 +56,8 @@ export function SaveChapter({ url }: Readonly<{ url: string }>) {
   if (state.status === "unsupported") return null;
   const saved = state.saved.includes(url);
   const saving = state.status === "saving";
-  const label = saving ? t.offline.saving : t.offline[saved ? "remove" : "save"];
+  const offlineActionKey = saved ? "remove" : "save";
+  const label = saving ? t.offline.saving : t.offline[offlineActionKey];
   return (
     <div className="bl-offline">
       <OfflineButton

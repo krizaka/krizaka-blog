@@ -58,7 +58,8 @@ export async function ogImage(locale: Locale, title?: string, tags: string[] = [
   const t = getDictionary(locale);
   const picture = await coverOf(coverId);
   const heading = title ?? t.site.tagline;
-  const size = heading.length > 90 ? 54 : heading.length > 60 ? 62 : 72;
+  const mediumHeadingSize = heading.length > 60 ? 62 : 72;
+  const size = heading.length > 90 ? 54 : mediumHeadingSize;
   const names = t.tags.names as Record<string, string>;
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", padding: 20, background: c.border }}>

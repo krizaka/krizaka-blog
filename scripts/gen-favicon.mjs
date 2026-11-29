@@ -14,7 +14,7 @@ import { KrizakaLogo } from "@krizaka/ui";
 import { values } from "@krizaka/tokens";
 
 export function hslToCss(hsl) {
-  const m = hsl.match(/hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*(?:\/\s*([\d.]+))?\s*\)/);
+  const m = /hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*(?:\/\s*([\d.]+)\s*)?\)/.exec(hsl);
   if (!m) return hsl;
   const [h, s, l] = [Number(m[1]), Number(m[2]) / 100, Number(m[3]) / 100];
   const k = (n) => (n + h / 30) % 12;

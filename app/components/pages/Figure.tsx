@@ -23,7 +23,8 @@ export function Figure({
   const m = mediaOf(id);
   if (m.kind !== "image") throw new Error(`media "${id}" is a clip, use <Clip>`);
   const srcs = [...m.srcs].sort((a, b) => a.w - b.w);
-  const best = srcs[srcs.length - 1];
+  const best = srcs.at(-1);
+  if (!best) throw new Error(`media "${id}" has no image size`);
   return (
     <figure className="bl-figure">
       <LazyImg

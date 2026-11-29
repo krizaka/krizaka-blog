@@ -30,13 +30,12 @@ export function rss(locale: Locale, entries: FeedEntry[]): string {
   const items = entries
     .map(({ item: p, path }) => {
       const url = absoluteUrl(locale, path);
-      return `    <item>\n      <title>${esc(p.title)}</title>\n      <link>${url}</link>\n      <guid isPermaLink="true">${url}</guid>\n      <pubDate>${new Date(publishedTime(p)).toUTCString()}</pubDate>\n      <description>${esc(p.description)}</description>\n${filesOf(
-        locale,
-        p,
-      )
+      const enclosures = filesOf(locale, p)
         .filter((f) => f.format === "epub")
         .map((f) => `      <enclosure url="${f.url}" length="${f.bytes}" type="${MIME[f.format]}"/>\n`)
-        .join("")}${p.tags.map((c) => `      <category>${esc(c)}</category>`).join("\n")}\n    </item>`;
+        .join("");
+      const categories = p.tags.map((c) => `      <category>${esc(c)}</category>`).join("\n");
+      return `    <item>\n      <title>${esc(p.title)}</title>\n      <link>${url}</link>\n      <guid isPermaLink="true">${url}</guid>\n      <pubDate>${new Date(publishedTime(p)).toUTCString()}</pubDate>\n      <description>${esc(p.description)}</description>\n${enclosures}${categories}\n    </item>`;
     })
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>${esc(t.site.name)}</title>\n    <link>${absoluteUrl(locale, "/")}</link>\n    <description>${esc(t.site.description)}</description>\n    <language>${locale === "en" ? "en" : "fr-CA"}</language>\n    <atom:link href="${SITE_URL}${prefix(locale)}/feed.xml" rel="self" type="application/rss+xml"/>\n${items}\n  </channel>\n</rss>\n`;
@@ -49,14 +48,11 @@ export function atom(locale: Locale, feed: FeedEntry[]): string {
     .map(({ item: p, path }) => {
       const url = absoluteUrl(locale, path);
       const author = (t.authors as Record<string, string>)[p.author] ?? p.author;
-      return `  <entry>\n    <title>${esc(p.title)}</title>\n    <link href="${url}"/>\n    <id>${url}</id>\n    <published>${published(p)}</published>\n    <updated>${iso(p.updated ?? p.date)}</updated>\n    <author><name>${esc(author)}</name></author>\n    <summary>${esc(p.description)}</summary>\n${filesOf(
-        locale,
-        p,
-      )
+      const enclosures = filesOf(locale, p)
         .map((f) => `    <link rel="enclosure" type="${MIME[f.format]}" href="${f.url}" length="${f.bytes}"/>\n`)
-        .join(
-          "",
-        )}    <content type="text">${esc(plainText(p.body).slice(0, 600))}</content>\n${p.tags.map((c) => `    <category term="${esc(c)}"/>`).join("\n")}\n  </entry>`;
+        .join("");
+      const categories = p.tags.map((c) => `    <category term="${esc(c)}"/>`).join("\n");
+      return `  <entry>\n    <title>${esc(p.title)}</title>\n    <link href="${url}"/>\n    <id>${url}</id>\n    <published>${published(p)}</published>\n    <updated>${iso(p.updated ?? p.date)}</updated>\n    <author><name>${esc(author)}</name></author>\n    <summary>${esc(p.description)}</summary>\n${enclosures}    <content type="text">${esc(plainText(p.body).slice(0, 600))}</content>\n${categories}\n  </entry>`;
     })
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${locale}">\n  <title>${esc(t.site.name)}</title>\n  <link href="${absoluteUrl(locale, "/")}"/>\n  <link rel="self" href="${SITE_URL}${prefix(locale)}/atom.xml"/>\n  <id>${absoluteUrl(locale, "/")}</id>\n  <updated>${updated}</updated>\n  <subtitle>${esc(t.site.description)}</subtitle>\n${entries}\n</feed>\n`;
