@@ -194,7 +194,7 @@ function useReducedMotion(): boolean {
   const [calm, setCalm] = useState(false);
   const mql = useRef<MediaQueryList | null>(null);
   useEffect(() => {
-    mql.current = window.matchMedia("(prefers-reduced-motion: reduce)");
+    mql.current = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
     const on = () => setCalm(mql.current?.matches ?? false);
     on();
     mql.current.addEventListener("change", on);
