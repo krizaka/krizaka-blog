@@ -35,7 +35,7 @@ export function Byline({
   if (picture?.kind === "custom") {
     mark = <WuSamaMark size={28} />;
   } else if (picture?.kind === "default") {
-    // eslint-disable-next-line @next/next/no-img-element -- a 40 px default picture from the org JSON, already sized on the CDN
+    /* A 40 px default picture from the org JSON, already sized on the CDN: a plain img. */
     mark = <img src={picture.src} alt="" width={40} height={40} loading="lazy" decoding="async" />;
   }
   return (
