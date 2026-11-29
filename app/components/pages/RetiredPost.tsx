@@ -17,7 +17,7 @@ export function retiredMetadata(locale: Locale, target: Retired): Metadata {
   };
 }
 
-export default function RetiredPost({ locale, slug }: { locale: Locale; slug: string }) {
+export default function RetiredPost({ locale, slug }: Readonly<{ locale: Locale; slug: string }>) {
   const target = retiredTarget(locale, slug);
   if (!target) return null;
   const t = getDictionary(locale);

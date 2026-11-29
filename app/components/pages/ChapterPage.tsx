@@ -37,7 +37,7 @@ import { signs } from "@/lib/author-picture";
    - the body: the reading layout of a post, « Round n » set before each h2 (rehypeRounds; the h2 and its id do not change);
    - the stats: the figures the body already gives, each linked to its section;
    - the foot (ChapterFoot): the previous and the next chapter, then back to the story (the home). */
-export default function ChapterPage({ chapter }: { chapter: Chapter }) {
+export default function ChapterPage({ chapter }: Readonly<{ chapter: Chapter }>) {
   const { locale } = chapter;
   const t = getDictionary(locale);
   const tc = t.chapter;

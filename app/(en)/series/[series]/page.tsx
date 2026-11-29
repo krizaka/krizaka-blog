@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return target ? retiredMetadata("en", target) : {};
 }
 
-export default async function Page({ params }: Props) {
+export default async function Page({ params }: Readonly<Props>) {
   const { series } = await params;
   if (!retiredTarget("en", `series:${series}`)) notFound();
   return <RetiredPost locale="en" slug={`series:${series}`} />;

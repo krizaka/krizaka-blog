@@ -21,7 +21,7 @@ const NODE = { cx: 259.7, cy: 134, r: 19, inner: 6 };
  * It shares Krizaka's hexagonal shield contour and color palette (ink shield, open vertex with lit blue node),
  * with the W rendered in Krizaka blue at the center. Below 48 px it crops to the emblem.
  */
-export function WuSamaMark({ size = 32, title, className, emblem = false }: WuSamaMarkProps) {
+export function WuSamaMark({ size = 32, title, className, emblem = false }: Readonly<WuSamaMarkProps>) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const inkId = `wsm-ink-${uid}`;
   const blueId = `wsm-blue-${uid}`;

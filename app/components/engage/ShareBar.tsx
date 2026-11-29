@@ -7,7 +7,7 @@ import { useI18n } from "../I18nProvider";
 
 /* Share a post: the system's share sheet where the browser has one (phones), copy the link, then plain links to each
    network's share page (lib/share.ts) — no script of theirs, no tracking. */
-export function ShareBar({ url, title }: { url: string; title: string }) {
+export function ShareBar({ url, title }: Readonly<{ url: string; title: string }>) {
   const { t } = useI18n();
   const e = t.engage;
   // The browser's share sheet is read as an external value: false on the server and for the first paint, no effect.

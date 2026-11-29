@@ -10,12 +10,12 @@ export function Utilization({
   seconds = 175,
   hosted = 0.6,
   locale,
-}: {
+}: Readonly<{
   hourly?: number | string;
   seconds?: number | string;
   hosted?: number | string;
   locale: Locale;
-}) {
+}>) {
   const t = useI18n().t.calc;
   const numHourly = Number(hourly) || 3.99;
   const numSeconds = Number(seconds) || 175;

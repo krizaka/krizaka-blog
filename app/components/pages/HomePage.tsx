@@ -30,7 +30,7 @@ const albumCover = (c: Cover) => ({ src: c.src, srcSet: c.srcSet, width: c.width
    - the founder's signature closes the story (one block, after the chapters);
    - at the end, « The basics » as quiet links, then the one newsletter line. The footer follows (SiteRoot).
    Every piece is a @krizaka/ui block: PageHero, Section (the Cahier's § in the margin), the post card, ChapterIndex. */
-export default function HomePage({ locale }: { locale: Locale }) {
+export default function HomePage({ locale }: Readonly<{ locale: Locale }>) {
   const t = getDictionary(locale);
   const h = t.home;
   const chapters = chaptersOf(locale);

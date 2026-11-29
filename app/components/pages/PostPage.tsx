@@ -33,7 +33,7 @@ import { BookNav } from "./BookNav";
 
 /* One post, a reading page: a hairline that follows the reading, the title block (topic and series, h1, lead, who wrote it,
    when, how long), the cover, the body at a reading measure with its contents in a sticky column (desktop), the previous and next parts of its series, the book's foot (the chapters around it and the story) and related posts. */
-export default function PostPage({ post }: { post: Post }) {
+export default function PostPage({ post }: Readonly<{ post: Post }>) {
   const { locale } = post;
   const t = getDictionary(locale);
   const other = translationOf(post);

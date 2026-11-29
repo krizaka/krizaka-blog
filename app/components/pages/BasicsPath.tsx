@@ -10,7 +10,7 @@ import { postPath } from "@/lib/seo";
 /* The basics as a compact reading path (krizaka-internal#1869): an ordered list 1 → N, one row a step — the number on a rail that
    links the steps, a small cover (the series' art), « Read n of N · minutes », the title (the row's one link) and its line, the state
    at the right (« Start here », « Next », « Read »; local to this device). Four rows fit one screen at 1440×900. */
-export function BasicsPath({ posts, locale, label }: { posts: Post[]; locale: Locale; label: string }) {
+export function BasicsPath({ posts, locale, label }: Readonly<{ posts: Post[]; locale: Locale; label: string }>) {
   const t = getDictionary(locale);
   const ordered = basicsInOrder(posts);
   const slugs = ordered.map((p) => p.slug);

@@ -25,7 +25,7 @@ export function PostCard({
   kicker,
   cta,
   titleAs,
-}: {
+}: Readonly<{
   post: Post;
   locale: Locale;
   feature?: boolean;
@@ -34,7 +34,7 @@ export function PostCard({
   kicker?: ReactNode;
   cta?: string;
   titleAs?: "h2" | "h3";
-}) {
+}>) {
   const t = getDictionary(locale);
   const cover = post.cover ? coverOf(post.cover) : undefined;
   const clip = post.cover ? mediaOf(post.cover) : undefined;

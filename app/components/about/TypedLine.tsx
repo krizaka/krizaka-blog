@@ -3,7 +3,7 @@
    (`animation-delay`), so there is no script, no permanent frame loop and no layout shift: the letters are laid out from the
    start and only their visibility changes. The real text stays in the DOM, readable by screen readers and search engines; the
    animated copy is `aria-hidden`. Under reduced motion the whole line shows at once. */
-export function TypedLine({ text, className }: { text: string; className?: string }) {
+export function TypedLine({ text, className }: Readonly<{ text: string; className?: string }>) {
   let n = 0;
   return (
     <p className={className}>

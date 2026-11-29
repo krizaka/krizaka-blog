@@ -21,7 +21,7 @@ type Status = "idle" | "sending" | "sent" | "error";
 export const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
 export const SUBSCRIBE_URL = "/api/newsletter/subscribe";
 
-export function SubscribeForm({ id = "nl" }: { id?: string }) {
+export function SubscribeForm({ id = "nl" }: Readonly<{ id?: string }>) {
   const { t, locale } = useI18n();
   const n = t.newsletter;
   const [email, setEmail] = useState("");

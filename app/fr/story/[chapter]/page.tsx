@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   );
 }
 
-export default async function Page({ params }: Props) {
+export default async function Page({ params }: Readonly<Props>) {
   const chapter = chapterOf("fr", (await params).chapter);
   if (!chapter) notFound();
   return <ChapterPage chapter={chapter} />;

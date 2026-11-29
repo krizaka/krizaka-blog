@@ -13,11 +13,11 @@ export function I18nProvider({
   locale,
   messages,
   children,
-}: {
+}: Readonly<{
   locale: Locale;
   messages: ClientMessages;
   children: ReactNode;
-}) {
+}>) {
   return (
     <engine.I18nProvider locale={locale} messages={messages} setLocale={() => undefined}>
       {children}

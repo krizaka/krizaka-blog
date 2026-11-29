@@ -6,7 +6,12 @@
    <noscript> copy loads as usual. */
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 
-export function LazyImg({ src, srcSet, avifSrcSet, ...props }: ComponentProps<"img"> & { avifSrcSet?: string }) {
+export function LazyImg({
+  src,
+  srcSet,
+  avifSrcSet,
+  ...props
+}: Readonly<ComponentProps<"img"> & { avifSrcSet?: string }>) {
   const ref = useRef<HTMLImageElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {

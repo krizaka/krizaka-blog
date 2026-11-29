@@ -7,7 +7,7 @@
    `prefers-reduced-motion: reduce` or with Save-Data. */
 import { useEffect, useRef, useState } from "react";
 
-export function CardLoop({ mp4, webm }: { mp4: string; webm: string }) {
+export function CardLoop({ mp4, webm }: Readonly<{ mp4: string; webm: string }>) {
   const ref = useRef<HTMLVideoElement>(null);
   const [wanted, setWanted] = useState(false);
   const [on, setOn] = useState(false);

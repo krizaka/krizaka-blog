@@ -9,11 +9,11 @@ export function StepState({
   slug,
   slugs,
   labels,
-}: {
+}: Readonly<{
   slug: string;
   slugs: string[];
   labels: { startHere: string; next: string; read: string };
-}) {
+}>) {
   const read = useSyncExternalStore(readStore.subscribe, readStore.getSnapshot, readStore.getServerSnapshot);
   const unread = slugs.filter((s) => !read.includes(s));
   const none = read.length === 0 || !slugs.some((s) => read.includes(s));
@@ -30,7 +30,7 @@ export function StepState({
   ) : null;
 }
 
-export function MarkRead({ slug }: { slug: string }) {
+export function MarkRead({ slug }: Readonly<{ slug: string }>) {
   useEffect(() => readStore.mark(slug), [slug]);
   return null;
 }

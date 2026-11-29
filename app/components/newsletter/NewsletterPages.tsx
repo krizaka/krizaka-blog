@@ -28,7 +28,7 @@ export function newsletterJsonLd(locale: Locale, path: string, name: string, des
   };
 }
 
-export function NewsletterPage({ locale }: { locale: Locale }) {
+export function NewsletterPage({ locale }: Readonly<{ locale: Locale }>) {
   const n = getDictionary(locale).newsletter;
   return (
     <>
@@ -55,7 +55,7 @@ export function NewsletterPage({ locale }: { locale: Locale }) {
 
 export type NewsletterStatus = "confirmed" | "expired" | "unsubscribed" | "link-invalid";
 
-export function NewsletterStatusPage({ locale, status }: { locale: Locale; status: NewsletterStatus }) {
+export function NewsletterStatusPage({ locale, status }: Readonly<{ locale: Locale; status: NewsletterStatus }>) {
   const n = getDictionary(locale).newsletter;
   const title = {
     confirmed: n.confirmedTitle,

@@ -12,9 +12,11 @@ export function CoverImage({
   sizes,
   priority = false,
   ...img
-}: { cover: Cover; sizes: string; priority?: boolean } & Omit<
-  ComponentProps<"img">,
-  "src" | "srcSet" | "sizes" | "width" | "height"
+}: Readonly<
+  { cover: Cover; sizes: string; priority?: boolean } & Omit<
+    ComponentProps<"img">,
+    "src" | "srcSet" | "sizes" | "width" | "height"
+  >
 >) {
   const common = {
     src: cover.src,
