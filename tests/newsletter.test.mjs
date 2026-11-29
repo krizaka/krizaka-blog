@@ -1044,3 +1044,15 @@ test("cli gates on enabled flag, resolves slugs, validates token, and delivers i
     console.log = origLog;
   }
 });
+
+test("validEmail: accepts plain and multi-label addresses, refuses empty labels, answers fast on a hostile domain", () => {
+  const { validEmail } = createRequire(import.meta.url)("../functions/packages/newsletter/confirm/newsletter.js");
+  assert.equal(validEmail("a@b.co"), true);
+  assert.equal(validEmail("a@mail.example.com"), true);
+  assert.equal(validEmail("a@.example.com"), false);
+  assert.equal(validEmail("a@example..com"), false);
+  assert.equal(validEmail("a@example.c"), false);
+  const started = Date.now();
+  assert.equal(validEmail(`a@${"a.".repeat(120)}`), false);
+  assert.ok(Date.now() - started < 200);
+});

@@ -18,7 +18,7 @@ const LOCALES = ["en", "fr"];
 /** How long a confirmation link stays valid. A protocol choice (the link is in an e-mail), not a business rule. */
 // @fixed: the lifetime of a link sent by e-mail, part of the double opt-in protocol
 const CONFIRM_TTL_MS = 48 * 3600 * 1000;
-const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
+const EMAIL = /^[^\s@<>()",;:]+@(?:[^\s@<>()",;:.]+\.)+[^\s@<>()",;:.]{2,}$/;
 
 /** A value is configured when it is set and is not the `unset` placeholder of the app spec. */
 const configured = (v) => typeof v === "string" && v.trim() !== "" && v !== "unset";
@@ -64,13 +64,15 @@ const pageUrl = (locale, path) => `${SITE}${localePrefix(locale)}${path}`;
 const actionUrl = (action, token, locale) => `${SITE}/api/newsletter/${action}?t=${encodeURIComponent(token)}${locale === "fr" ? "&l=fr" : ""}`;
 
 /* The words of the e-mails. They live here, not in messages/*.json, because the functions are deployed alone. */
+/** « on 2026-01-01 » when the consent date is known, nothing otherwise. */
+const dateClause = (date, joiner) => (date ? `${joiner}${date}` : "");
 const WORDS = {
   en: {
     confirmSubject: "Confirm your subscription to the Krizaka blog",
     confirmBody: (link) => `Hello,\n\nSomeone, probably you, asked to receive the new posts of the Krizaka blog (blog.krizaka.com) at this address.\n\nTo confirm, open this link (valid for 48 hours):\n${link}\n\nIf it wasn't you, ignore this e-mail: nothing was recorded, and you won't hear from us again.\n\nOussama`,
     postSubject: (title) => `New on the Krizaka blog: ${title}`,
     postBody: (title, description, link) => `${title}\n\n${description}\n\nRead it: ${link}\n\nOussama`,
-    why: (date) => `You receive this e-mail because you subscribed to the new posts of blog.krizaka.com${date ? ` on ${date}` : ""} and confirmed it.`,
+    why: (date) => `You receive this e-mail because you subscribed to the new posts of blog.krizaka.com${dateClause(date, " on ")} and confirmed it.`,
     whyConfirm: "You receive this e-mail because this address was entered in the subscription form of blog.krizaka.com.",
     unsubscribe: (link) => `Unsubscribe in one click: ${link}`,
     privacy: `What we keep and why: ${SITE}/newsletter/`,
@@ -81,7 +83,7 @@ const WORDS = {
     confirmBody: (link) => `Bonjour,\n\nQuelqu'un, sans doute vous, a demandé à recevoir les nouveaux billets du blogue Krizaka (blog.krizaka.com) à cette adresse.\n\nPour confirmer, ouvrez ce lien (valable 48 heures) :\n${link}\n\nSi ce n'était pas vous, ignorez ce courriel : rien n'a été enregistré, et vous n'entendrez plus parler de nous.\n\nOussama`,
     postSubject: (title) => `Nouveau sur le blogue Krizaka : ${title}`,
     postBody: (title, description, link) => `${title}\n\n${description}\n\nLe lire : ${link}\n\nOussama`,
-    why: (date) => `Vous recevez ce courriel parce que vous vous êtes inscrit aux nouveaux billets de blog.krizaka.com${date ? ` le ${date}` : ""} et que vous l'avez confirmé.`,
+    why: (date) => `Vous recevez ce courriel parce que vous vous êtes inscrit aux nouveaux billets de blog.krizaka.com${dateClause(date, " le ")} et que vous l'avez confirmé.`,
     whyConfirm: "Vous recevez ce courriel parce que cette adresse a été saisie dans le formulaire d'inscription de blog.krizaka.com.",
     unsubscribe: (link) => `Se désinscrire en un clic : ${link}`,
     privacy: `Ce que nous gardons et pourquoi : ${SITE}/fr/newsletter/`,
@@ -97,7 +99,7 @@ function footer(locale, env, { why, unsubscribeLink }) {
   return ["", "—", why, unsubscribeLink ? w.unsubscribe(unsubscribeLink) : null, w.privacy, w.sender(senderAddress(env))].filter((l) => l !== null).join("\n");
 }
 
-const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const escapeHtml = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 /** A plain HTML version of a text e-mail: paragraphs, links clickable. No image, no tracking pixel. */
 function toHtml(text) {
   const link = (s) => escapeHtml(s).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1">$1</a>');
@@ -147,7 +149,7 @@ function newPostEmail({ email, locale, consentedAt }, post, env) {
 
 /* ---- Mailgun (sending only), through fetch (no SDK) ---- */
 const api = (env) => (configured(env.MAIL_API_URL) ? env.MAIL_API_URL.trim() : "https://api.mailgun.net").replace(/\/$/, "");
-const auth = (env) => `Basic ${Buffer.from(`api:${env.MAIL_API_KEY}`).toString("base64")}`;
+const auth = (env) => `Basic ${Buffer.from("api:" + env.MAIL_API_KEY).toString("base64")}`;
 const mailConfigured = (env) => ["MAIL_API_KEY", "MAIL_DOMAIN", "MAIL_FROM", "MAIL_TOKEN_SECRET"].every((k) => configured(env[k]));
 const dbConfigured = (env) => configured(env.DATABASE_URL);
 
@@ -186,7 +188,7 @@ class ListFull extends Error {
     calls, so no idle timer ever fires). These actions are rare; one short connection per statement is the right size. */
 function connect(env) {
   const { Client } = require("pg");
-  const ca = configured(env.DATABASE_CA_CERT) ? env.DATABASE_CA_CERT.replace(/\\n/g, "\n") : undefined;
+  const ca = configured(env.DATABASE_CA_CERT) ? env.DATABASE_CA_CERT.replaceAll("\\n", "\n") : undefined;
   const url = new URL(env.DATABASE_URL);
   url.searchParams.delete("sslmode");
   return async (text, params = []) => {

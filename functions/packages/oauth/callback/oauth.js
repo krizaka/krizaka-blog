@@ -15,7 +15,7 @@ const checkState = (state, secret, now = Date.now()) => {
   const given = Buffer.from(state.slice(i + 1));
   const expected = Buffer.from(sign(nonce, secret));
   if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return false;
-  const issued = parseInt(nonce.split(".")[0], 36);
+  const issued = Number.parseInt(nonce.split(".")[0], 36);
   return Number.isFinite(issued) && now - issued < 10 * 60 * 1000 && now >= issued - 1000;
 };
 const authorizeUrl = (clientId, state) =>
