@@ -98,8 +98,8 @@ test("the stub page is a 0-second refresh with a canonical, noindex, and a visib
 test("the posts routes build a stub for each retired slug (no live post); the shelf route builds the live posts", () => {
   for (const locale of ["en", "fr"]) {
     const route = read(locale === "en" ? "app/(en)/posts/[slug]/page.tsx" : "app/fr/posts/[slug]/page.tsx");
-    assert.match(route, /retiredSlugs\(\)\.map/);
-    assert.match(route, new RegExp(`retiredRoute\\("${locale}"`));
+    assert.match(route, new RegExp(`postsRoute\\("${locale}"\\)`));
+    assert.match(read("app/components/pages/retiredRoute.tsx"), /retiredSlugs\(\)/);
     assert.doesNotMatch(route, /postsOf\(/);
   }
 });
@@ -181,10 +181,10 @@ test("each removed page's route renders the stub (no page of its own), in both l
       );
     }
     const tag = read2(l, "tags/[tag]/page.tsx");
-    assert.match(tag, /retiredPagesUnder\("\/tags\/"\)/);
-    assert.match(tag, new RegExp(`retiredRoute\\("${l}"`));
+    assert.match(tag, new RegExp(`tagsRoute\\("${l}"\\)`));
   }
   const shared = read("app/components/pages/retiredRoute.tsx");
+  assert.match(shared, /retiredPagesUnder\("\/tags\/"\)/);
   assert.match(shared, /<RetiredPost locale=\{locale\} slug=\{slug\} \/>/);
   assert.match(shared, /retiredMetadata\(locale, target\)/);
 });

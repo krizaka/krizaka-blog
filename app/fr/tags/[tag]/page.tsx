@@ -1,10 +1,7 @@
-import { retiredRoute } from "@/app/components/pages/retiredRoute";
-import { pageKey, retiredPagesUnder } from "@/lib/retired";
+import { tagsRoute } from "@/app/components/pages/retiredRoute";
 
-const route = retiredRoute("fr", ({ tag }: { tag: string }) => pageKey(`/tags/${tag}/`));
+const route = tagsRoute("fr");
 export const dynamicParams = false;
-
-/* The topic pages are removed (krizaka-blog#123): each address is a stub to the chapter that absorbed it, a shelf post, or the story. */
-export const generateStaticParams = () => retiredPagesUnder("/tags/").map((tag) => ({ tag }));
+export const generateStaticParams = route.generateStaticParams;
 export const generateMetadata = route.generateMetadata;
 export default route.Page;

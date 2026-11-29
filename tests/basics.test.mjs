@@ -51,8 +51,10 @@ test("the shelf's posts are served at /basics/<slug>/ and /fr/basics/<slug>/, an
 test("the old posts routes only answer the stubs of retired posts (no live post under /posts/)", () => {
   for (const l of ["en", "fr"]) {
     const route = read(l === "en" ? "app/(en)/posts/[slug]/page.tsx" : "app/fr/posts/[slug]/page.tsx");
-    assert.match(route, /retiredSlugs\(\)\.map/, `${l} posts route builds the stubs`);
-    assert.doesNotMatch(route, /postsOf\(/, `${l} posts route has no live post`);
+    const shared = read("app/components/pages/retiredRoute.tsx");
+    assert.match(route, new RegExp(`postsRoute\\("${l}"\\)`), `${l} posts route is the stub route`);
+    assert.match(shared, /retiredSlugs\(\)/, `${l} posts route builds the stubs`);
+    assert.doesNotMatch(shared + route, /postsOf\(/, `${l} posts route has no live post`);
   }
 });
 
@@ -70,12 +72,12 @@ test("every retired series has a stub under /series/<id>/ that leads to the stor
   }
   for (const l of ["en", "fr"]) {
     const route = read(l === "en" ? "app/(en)/series/[series]/page.tsx" : "app/fr/series/[series]/page.tsx");
-    assert.match(route, /retiredSeriesIds\(\)/, `${l} series route builds the stubs`);
     assert.match(
-      route,
-      /<RetiredPost locale="[a-z]+" slug=\{`series:\$\{series\}`\} \/>/,
-      `${l} series route renders the stub`,
+      read("app/components/pages/retiredRoute.tsx"),
+      /retiredSeriesIds\(\)/,
+      `${l} series route builds the stubs`,
     );
+    assert.match(route, new RegExp(`seriesRoute\\("${l}"\\)`), `${l} series route renders the stub`);
   }
 });
 
