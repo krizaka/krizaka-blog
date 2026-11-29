@@ -177,7 +177,7 @@ const robotsMetaProblems = (meta, index) => {
   return [];
 };
 
-const NON_SUBJECT_TYPES = ["BreadcrumbList", "ListItem", "Question", "Answer"];
+const NON_SUBJECT_TYPES = new Set(["BreadcrumbList", "ListItem", "Question", "Answer"]);
 
 const jsonLdProblems = (html, { types, home, organizationHome }) => {
   let nodes = [];
@@ -193,7 +193,7 @@ const jsonLdProblems = (html, { types, home, organizationHome }) => {
   if (home && organizationHome && !nodes.some((n) => n["@id"] === ORG_ID))
     problems.push(`home: the Organization node must carry @id ${ORG_ID}`);
   if (!organizationHome) {
-    const subjects = nodes.filter((n) => !NON_SUBJECT_TYPES.includes([n["@type"]].flat()[0]));
+    const subjects = nodes.filter((n) => !NON_SUBJECT_TYPES.has([n["@type"]].flat()[0]));
     if (subjects.length && !subjects.some(leadsToOrg))
       problems.push(`JSON-LD never points back to the Krizaka Organization (${ORG_ID})`);
   }
