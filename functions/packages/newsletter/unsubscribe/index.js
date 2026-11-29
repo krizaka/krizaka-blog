@@ -1,7 +1,7 @@
 /* GET or POST /api/newsletter/unsubscribe?t=<token> — one click: the link at the bottom of every e-mail (GET, lands on
    /newsletter/unsubscribed/) and the mail client's own button (RFC 8058: POST with List-Unsubscribe=One-Click, answers
    200). The row is deleted; nothing about the address is kept. */
-const nl = require("./newsletter.js");
+const nl = require("./newsletter.generated.js");
 
 async function handle(args = {}, env = process.env, sql = null) {
   const post = String(args.__ow_method ?? "get").toLowerCase() === "post";

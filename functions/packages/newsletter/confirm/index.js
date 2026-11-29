@@ -4,7 +4,7 @@
    default (krizaka-blog#192): only a genuine signed token past its date lands on /newsletter/expired/ (the form can be filled
    again); a forged or damaged one lands on /newsletter/link-invalid/; a missing configuration or an unreachable list answers
    503 « try again » and is logged, because the reader did nothing wrong. */
-const nl = require("./newsletter.js");
+const nl = require("./newsletter.generated.js");
 
 const RETRY = {
   en: "The subscription could not be recorded just now. Your link is still valid: please open it again in a few minutes.",

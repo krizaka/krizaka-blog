@@ -39,7 +39,7 @@ test("each function action has an index.js entry (the runtime's default main) ne
   const { existsSync } = await import("node:fs");
   for (const a of ["auth", "callback"]) {
     assert.ok(existsSync(new URL(`../functions/packages/oauth/${a}/index.js`, import.meta.url)), a);
-    assert.ok(existsSync(new URL(`../functions/packages/oauth/${a}/oauth.js`, import.meta.url)), a);
+    assert.ok(existsSync(new URL(`../functions/packages/oauth/${a}/oauth.generated.js`, import.meta.url)), a);
   }
 });
 

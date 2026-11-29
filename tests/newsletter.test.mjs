@@ -15,7 +15,7 @@ import {
 } from "../scripts/newsletter-send.mjs";
 
 const require = createRequire(import.meta.url);
-const nl = require("../functions/packages/newsletter/subscribe/newsletter.js");
+const nl = require("../functions/packages/newsletter/subscribe/newsletter.generated.js");
 const { handle: subscribe } = require("../functions/packages/newsletter/subscribe/index.js");
 const { handle: confirm } = require("../functions/packages/newsletter/confirm/index.js");
 const { handle: unsubscribe } = require("../functions/packages/newsletter/unsubscribe/index.js");
@@ -76,10 +76,11 @@ function fakeFetch(answers = {}) {
 }
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
-test("every copy of the newsletter code is identical", () => {
+test("every copy of the newsletter code is the generated one of functions/shared/newsletter.js", () => {
   const read = (a) =>
-    readFileSync(new URL(`../functions/packages/newsletter/${a}/newsletter.js`, import.meta.url), "utf8");
-  for (const a of ["confirm", "unsubscribe", "send"]) assert.equal(read(a), read("subscribe"), a);
+    readFileSync(new URL(`../functions/packages/newsletter/${a}/newsletter.generated.js`, import.meta.url), "utf8");
+  const source = readFileSync(new URL("../functions/shared/newsletter.js", import.meta.url), "utf8");
+  for (const a of ["confirm", "unsubscribe", "send", "subscribe"]) assert.ok(read(a).endsWith(source), a);
 });
 
 test("a confirm token is accepted while fresh, refused when forged, expired or used for another purpose", () => {
@@ -525,7 +526,7 @@ test("the newsletter actions run on Node 18 and main() ignores a second argument
    the warm newsletter actions held three idle ones. A statement opens and closes its own connection; no pool is kept. */
 test("the list's connection is opened per statement and closed, never pooled", () => {
   const src = readFileSync(
-    new URL("../functions/packages/newsletter/subscribe/newsletter.js", import.meta.url),
+    new URL("../functions/packages/newsletter/subscribe/newsletter.generated.js", import.meta.url),
     "utf8",
   );
   assert.doesNotMatch(src, /new Pool\(|\bPool\b\s*}/);
@@ -762,7 +763,7 @@ test("the subscribe action checks the CAPTCHA with @krizaka/rate-limit/turnstile
   // No second copy of the siteverify call in the functions.
   for (const a of ["subscribe", "confirm", "unsubscribe", "send"]) {
     assert.doesNotMatch(
-      readFileSync(new URL(`../functions/packages/newsletter/${a}/newsletter.js`, import.meta.url), "utf8"),
+      readFileSync(new URL(`../functions/packages/newsletter/${a}/newsletter.generated.js`, import.meta.url), "utf8"),
       /siteverify/,
     );
   }
@@ -890,7 +891,7 @@ test("the list alerts once when it crosses 80 % of its ceiling, and not before o
 test("the list's connection gives every statement a timeout", () => {
   assert.equal(nl.STATEMENT_TIMEOUT_MS, 10_000);
   const src = readFileSync(
-    new URL("../functions/packages/newsletter/subscribe/newsletter.js", import.meta.url),
+    new URL("../functions/packages/newsletter/subscribe/newsletter.generated.js", import.meta.url),
     "utf8",
   );
   assert.match(src, /new Client\(\{[^}]*statement_timeout: STATEMENT_TIMEOUT_MS/);
@@ -1043,4 +1044,18 @@ test("cli gates on enabled flag, resolves slugs, validates token, and delivers i
   } finally {
     console.log = origLog;
   }
+});
+
+test("validEmail: accepts plain and multi-label addresses, refuses empty labels, answers fast on a hostile domain", () => {
+  const { validEmail } = createRequire(import.meta.url)(
+    "../functions/packages/newsletter/confirm/newsletter.generated.js",
+  );
+  assert.equal(validEmail("a@b.co"), true);
+  assert.equal(validEmail("a@mail.example.com"), true);
+  assert.equal(validEmail("a@.example.com"), false);
+  assert.equal(validEmail("a@example..com"), false);
+  assert.equal(validEmail("a@example.c"), false);
+  const started = Date.now();
+  assert.equal(validEmail(`a@${"a.".repeat(120)}`), false);
+  assert.ok(Date.now() - started < 200);
 });

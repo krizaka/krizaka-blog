@@ -13,7 +13,7 @@ import {
 import { versionsOf, requestSend } from "../scripts/newsletter-send.mjs";
 
 const require = createRequire(import.meta.url);
-const nl = require("../functions/packages/newsletter/send/newsletter.js");
+const nl = require("../functions/packages/newsletter/send/newsletter.generated.js");
 const { handle: sendAction } = require("../functions/packages/newsletter/send/index.js");
 const media = JSON.parse(readFileSync(new URL("../lib/media.json", import.meta.url), "utf8"));
 

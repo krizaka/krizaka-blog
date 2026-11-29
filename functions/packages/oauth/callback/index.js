@@ -1,5 +1,5 @@
 /* GET /api/oauth/callback — GitHub returns here with a code: it is exchanged for a token, handed to the editor window. */
-const { checkState, resultPage, configured } = require("./oauth.js");
+const { checkState, resultPage, configured } = require("./oauth.generated.js");
 
 async function main(args) {
   const id = process.env.AUTH_GITHUB_CLIENT_ID;

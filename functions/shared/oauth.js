@@ -1,5 +1,5 @@
 /* The GitHub OAuth handshake of the editor (Decap CMS), as pure functions: a signed `state` (no session, no database)
-   and the page that hands the token back to the editor window. Shared by the two actions (copied next to each). */
+   and the page that hands the token back to the editor window. Shared by the two actions (generated next to each by scripts/bundle-functions.mjs). */
 const crypto = require("node:crypto");
 
 const sign = (nonce, secret) => crypto.createHmac("sha256", secret).update(nonce).digest("hex");
@@ -15,13 +15,16 @@ const checkState = (state, secret, now = Date.now()) => {
   const given = Buffer.from(state.slice(i + 1));
   const expected = Buffer.from(sign(nonce, secret));
   if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return false;
-  const issued = parseInt(nonce.split(".")[0], 36);
+  const issued = Number.parseInt(nonce.split(".")[0], 36);
   return Number.isFinite(issued) && now - issued < 10 * 60 * 1000 && now >= issued - 1000;
 };
 const authorizeUrl = (clientId, state) =>
   `https://github.com/login/oauth/authorize?${new URLSearchParams({ client_id: clientId, scope: "public_repo,user", state })}`;
 /** The page Decap's popup runs: it tells the editor window the result (the protocol of Decap's GitHub backend). */
-const resultPage = (status, content) => `<!doctype html><meta charset="utf-8"><title>Krizaka Blog — sign in</title><script>
+const resultPage = (
+  status,
+  content,
+) => `<!doctype html><meta charset="utf-8"><title>Krizaka Blog — sign in</title><script>
 (function () {
   function receive(e) { window.opener.postMessage("authorization:github:${status}:" + ${JSON.stringify(JSON.stringify(content))}, e.origin); }
   window.addEventListener("message", receive, false);
