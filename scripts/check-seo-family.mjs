@@ -111,7 +111,7 @@ export function jsonLd(html) {
   const out = [];
   for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
     const data = JSON.parse(m[1]);
-    for (const node of data["@graph"] ?? [].concat(data)) out.push(node);
+    for (const node of data["@graph"] ?? [data].flat()) out.push(node);
   }
   return out;
 }
@@ -129,7 +129,7 @@ const leadsToOrg = (node) => {
     "maintainer",
     "copyrightHolder",
     "brand",
-  ].some((k) => [].concat(node[k] ?? []).some((v) => refId(v) === ORG_ID));
+  ].some((k) => [node[k] ?? []].flat().some((v) => refId(v) === ORG_ID));
 };
 
 /** One page of the site. `path` is its route ("/", "/fr/"); `host` the public origin.
@@ -181,13 +181,13 @@ export function auditHtml(html, path, { host, index = true, types = [], home = f
     problems.push(`JSON-LD does not parse: ${e.message}`);
   }
   if (nodes.length === 0) problems.push("no JSON-LD");
-  const have = new Set(nodes.flatMap((n) => [].concat(n["@type"] ?? [])));
+  const have = new Set(nodes.flatMap((n) => [n["@type"] ?? []].flat()));
   if (home) for (const t of types) if (!have.has(t)) problems.push(`home: ${t} JSON-LD missing`);
   if (home && organizationHome && !nodes.some((n) => n["@id"] === ORG_ID))
     problems.push(`home: the Organization node must carry @id ${ORG_ID}`);
   if (!organizationHome) {
     const subjects = nodes.filter(
-      (n) => !["BreadcrumbList", "ListItem", "Question", "Answer"].includes([].concat(n["@type"])[0]),
+      (n) => !["BreadcrumbList", "ListItem", "Question", "Answer"].includes([n["@type"]].flat()[0]),
     );
     if (subjects.length && !subjects.some(leadsToOrg))
       problems.push(`JSON-LD never points back to the Krizaka Organization (${ORG_ID})`);
