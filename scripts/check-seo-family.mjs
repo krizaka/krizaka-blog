@@ -39,13 +39,9 @@ export const AI_CRAWLERS = [
 ];
 
 const attr = (tag, name) => new RegExp(`${name}="([^"]*)"`, "i").exec(tag)?.[1];
-const decode = (s) =>
-  s
-    .replace(/&#x27;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, "&");
+const decode = (s) => s.replaceAll("&#x27;", "'").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
 const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\s[^>]*>`, "gi"))].map((m) => m[0]);
-const strip = (u) => u.replace(/\/$/, "");
+const strip = (u) => (u.endsWith("/") ? u.slice(0, -1) : u);
 
 /** robots.txt of a site: `index` says whether it wants to be crawled.
  * @param {string} text
@@ -132,34 +128,35 @@ const leadsToOrg = (node) => {
   ].some((k) => [node[k] ?? []].flat().some((v) => refId(v) === ORG_ID));
 };
 
-/** One page of the site. `path` is its route ("/", "/fr/"); `host` the public origin.
- * @param {string} html
- * @param {string} path
- * @param {{ host: string, index?: boolean, types?: string[], home?: boolean, organizationHome?: boolean }} opts
- * @returns {string[]} */
-export function auditHtml(html, path, { host, index = true, types = [], home = false, organizationHome = false }) {
-  const problems = [];
+const titleProblems = (html) => {
   const titles = [...html.matchAll(/<title>([^<]*)<\/title>/g)].map((m) => decode(m[1]));
-  if (titles.length !== 1) problems.push(`${titles.length} <title> (expected 1)`);
-  else if (!titles[0].trim()) problems.push("empty <title>");
-  const metas = tags(html, "meta");
-  const meta = (key, v) => metas.filter((m) => attr(m, key) === v).map((m) => attr(m, "content"));
-  const desc = meta("name", "description");
-  if (desc.length !== 1) problems.push(`${desc.length} meta description (expected 1)`);
-  else if (decode(desc[0]).length < 30 || decode(desc[0]).length > 400)
-    problems.push(`description length ${decode(desc[0]).length}`);
+  if (titles.length !== 1) return [`${titles.length} <title> (expected 1)`];
+  return titles[0].trim() ? [] : ["empty <title>"];
+};
 
-  const links = tags(html, "link");
+const descriptionProblems = (desc) => {
+  if (desc.length !== 1) return [`${desc.length} meta description (expected 1)`];
+  const length = decode(desc[0]).length;
+  return length < 30 || length > 400 ? [`description length ${length}`] : [];
+};
+
+const canonicalProblems = (links, host, path) => {
   const canonical = links.filter((l) => /rel="canonical"/.test(l)).map((l) => attr(l, "href"));
-  const expected = (u) => strip(u);
-  if (canonical.length !== 1) problems.push(`${canonical.length} canonical (expected 1)`);
-  else if (!(canonical[0] === `${host}${path}` || expected(canonical[0]) === expected(`${host}${path}`)))
-    problems.push(`canonical ${canonical[0]} is not ${host}${path}`);
-  else if (!canonical[0].startsWith(host)) problems.push(`canonical ${canonical[0]} is off ${host}`);
-  for (const l of links.filter((l) => /hreflang/i.test(l))) {
-    const href = attr(l, "href");
-    if (!href?.startsWith(host)) problems.push(`hreflang ${attr(l, "hreflang")} off host: ${href}`);
-  }
+  if (canonical.length !== 1) return [`${canonical.length} canonical (expected 1)`];
+  const want = `${host}${path}`;
+  if (canonical[0] !== want && strip(canonical[0]) !== strip(want)) return [`canonical ${canonical[0]} is not ${want}`];
+  return canonical[0].startsWith(host) ? [] : [`canonical ${canonical[0]} is off ${host}`];
+};
+
+const hreflangProblems = (links, host) =>
+  links
+    .filter((l) => /hreflang/i.test(l))
+    .map((l) => ({ l, href: attr(l, "href") }))
+    .filter(({ href }) => !href?.startsWith(host))
+    .map(({ l, href }) => `hreflang ${attr(l, "hreflang")} off host: ${href}`);
+
+const socialProblems = (meta) => {
+  const problems = [];
   for (const [what, v] of [
     ["og:title", meta("property", "og:title")],
     ["og:description", meta("property", "og:description")],
@@ -170,11 +167,21 @@ export function auditHtml(html, path, { host, index = true, types = [], home = f
   }
   const og = meta("property", "og:image")[0];
   if (og && !/^https:\/\//.test(og)) problems.push(`og:image is not absolute: ${og}`);
-  const robots = (meta("name", "robots")[0] ?? "").toLowerCase();
-  if (index && /noindex/.test(robots)) problems.push(`indexed site but robots meta is "${robots}"`);
-  if (!index && !/noindex/.test(robots)) problems.push("site is not indexed but the page has no robots noindex meta");
+  return problems;
+};
 
+const robotsMetaProblems = (meta, index) => {
+  const robots = (meta("name", "robots")[0] ?? "").toLowerCase();
+  if (index && /noindex/.test(robots)) return [`indexed site but robots meta is "${robots}"`];
+  if (!index && !/noindex/.test(robots)) return ["site is not indexed but the page has no robots noindex meta"];
+  return [];
+};
+
+const NON_SUBJECT_TYPES = ["BreadcrumbList", "ListItem", "Question", "Answer"];
+
+const jsonLdProblems = (html, { types, home, organizationHome }) => {
   let nodes = [];
+  const problems = [];
   try {
     nodes = jsonLd(html);
   } catch (e) {
@@ -182,19 +189,37 @@ export function auditHtml(html, path, { host, index = true, types = [], home = f
   }
   if (nodes.length === 0) problems.push("no JSON-LD");
   const have = new Set(nodes.flatMap((n) => [n["@type"] ?? []].flat()));
-  if (home) for (const t of types) if (!have.has(t)) problems.push(`home: ${t} JSON-LD missing`);
+  if (home) for (const t of types.filter((t) => !have.has(t))) problems.push(`home: ${t} JSON-LD missing`);
   if (home && organizationHome && !nodes.some((n) => n["@id"] === ORG_ID))
     problems.push(`home: the Organization node must carry @id ${ORG_ID}`);
   if (!organizationHome) {
-    const subjects = nodes.filter(
-      (n) => !["BreadcrumbList", "ListItem", "Question", "Answer"].includes([n["@type"]].flat()[0]),
-    );
+    const subjects = nodes.filter((n) => !NON_SUBJECT_TYPES.includes([n["@type"]].flat()[0]));
     if (subjects.length && !subjects.some(leadsToOrg))
       problems.push(`JSON-LD never points back to the Krizaka Organization (${ORG_ID})`);
   }
-  const declared = [...links, ...metas].join("\n");
-  if (/https:\/\/krizaka\.com/.test(declared)) problems.push("the apex https://krizaka.com is declared (use www)");
   return problems;
+};
+
+/** One page of the site. `path` is its route ("/", "/fr/"); `host` the public origin.
+ * @param {string} html
+ * @param {string} path
+ * @param {{ host: string, index?: boolean, types?: string[], home?: boolean, organizationHome?: boolean }} opts
+ * @returns {string[]} */
+export function auditHtml(html, path, { host, index = true, types = [], home = false, organizationHome = false }) {
+  const metas = tags(html, "meta");
+  const meta = (key, v) => metas.filter((m) => attr(m, key) === v).map((m) => attr(m, "content"));
+  const links = tags(html, "link");
+  const declared = [...links, ...metas].join("\n");
+  return [
+    ...titleProblems(html),
+    ...descriptionProblems(meta("name", "description")),
+    ...canonicalProblems(links, host, path),
+    ...hreflangProblems(links, host),
+    ...socialProblems(meta),
+    ...robotsMetaProblems(meta, index),
+    ...jsonLdProblems(html, { host, types, home, organizationHome }),
+    ...(/https:\/\/krizaka\.com/.test(declared) ? ["the apex https://krizaka.com is declared (use www)"] : []),
+  ];
 }
 
 /** An operator console (admin.*): not indexed, said in the page itself.
