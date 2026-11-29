@@ -8,7 +8,7 @@ import { chapterPath } from "@/lib/seo";
 
 /* The end of a post is the book's: the chapter just before it, the one just after it (by when they went out), and the way
    back to the whole story — the same foot as a chapter's (krizaka-internal#3911). */
-export function BookNav({ post, locale }: { post: { publishedAt?: string; date?: string }; locale: Locale }) {
+export function BookNav({ post, locale }: Readonly<{ post: { publishedAt?: string; date?: string }; locale: Locale }>) {
   const tc = getDictionary(locale).chapter;
   const { before, after } = chaptersAround(post, chaptersOf(locale));
   const link = (c: Chapter) => ({

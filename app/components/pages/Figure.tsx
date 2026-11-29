@@ -13,13 +13,13 @@ export function Figure({
   caption,
   locale,
   priority = false,
-}: {
+}: Readonly<{
   id: string;
   alt: string;
   caption?: React.ReactNode;
   locale: Locale;
   priority?: boolean;
-}) {
+}>) {
   const m = mediaOf(id);
   if (m.kind !== "image") throw new Error(`media "${id}" is a clip, use <Clip>`);
   const srcs = [...m.srcs].sort((a, b) => a.w - b.w);

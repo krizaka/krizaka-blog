@@ -11,12 +11,12 @@ export function Clip({
   alt,
   caption,
   locale,
-}: {
+}: Readonly<{
   id: string;
   alt: string;
   caption?: React.ReactNode;
   locale: Locale;
-}) {
+}>) {
   const m = mediaOf(id);
   if (m.kind !== "video") throw new Error(`media "${id}" is an image, use <Figure>`);
   const t = getDictionary(locale).media;

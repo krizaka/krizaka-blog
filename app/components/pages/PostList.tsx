@@ -27,12 +27,12 @@ export function PostList({
   locale,
   label,
   reveal = true,
-}: {
+}: Readonly<{
   posts: Post[];
   locale: Locale;
   label: string;
   reveal?: boolean;
-}) {
+}>) {
   return (
     <CardGrid min={320} reveal={reveal} aria-label={label}>
       {posts.map((p) => (

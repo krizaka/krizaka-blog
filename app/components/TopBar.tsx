@@ -17,7 +17,7 @@ import { useI18n } from "./I18nProvider";
 import { useSiteTheme } from "./SiteTheme";
 
 /** @param translated the slugs of the posts that exist in both languages, so the switch keeps the reader on the same post. */
-export default function TopBar({ translated }: { translated: readonly string[] }) {
+export default function TopBar({ translated }: Readonly<{ translated: readonly string[] }>) {
   const { locale, t } = useI18n();
   const b = t.bar;
   const { theme, toggleTheme } = useSiteTheme();

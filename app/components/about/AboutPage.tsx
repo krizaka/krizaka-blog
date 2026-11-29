@@ -41,7 +41,7 @@ const LIG_URL = "https://www.liglab.fr/";
    2026-11-01): the squared paper, the red margin and its notes, the Wu-sama mark, the name, his first sentence set large,
    then the rest of his path, the 2011 lab note and his GitHub. No card, no image: every word is a message (FR/EN) and the
    sheet reflows from 360 px up. The mark is decorative: the name beside it says who he is. */
-export function AboutPage({ locale }: { locale: Locale }) {
+export function AboutPage({ locale }: Readonly<{ locale: Locale }>) {
   const a = getDictionary(locale).about;
   const [opening, ...rest] = a.body;
   const path = rest.slice(0, -1);

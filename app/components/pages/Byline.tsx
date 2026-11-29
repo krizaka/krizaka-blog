@@ -17,13 +17,13 @@ export function Byline({
   children,
   section = "basics",
   readingTime = true,
-}: {
+}: Readonly<{
   post: Post;
   other?: Post;
   children?: React.ReactNode;
   section?: "basics" | "story";
   readingTime?: boolean;
-}) {
+}>) {
   const t = getDictionary(post.locale);
   /* The other language's address, from known values only: one of the two locales, a slug of lower-case words. */
   const otherLang: Locale = other?.locale === "fr" ? "fr" : "en";

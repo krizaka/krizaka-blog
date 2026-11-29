@@ -15,7 +15,7 @@ export function ClipPlayer({
   height,
   blur,
   label,
-}: {
+}: Readonly<{
   poster: string;
   mp4: string;
   webm: string;
@@ -23,7 +23,7 @@ export function ClipPlayer({
   height: number;
   blur: string;
   label: string;
-}) {
+}>) {
   const ref = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {

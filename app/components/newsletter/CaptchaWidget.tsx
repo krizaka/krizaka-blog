@@ -47,11 +47,11 @@ export default function CaptchaWidget({
   onToken,
   label,
   language,
-}: {
+}: Readonly<{
   onToken: (token: string | null) => void;
   label: string;
   language: string;
-}) {
+}>) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

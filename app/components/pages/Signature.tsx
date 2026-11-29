@@ -25,7 +25,7 @@ const STROKES = [
 ];
 const FLOURISH = "M14 80 C70 73 150 71 246 76";
 
-export function Signature({ locale }: { locale: Locale }) {
+export function Signature({ locale }: Readonly<{ locale: Locale }>) {
   const s = getDictionary(locale).chapter.signature;
   return (
     <aside className="bl-sign" data-reveal="soft" aria-label={s.label}>
