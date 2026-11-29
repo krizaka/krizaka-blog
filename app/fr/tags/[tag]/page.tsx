@@ -1,21 +1,10 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import RetiredPost, { retiredMetadata } from "@/app/components/pages/RetiredPost";
-import { pageKey, retiredPagesUnder, retiredTarget } from "@/lib/retired";
+import { retiredRoute } from "@/app/components/pages/retiredRoute";
+import { pageKey, retiredPagesUnder } from "@/lib/retired";
 
-type Props = { params: Promise<{ tag: string }> };
+const route = retiredRoute("fr", ({ tag }: { tag: string }) => pageKey(`/tags/${tag}/`));
 export const dynamicParams = false;
 
 /* The topic pages are removed (krizaka-blog#123): each address is a stub to the chapter that absorbed it, a shelf post, or the story. */
 export const generateStaticParams = () => retiredPagesUnder("/tags/").map((tag) => ({ tag }));
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const target = retiredTarget("fr", pageKey(`/tags/${(await params).tag}/`));
-  return target ? retiredMetadata("fr", target) : {};
-}
-
-export default async function Page({ params }: Readonly<Props>) {
-  const key = pageKey(`/tags/${(await params).tag}/`);
-  if (!retiredTarget("fr", key)) notFound();
-  return <RetiredPost locale="fr" slug={key} />;
-}
+export const generateMetadata = route.generateMetadata;
+export default route.Page;

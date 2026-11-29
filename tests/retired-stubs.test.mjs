@@ -99,7 +99,7 @@ test("the posts routes build a stub for each retired slug (no live post); the sh
   for (const locale of ["en", "fr"]) {
     const route = read(locale === "en" ? "app/(en)/posts/[slug]/page.tsx" : "app/fr/posts/[slug]/page.tsx");
     assert.match(route, /retiredSlugs\(\)\.map/);
-    assert.match(route, /<RetiredPost locale="[a-z]+" slug=\{slug\} \/>/);
+    assert.match(route, new RegExp(`retiredRoute\\("${locale}"`));
     assert.doesNotMatch(route, /postsOf\(/);
   }
 });
@@ -182,8 +182,11 @@ test("each removed page's route renders the stub (no page of its own), in both l
     }
     const tag = read2(l, "tags/[tag]/page.tsx");
     assert.match(tag, /retiredPagesUnder\("\/tags\/"\)/);
-    assert.match(tag, /<RetiredPost locale="[a-z]+" slug=\{key\} \/>/);
+    assert.match(tag, new RegExp(`retiredRoute\\("${l}"`));
   }
+  const shared = read("app/components/pages/retiredRoute.tsx");
+  assert.match(shared, /<RetiredPost locale=\{locale\} slug=\{slug\} \/>/);
+  assert.match(shared, /retiredMetadata\(locale, target\)/);
 });
 
 test("the removed pages' components are gone: no search, saved, topics, series, feed page or old story page is rendered any more", () => {
