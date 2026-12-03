@@ -1,0 +1,73 @@
+// The target of Krizaka Agents 1.3.0, for the post « before-krizaka-agents-1-3-0 ». Written against the org's base
+// (krizaka/.github docs/architecture: specification.c4, org.c4): it only details the inside of the system « Krizaka Agents »
+// and uses the org's founder and GitHub. Concepts only: no path, no repository list, no store name, no secret, no person.
+// What is on main and what is the 1.3.0 target is said in the words of the drawing: a relation that ends with
+// « (1.3.0 target) » is not on main yet; everything else is. Checked and laid out by
+// `node scripts/gen-architecture.mjs --base <krizaka/.github checkout>/docs/architecture --only content/diagrams/krizaka-agents-1-3.c4`.
+model {
+  extend agents {
+    cto = container 'CTO session' {
+      description 'An agent in conversation with the founder. Validates the plan, decides the sensitive classes, reads the digest of the tower.'
+      technology 'Claude Code'
+    }
+    tower = container 'Control tower' {
+      description 'One bounded session between the CTO and the teams. Launches the teams of the validated plan, triages a stopped train, gives the review verdict, reports one digest to the CTO. It never fixes code itself.'
+      technology 'A declared agent'
+    }
+    teams = container 'Agent teams' {
+      description 'Headless sessions: one ticket, one worktree, one pull request, capped in turns, budget and minutes. A team never merges.'
+      technology 'Claude Code, pinned'
+    }
+    gate = container 'Review gate' {
+      description 'The only way into the train: a machine gate on the head of the pull request, then one verdict per head.'
+      technology 'Commit status'
+    }
+    trains = queue 'Merge trains' {
+      description 'One ordered queue per repository. The head goes through the merge queue, in groups of at most 5. The length of the queue caps the teams.'
+      technology 'Merge queue'
+    }
+    watchdog = container 'Watchdog' {
+      description 'No model. A pass every 15 minutes over the runs, the trains and the checks: it raises the alerts and catches what no event announced.'
+      technology 'Python, cron'
+    }
+    events = queue 'Event door' {
+      description 'One format, one writer, one sink. Each event carries an idempotency key and the trace id of its piece of work.'
+      technology 'OpenTelemetry'
+    }
+    opsdb = datastore 'Operations database' {
+      description 'Journals, projections and caches: events, alerts, sessions, trains. A projection, never the source: GitHub wins.'
+      technology 'SQLite'
+    }
+    console = app 'Console' {
+      description 'The factory live in a terminal: teams, trains, alerts, events. It only reads.'
+      technology 'Python, terminal'
+    }
+  }
+
+  founder -> agents.cto 'asks, decides'
+  founder -> agents.console 'watches the factory live'
+  agents.cto -> agents.tower 'validates the plan'
+  agents.tower -> agents.teams 'launches the teams of the plan'
+  agents.tower -> agents.gate 'gives one verdict per head'
+  agents.teams -> agents.gate 'bring a pull request'
+  agents.gate -> agents.trains 'queues it only after a pass'
+  agents.trains -> github 'land on main through the merge queue'
+  agents.trains -> agents.teams 'hold new launches while the train is behind'
+  agents.watchdog -> agents.tower 'wakes it on what the rules cannot classify'
+  agents.events -> agents.tower 'a team ends: its place is refilled at once (1.3.0 target)'
+  agents.teams -> agents.events 'record each start and each end'
+  agents.trains -> agents.events 'record each step'
+  agents.events -> agents.opsdb 'one sink'
+  agents.console -> agents.opsdb 'reads'
+}
+
+views {
+  view factory_target of agents {
+    title 'Krizaka Agents 1.3.0 · the target'
+    include *
+    style * {
+      size xsmall
+    }
+    autoLayout TopBottom 40 30
+  }
+}

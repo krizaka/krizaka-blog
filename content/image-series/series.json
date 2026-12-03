@@ -257,6 +257,12 @@
       "seed": 3901,
       "birds": ["falcon", "owl", "duck", "flamingo", "pigeon"],
       "beat": "Not rendered by the series renderer: drawn in code by scripts/gen-junction-cover.mjs with this seed, in the series ink-and-watercolor look (SVG washes and pen lines, provenance in lib/media.json), since the first cover, a capture of the chapter console, broke the series (krizaka-internal#4502). The station of chapters 23 to 38 at dusk: two sidings meet at one switch, a flat wagon on each with the same stack of papers and the same orange tags; the engine takes the first wagon towards the station, the second waits at a red signal; the falcon on the signal."
+    },
+    {
+      "post": "before-krizaka-agents-1-3-0",
+      "seed": 4063,
+      "birds": ["falcon", "owl", "duck", "flamingo", "pigeon"],
+      "beat": "Not rendered by the series' renderer: drawn as its own text-to-image picture with the media worker's engine (mflux, FLUX.2 [klein] 4B) in the series' ink-and-watercolor look (prompt and seed in lib/media.json). The signal box of the station of chapters 23 to 39 at dusk: a frame of five brass levers under the window, a train waiting in the yard, a track still being laid with piles of sleepers beside it; the falcon on the window sill, looking at the unfinished track."
     }
   ],
   "sprites": {

@@ -48,6 +48,13 @@ export const MODELS = [
     system: null,
     views: ["social_context", "social_containers", "row_life"],
   },
+  {
+    model: "content/diagrams/krizaka-agents-1-3.c4",
+    translations: "content/diagrams/krizaka-agents-1-3.fr.json",
+    out: "lib/architecture-agents-1-3.json",
+    system: "agents",
+    views: ["factory_target"],
+  },
 ];
 export const BASE_FILES = ["specification.c4", "org.c4"];
 

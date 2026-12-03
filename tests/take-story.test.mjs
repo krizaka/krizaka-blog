@@ -31,6 +31,9 @@ const LOCAL_FREE = {
     "free local render on the Mac with the media worker's model, three seeds, one kept, no paid run",
   "series-38-our-posts-are-planned-as-data":
     "free local render on the Mac with the media worker's model, three seeds, one kept, no paid run",
+  /* Chapter 40: the same engine on the Mac, ten pictures over two wordings of the scene, one kept; no Studio run, no paid run. */
+  "series-40-before-krizaka-agents-1-3-0":
+    "free local render on the Mac with the media worker's model, ten pictures, one kept, no paid run",
 };
 /* The covers redrawn with GPT Image 2.5 Sunburst through Runway (content/image-series/runway.json: prompt, references, takes, credits). */
 const RUNWAY = JSON.parse(readFileSync(new URL("../content/image-series/runway.json", import.meta.url), "utf8")).images;
