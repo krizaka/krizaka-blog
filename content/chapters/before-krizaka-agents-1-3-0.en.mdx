@@ -174,13 +174,13 @@ def reconcile():                                # the pass: reads the state on a
 
 We did not invent a format for these events. They follow the [log data model of OpenTelemetry](https://opentelemetry.io/docs/specs/otel/logs/data-model/): a source and a kind, always; a trace identifier when there is one.
 
-Here is the real path of an event from GitHub to the tower, and the path of the pass that catches it.
+Here is the path of an event from GitHub to the tower, as 1.3.0 targets it, and the path of the pass that catches it.
 
-<Architecture view="event_wake" label="From a GitHub event to the control tower, in nine numbered steps" description="The event: our GitHub App sends it, signed, to a relay on Cloudflare; the relay reader, in the operations service, goes to read it and tells the tower. The pass: the watchdog, every 15 minutes, reads the state and wakes the tower." />
+<Architecture view="event_wake" label="The 1.3.0 target: from a GitHub event to the control tower, in nine steps" description="The event: our GitHub App sends it, signed, to a relay on Cloudflare; the relay reader, in the operations service, goes to read it and tells the tower. The pass: the watchdog, every 15 minutes, reads the state and wakes the tower." />
 
-Steps 1 and 2 are the event. Our GitHub App sends what happens in our repositories to a relay on Cloudflare, signed with its secret. The relay checks the signature and keeps only ids, for seven days. Nothing enters the machine: the machine goes to read the relay, at most once a minute, when an event is written at its door (steps 3 and 4). A landing on main becomes an event, and a pull request now in conflict becomes an order in the tower's inbox (steps 5 and 6). The webhook is set in the app's settings, not in the code: that setting, I do not prove here.
+Steps 1 and 2 are the event. Our GitHub App sends what happens in our repositories to a relay on Cloudflare, signed with its secret. The relay checks the signature and keeps only ids, for seven days. Nothing enters the machine: the machine goes to read the relay, at most once a minute, when an event is written at its door (steps 3 and 4). A landing on main becomes an event, and a pull request now in conflict becomes an order in the tower's inbox (steps 5 and 6).
 
-I have to say what does not work yet. The relay runs on Cloudflare. But on December 3, the reading of the relay failed at every ring of the bell, and no “main-moved” event had been written yet. The path of the event is on main; it wakes nothing yet. The wakes below all come from the pass: the watchdog, every 15 minutes, reads the state and wakes the tower on what the rules cannot classify (steps 7 to 9). It is the case the pass was there to cover: the event is missing, and the tower is woken anyway, late.
+The pass depends on none of this: the watchdog, every 15 minutes, reads the state and wakes the tower on what the rules cannot classify (steps 7 to 9). Today, before 1.3.0, the wakes below all still come from that pass: the relay reader is being fixed.
 
 In 48 hours, the tower was woken 140 times.
 

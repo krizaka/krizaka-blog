@@ -174,13 +174,13 @@ def reconcile():                                # the pass: reads the state on a
 
 On n'a pas inventé de format pour ces événements. Ils suivent le [modèle de journal d'OpenTelemetry](https://opentelemetry.io/docs/specs/otel/logs/data-model/) : une source et une sorte, toujours ; un identifiant de trace quand il existe.
 
-Voici le chemin réel d'un événement de GitHub jusqu'à la tour, et celui de la passe qui le rattrape.
+Voici le chemin d'un événement de GitHub jusqu'à la tour, tel que la 1.3.0 le vise, et celui de la passe qui le rattrape.
 
-<Architecture view="event_wake" label="D'un événement GitHub à la tour de contrôle, en neuf étapes numérotées" description="L'événement : notre app GitHub l'envoie, signé, à un relais sur Cloudflare ; le lecteur du relais, dans le service d'exploitation, va le lire et prévient la tour. La passe : le watchdog, toutes les 15 minutes, lit l'état et réveille la tour." />
+<Architecture view="event_wake" label="La cible 1.3.0 : d'un événement GitHub à la tour de contrôle, en neuf étapes" description="L'événement : notre app GitHub l'envoie, signé, à un relais sur Cloudflare ; le lecteur du relais, dans le service d'exploitation, va le lire et prévient la tour. La passe : le watchdog, toutes les 15 minutes, lit l'état et réveille la tour." />
 
-Les étapes 1 et 2 sont l'événement. Notre app GitHub envoie ce qui se passe dans nos dépôts à un relais sur Cloudflare, signé avec son secret. Le relais vérifie la signature et ne garde que des identifiants, sept jours. Rien n'entre dans la machine : c'est elle qui va lire le relais, au plus une fois par minute, quand un événement est écrit à sa porte (étapes 3 et 4). Une arrivée sur main devient un événement, et une pull request passée en conflit devient un ordre dans la boîte de la tour (étapes 5 et 6). Le webhook se règle dans les paramètres de l'app, pas dans le code : ce réglage-là, je ne le prouve pas ici.
+Les étapes 1 et 2 sont l'événement. Notre app GitHub envoie ce qui se passe dans nos dépôts à un relais sur Cloudflare, signé avec son secret. Le relais vérifie la signature et ne garde que des identifiants, sept jours. Rien n'entre dans la machine : c'est elle qui va lire le relais, au plus une fois par minute, quand un événement est écrit à sa porte (étapes 3 et 4). Une arrivée sur main devient un événement, et une pull request passée en conflit devient un ordre dans la boîte de la tour (étapes 5 et 6).
 
-Il faut dire ce qui ne marche pas encore. Le relais tourne sur Cloudflare. Mais le 3 décembre, la lecture du relais échouait à chaque coup de sonnette, et aucun événement « main-moved » n'avait encore été écrit. Le chemin de l'événement est sur main ; il ne réveille encore rien. Les réveils qui suivent viennent tous de la passe : le watchdog, toutes les 15 minutes, lit l'état et réveille la tour sur ce que les règles ne savent pas classer (étapes 7 à 9). C'est le cas que la passe devait couvrir : l'événement manque, et la tour est quand même réveillée, en retard.
+La passe, elle, ne dépend de rien de tout cela : le watchdog, toutes les 15 minutes, lit l'état et réveille la tour sur ce que les règles ne savent pas classer (étapes 7 à 9). Aujourd'hui, avant la 1.3.0, les réveils qui suivent viennent encore tous de cette passe : le lecteur du relais est en réparation.
 
 En 48 heures, la tour a été réveillée 140 fois.
 

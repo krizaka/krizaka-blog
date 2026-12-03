@@ -1,15 +1,15 @@
 {
   "books": {
     "en/story": {
-      "source": "059852eac5b9",
+      "source": "ebd2dcb6a304",
       "files": {
         "epub": {
-          "hash": "29690829ef",
-          "bytes": 9887271
+          "hash": "545bb9f252",
+          "bytes": 9887141
         },
         "pdf": {
-          "hash": "978d91faac",
-          "bytes": 15043673
+          "hash": "156059b2b4",
+          "bytes": 15042085
         }
       }
     },
@@ -287,15 +287,15 @@
       }
     },
     "fr/story": {
-      "source": "6255f971df2e",
+      "source": "656314a9331f",
       "files": {
         "epub": {
-          "hash": "b2fad5fd0d",
-          "bytes": 9954300
+          "hash": "5b1cced8a6",
+          "bytes": 9954144
         },
         "pdf": {
-          "hash": "cb49d400ac",
-          "bytes": 15305285
+          "hash": "0f966f8799",
+          "bytes": 15304605
         }
       }
     },
@@ -1041,28 +1041,28 @@
       }
     },
     "en/before-krizaka-agents-1-3-0": {
-      "source": "9b080068a7c4",
+      "source": "0e0542868fec",
       "files": {
         "epub": {
-          "hash": "1590a7f0f8",
-          "bytes": 1044240
+          "hash": "a15c8761ac",
+          "bytes": 1044109
         },
         "pdf": {
-          "hash": "6ad6b73706",
-          "bytes": 1555964
+          "hash": "9f1639fd5b",
+          "bytes": 1554729
         }
       }
     },
     "fr/before-krizaka-agents-1-3-0": {
-      "source": "769156a4733e",
+      "source": "59579481d88d",
       "files": {
         "epub": {
-          "hash": "4beb10486b",
-          "bytes": 1045179
+          "hash": "4d91684455",
+          "bytes": 1045023
         },
         "pdf": {
-          "hash": "0cf143402f",
-          "bytes": 1584107
+          "hash": "855b56834d",
+          "bytes": 1583513
         }
       }
     }
