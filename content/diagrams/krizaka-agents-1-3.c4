@@ -2,7 +2,8 @@
 // (krizaka/.github docs/architecture: specification.c4, org.c4): it only details the inside of the system « Krizaka Agents »
 // and uses the org's founder and GitHub. Concepts only: no path, no repository list, no store name, no secret, no person.
 // What is on main and what is the 1.3.0 target is said in the words of the drawing: a relation that ends with
-// « (1.3.0 target) » is not on main yet; everything else is. Checked and laid out by
+// « (1.3.0 target) » is not on main yet; a step that ends with « (not running on 3 December) » is on main but was not running
+// that day (the event_wake view: the relay reader); everything else is. Checked and laid out by
 // `node scripts/gen-architecture.mjs --base <krizaka/.github checkout>/docs/architecture --only content/diagrams/krizaka-agents-1-3.c4`.
 model {
   extend agents {
@@ -38,6 +39,18 @@ model {
       description 'Journals, projections and caches: events, alerts, sessions, trains. A projection, never the source: GitHub wins.'
       technology 'SQLite'
     }
+    app = container 'Our GitHub App' {
+      description 'The identity of the factory on GitHub. Its webhook sends what happens in the repositories of the organisation, each delivery signed with its secret.'
+      technology 'GitHub App, webhook'
+    }
+    relay = container 'Doorbell relay' {
+      description 'Checks the signature of each delivery, drops the kinds it does not list, keeps only ids, for seven days. A doorbell: never a title, a body or a message.'
+      technology 'Cloudflare Worker, D1'
+    }
+    reader = container 'Relay reader' {
+      description 'Inside the operations service, with no timer: an event written rings it, and it reads the relay outbound, at most once a minute. Nothing enters the machine.'
+      technology 'Python'
+    }
     console = app 'Console' {
       description 'The factory live in a terminal: teams, trains, alerts, events. It only reads.'
       technology 'Python, terminal'
@@ -65,9 +78,27 @@ views {
   view factory_target of agents {
     title 'Krizaka Agents 1.3.0 · the target'
     include *
+    exclude agents.app, agents.relay, agents.reader
     style * {
       size xsmall
     }
     autoLayout TopBottom 40 30
+  }
+
+  dynamic view event_wake {
+    title 'From a GitHub event to the control tower, and the pass that catches a lost one'
+    github -> agents.app 'a push, a pull request, a check, a run or an issue'
+    agents.app -> agents.relay 'posts the delivery, signed'
+    agents.events -> agents.reader 'each event written rings the bell'
+    agents.reader -> agents.relay 'reads the new ids, at most once a minute (not running on 3 December)'
+    agents.reader -> agents.events 'a landing on main: main-moved (not running on 3 December)'
+    agents.reader -> agents.tower 'a pull request in conflict: an order in its inbox (not running on 3 December)'
+    agents.watchdog -> github 'the pass, every 15 minutes; GitHub read at most hourly'
+    agents.watchdog -> agents.tower 'tells it, or launches it, once per subject the rules cannot classify'
+    agents.watchdog -> agents.events 'records the tower-wake'
+    style * {
+      size xsmall
+    }
+    autoLayout TopBottom 50 15
   }
 }

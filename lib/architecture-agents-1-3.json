@@ -3,7 +3,7 @@
   "tool": { "name": "@krizaka/architecture", "likec4": "1.60.0" },
   "source": {
     "path": "content/diagrams/krizaka-agents-1-3.c4",
-    "sha256": "c922ab38bcf8f6b63db4a8a7e4067901e13c85729490d95ee62700fe0a64c953"
+    "sha256": "23056d2e47ee762ac9406684e17bd29bdf45266ea8efd493c0be9980000bc5a1"
   },
   "base": [
     { "path": "org.c4", "sha256": "93b98888f7251d64840003fc883671ce9a891dbf5f2a5f4ae386033524981cd8" },
@@ -11,18 +11,21 @@
   ],
   "translations": {
     "path": "content/diagrams/krizaka-agents-1-3.fr.json",
-    "sha256": "de5ea9eaa283a07985203e68bb0223b841bedd935ff6d6527353eae4e2c58725"
+    "sha256": "1eba1e2c4aeb6f1d1211c512efb7098e3273cff416cc390ccb88905e6120d67b"
   },
   "check": {
     "status": "ok",
     "system": "agents",
     "errors": [],
     "elements": [
+      "agents.app",
       "agents.console",
       "agents.cto",
       "agents.events",
       "agents.gate",
       "agents.opsdb",
+      "agents.reader",
+      "agents.relay",
       "agents.teams",
       "agents.tower",
       "agents.trains",
@@ -478,6 +481,276 @@
             "back": false
           }
         ]
+      },
+      {
+        "id": "event_wake",
+        "title": "From a GitHub event to the control tower, and the pass that catches a lost one",
+        "dynamic": true,
+        "bounds": { "x": 0, "y": 0, "width": 1333, "height": 1071 },
+        "nodes": [
+          {
+            "id": "github",
+            "parent": null,
+            "kind": "external",
+            "shape": "rectangle",
+            "title": "GitHub",
+            "technology": null,
+            "description": "Code, issues, pull requests, CI, the merge queue and the tags.",
+            "compound": false,
+            "x": 0,
+            "y": 0,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.app",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Our GitHub App",
+            "technology": "GitHub App, webhook",
+            "description": "The identity of the factory on GitHub. Its webhook sends what happens in the repositories of the organisation, each delivery signed with its secret.",
+            "compound": false,
+            "x": 325,
+            "y": 196,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.relay",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Doorbell relay",
+            "technology": "Cloudflare Worker, D1",
+            "description": "Checks the signature of each delivery, drops the kinds it does not list, keeps only ids, for seven days. A doorbell: never a title, a body or a message.",
+            "compound": false,
+            "x": 495,
+            "y": 384,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.events",
+            "parent": null,
+            "kind": "queue",
+            "shape": "queue",
+            "title": "Event door",
+            "technology": "OpenTelemetry",
+            "description": "One format, one writer, one sink. Each event carries an idempotency key and the trace id of its piece of work.",
+            "compound": false,
+            "x": 866,
+            "y": 388,
+            "width": 180,
+            "height": 92
+          },
+          {
+            "id": "agents.reader",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Relay reader",
+            "technology": "Python",
+            "description": "Inside the operations service, with no timer: an event written rings it, and it reads the relay outbound, at most once a minute. Nothing enters the machine.",
+            "compound": false,
+            "x": 552,
+            "y": 580,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.tower",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Control tower",
+            "technology": "A declared agent",
+            "description": "One bounded session between the CTO and the teams. Launches the teams of the validated plan, triages a stopped train, gives the review verdict, reports one digest to the CTO. It never fixes code itself.",
+            "compound": false,
+            "x": 552,
+            "y": 776,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.watchdog",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Watchdog",
+            "technology": "Python, cron",
+            "description": "No model. A pass every 15 minutes over the runs, the trains and the checks: it raises the alerts and catches what no event announced.",
+            "compound": false,
+            "x": 552,
+            "y": 971,
+            "width": 180,
+            "height": 100
+          }
+        ],
+        "edges": [
+          {
+            "id": "step-01",
+            "source": "github",
+            "target": "agents.app",
+            "label": "a push, a pull request, a check, a run or an issue",
+            "points": [
+              [172, 100],
+              [218, 127],
+              [276, 162],
+              [324, 191]
+            ],
+            "labelBBox": { "x": 291, "y": 129, "width": 256, "height": 35 },
+            "step": 1,
+            "back": false
+          },
+          {
+            "id": "step-02",
+            "source": "agents.app",
+            "target": "agents.relay",
+            "label": "posts the delivery, signed",
+            "points": [
+              [459, 295],
+              [482, 320],
+              [510, 351],
+              [534, 377]
+            ],
+            "labelBBox": { "x": 524, "y": 327, "width": 184, "height": 21 },
+            "step": 2,
+            "back": false
+          },
+          {
+            "id": "step-03",
+            "source": "agents.events",
+            "target": "agents.reader",
+            "label": "each event written rings the bell",
+            "points": [
+              [866, 454],
+              [813, 464],
+              [744, 476],
+              [683, 484],
+              [650, 489],
+              [407, 485],
+              [384, 509],
+              [330, 568],
+              [448, 601],
+              [542, 616]
+            ],
+            "labelBBox": { "x": 393, "y": 519, "width": 223, "height": 21 },
+            "step": 3,
+            "back": false
+          },
+          {
+            "id": "step-04",
+            "source": "agents.reader",
+            "target": "agents.relay",
+            "label": "reads the new ids, at most once a minute (not running on 3 December)",
+            "points": [
+              [617, 494],
+              [619, 499],
+              [621, 504],
+              [623, 509],
+              [630, 532],
+              [635, 558],
+              [638, 580]
+            ],
+            "labelBBox": { "x": 643, "y": 513, "width": 281, "height": 35 },
+            "step": 4,
+            "back": true
+          },
+          {
+            "id": "step-05",
+            "source": "agents.reader",
+            "target": "agents.events",
+            "label": "a landing on main: main-moved (not running on 3 December)",
+            "points": [
+              [957, 490],
+              [954, 513],
+              [947, 538],
+              [931, 555],
+              [904, 584],
+              [806, 604],
+              [732, 617]
+            ],
+            "labelBBox": { "x": 962, "y": 513, "width": 249, "height": 35 },
+            "step": 5,
+            "back": true
+          },
+          {
+            "id": "step-06",
+            "source": "agents.reader",
+            "target": "agents.tower",
+            "label": "a pull request in conflict: an order in its inbox (not running on 3 December)",
+            "points": [
+              [642, 680],
+              [642, 706],
+              [642, 738],
+              [642, 766]
+            ],
+            "labelBBox": { "x": 651, "y": 709, "width": 260, "height": 35 },
+            "step": 6,
+            "back": false
+          },
+          {
+            "id": "step-07",
+            "source": "agents.watchdog",
+            "target": "github",
+            "label": "the pass, every 15 minutes; GitHub read at most hourly",
+            "points": [
+              [83, 110],
+              [80, 149],
+              [76, 199],
+              [76, 245],
+              [76, 245],
+              [76, 245],
+              [76, 827],
+              [76, 926],
+              [392, 985],
+              [552, 1008]
+            ],
+            "labelBBox": { "x": 85, "y": 513, "width": 277, "height": 35 },
+            "step": 7,
+            "back": true
+          },
+          {
+            "id": "step-08",
+            "source": "agents.watchdog",
+            "target": "agents.tower",
+            "label": "tells it, or launches it, once per subject the rules cannot classify",
+            "points": [
+              [642, 886],
+              [642, 913],
+              [642, 945],
+              [642, 971]
+            ],
+            "labelBBox": { "x": 651, "y": 905, "width": 224, "height": 34 },
+            "step": 8,
+            "back": true
+          },
+          {
+            "id": "step-09",
+            "source": "agents.watchdog",
+            "target": "agents.events",
+            "label": "records the tower-wake",
+            "points": [
+              [1056, 451],
+              [1121, 463],
+              [1198, 483],
+              [1218, 509],
+              [1230, 526],
+              [1225, 536],
+              [1218, 555],
+              [1138, 770],
+              [1074, 821],
+              [882, 946],
+              [837, 976],
+              [779, 994],
+              [732, 1005]
+            ],
+            "labelBBox": { "x": 1158, "y": 715, "width": 171, "height": 20 },
+            "step": 9,
+            "back": true
+          }
+        ]
       }
     ],
     "fr": [
@@ -926,6 +1199,276 @@
             "labelBBox": { "x": 898, "y": 993, "width": 245, "height": 18 },
             "step": null,
             "back": false
+          }
+        ]
+      },
+      {
+        "id": "event_wake",
+        "title": "D'un événement GitHub à la tour de contrôle, et la passe qui rattrape un événement perdu",
+        "dynamic": true,
+        "bounds": { "x": 0, "y": 0, "width": 1333, "height": 1071 },
+        "nodes": [
+          {
+            "id": "github",
+            "parent": null,
+            "kind": "external",
+            "shape": "rectangle",
+            "title": "GitHub",
+            "technology": null,
+            "description": "Le code, les tickets, les pull requests, la CI, la merge queue et les étiquettes.",
+            "compound": false,
+            "x": 0,
+            "y": 0,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.app",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Notre app GitHub",
+            "technology": "App GitHub, webhook",
+            "description": "L'identité de l'usine sur GitHub. Son webhook envoie ce qui se passe dans les dépôts de l'organisation, chaque envoi signé avec son secret.",
+            "compound": false,
+            "x": 325,
+            "y": 196,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.relay",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Relais sonnette",
+            "technology": "Worker Cloudflare, D1",
+            "description": "Vérifie la signature de chaque envoi, écarte les sortes qu'il ne liste pas, ne garde que des identifiants, sept jours. Une sonnette : jamais un titre, un texte ou un message.",
+            "compound": false,
+            "x": 495,
+            "y": 384,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.events",
+            "parent": null,
+            "kind": "queue",
+            "shape": "queue",
+            "title": "Porte des événements",
+            "technology": "OpenTelemetry",
+            "description": "Un format, un écrivain, une destination. Chaque événement porte une clé d'idempotence et l'identifiant de trace de son travail.",
+            "compound": false,
+            "x": 866,
+            "y": 388,
+            "width": 180,
+            "height": 92
+          },
+          {
+            "id": "agents.reader",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Lecteur du relais",
+            "technology": "Python",
+            "description": "Dans le service d'exploitation, sans minuterie : un événement écrit le sonne, et il va lire le relais, au plus une fois par minute. Rien n'entre dans la machine.",
+            "compound": false,
+            "x": 552,
+            "y": 580,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.tower",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Tour de contrôle",
+            "technology": "Un agent déclaré",
+            "description": "Une session bornée entre le CTO et les équipes. Lance les équipes du plan validé, trie un train arrêté, donne le verdict de relecture, rend au CTO un seul résumé. Elle ne corrige jamais le code elle-même.",
+            "compound": false,
+            "x": 552,
+            "y": 776,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.watchdog",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Watchdog",
+            "technology": "Python, cron",
+            "description": "Aucun modèle. Une passe toutes les 15 minutes sur les exécutions, les trains et les contrôles : il lève les alertes et rattrape ce qu'aucun événement n'a annoncé.",
+            "compound": false,
+            "x": 552,
+            "y": 971,
+            "width": 180,
+            "height": 100
+          }
+        ],
+        "edges": [
+          {
+            "id": "step-01",
+            "source": "github",
+            "target": "agents.app",
+            "label": "un push, une pull request, un contrôle, un run ou un ticket",
+            "points": [
+              [172, 100],
+              [218, 127],
+              [276, 162],
+              [324, 191]
+            ],
+            "labelBBox": { "x": 291, "y": 129, "width": 256, "height": 35 },
+            "step": 1,
+            "back": false
+          },
+          {
+            "id": "step-02",
+            "source": "agents.app",
+            "target": "agents.relay",
+            "label": "envoie l'événement, signé",
+            "points": [
+              [459, 295],
+              [482, 320],
+              [510, 351],
+              [534, 377]
+            ],
+            "labelBBox": { "x": 524, "y": 327, "width": 184, "height": 21 },
+            "step": 2,
+            "back": false
+          },
+          {
+            "id": "step-03",
+            "source": "agents.events",
+            "target": "agents.reader",
+            "label": "chaque événement écrit sonne",
+            "points": [
+              [866, 454],
+              [813, 464],
+              [744, 476],
+              [683, 484],
+              [650, 489],
+              [407, 485],
+              [384, 509],
+              [330, 568],
+              [448, 601],
+              [542, 616]
+            ],
+            "labelBBox": { "x": 393, "y": 519, "width": 223, "height": 21 },
+            "step": 3,
+            "back": false
+          },
+          {
+            "id": "step-04",
+            "source": "agents.reader",
+            "target": "agents.relay",
+            "label": "lit les nouveaux identifiants, au plus une fois par minute (ne tournait pas le 3 décembre)",
+            "points": [
+              [617, 494],
+              [619, 499],
+              [621, 504],
+              [623, 509],
+              [630, 532],
+              [635, 558],
+              [638, 580]
+            ],
+            "labelBBox": { "x": 643, "y": 513, "width": 281, "height": 35 },
+            "step": 4,
+            "back": true
+          },
+          {
+            "id": "step-05",
+            "source": "agents.reader",
+            "target": "agents.events",
+            "label": "une arrivée sur main : main-moved (ne tournait pas le 3 décembre)",
+            "points": [
+              [957, 490],
+              [954, 513],
+              [947, 538],
+              [931, 555],
+              [904, 584],
+              [806, 604],
+              [732, 617]
+            ],
+            "labelBBox": { "x": 962, "y": 513, "width": 249, "height": 35 },
+            "step": 5,
+            "back": true
+          },
+          {
+            "id": "step-06",
+            "source": "agents.reader",
+            "target": "agents.tower",
+            "label": "une pull request en conflit : un ordre dans sa boîte (ne tournait pas le 3 décembre)",
+            "points": [
+              [642, 680],
+              [642, 706],
+              [642, 738],
+              [642, 766]
+            ],
+            "labelBBox": { "x": 651, "y": 709, "width": 260, "height": 35 },
+            "step": 6,
+            "back": false
+          },
+          {
+            "id": "step-07",
+            "source": "agents.watchdog",
+            "target": "github",
+            "label": "la passe, toutes les 15 minutes ; GitHub lu au plus une fois par heure",
+            "points": [
+              [83, 110],
+              [80, 149],
+              [76, 199],
+              [76, 245],
+              [76, 245],
+              [76, 245],
+              [76, 827],
+              [76, 926],
+              [392, 985],
+              [552, 1008]
+            ],
+            "labelBBox": { "x": 85, "y": 513, "width": 277, "height": 35 },
+            "step": 7,
+            "back": true
+          },
+          {
+            "id": "step-08",
+            "source": "agents.watchdog",
+            "target": "agents.tower",
+            "label": "la prévient, ou la lance, une fois par sujet que les règles ne savent pas classer",
+            "points": [
+              [642, 886],
+              [642, 913],
+              [642, 945],
+              [642, 971]
+            ],
+            "labelBBox": { "x": 651, "y": 905, "width": 224, "height": 34 },
+            "step": 8,
+            "back": true
+          },
+          {
+            "id": "step-09",
+            "source": "agents.watchdog",
+            "target": "agents.events",
+            "label": "enregistre le réveil (tower-wake)",
+            "points": [
+              [1056, 451],
+              [1121, 463],
+              [1198, 483],
+              [1218, 509],
+              [1230, 526],
+              [1225, 536],
+              [1218, 555],
+              [1138, 770],
+              [1074, 821],
+              [882, 946],
+              [837, 976],
+              [779, 994],
+              [732, 1005]
+            ],
+            "labelBBox": { "x": 1158, "y": 715, "width": 171, "height": 20 },
+            "step": 9,
+            "back": true
           }
         ]
       }

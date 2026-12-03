@@ -43,8 +43,12 @@ export const SUPPLIER_NAMES = [
 ];
 /** The supplier names a post is allowed to carry, by post slug (the CTO's decision, krizaka-internal#3643): the architecture article
     names Anthropic, the maker of the agent runtime, because it explains which skills format it uses. An exception is one slug and
-    one name, never a rule: no other post and no other supplier follows. */
-export const SUPPLIER_EXCEPTIONS = { "the-architecture-of-krizaka-agents": ["Anthropic"] };
+    one name, never a rule: no other post and no other supplier follows. Chapter 40 names Cloudflare, the host of the GitHub
+    doorbell relay its event diagram draws (the founder's request, 2026-12-03, krizaka-internal#5644). */
+export const SUPPLIER_EXCEPTIONS = {
+  "the-architecture-of-krizaka-agents": ["Anthropic"],
+  "before-krizaka-agents-1-3-0": ["Cloudflare"],
+};
 const slugOf = (file) =>
   file
     .split("/")
