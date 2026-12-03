@@ -154,7 +154,7 @@ On November 28, we went from 5 to 8 teams at once. On the 29th, we tried 12; 24 
 
 A fixed number cannot be the right one. The right number depends on what the train lands that day, and it changes from one repository to the next.
 
-The idea comes from queueing theory. In 1961, John Little proved an equality that holds for any stable queue: [L = λ × W](https://doi.org/10.1287/opre.9.3.383). L is the average number of items in the system, λ the average throughput, W the average time spent inside. It assumes nothing about how the items arrive. I read it backwards: if I know the train's throughput and the wait I accept, I know the number of open pull requests not to exceed. Limiting the work in progress instead of pushing is what factories have called CONWIP since 1990. Correcting hard downwards and gently upwards is what TCP has done in front of congestion since 1988.
+The idea comes from queueing theory. In 1961, John Little proved an equality that holds for any stable queue: [L = λ × W](https://en.wikipedia.org/wiki/Little%27s_law). L is the average number of items in the system, λ the average throughput, W the average time spent inside. It assumes nothing about how the items arrive. I read it backwards: if I know the train's throughput and the wait I accept, I know the number of open pull requests not to exceed. Limiting the work in progress instead of pushing is what factories have called CONWIP since 1990. Correcting hard downwards and gently upwards is what TCP has done in front of congestion since 1988.
 
 The maths fits on one line. Q is the number of open pull requests of the repository, λ the number of pull requests landed per day, as a mean over 7 rolling days, and B the wait we accept, 12 hours:
 
