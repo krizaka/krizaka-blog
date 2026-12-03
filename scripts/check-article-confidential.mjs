@@ -34,6 +34,11 @@ export const ARTICLE_FILES = [
   "content/diagrams/krizaka-agents.fr.json",
   "app/components/pages/ArchitectureView.tsx",
   "lib/architecture.json",
+  "content/chapters/before-krizaka-agents-1-3-0.en.mdx",
+  "content/chapters/before-krizaka-agents-1-3-0.fr.mdx",
+  "content/diagrams/krizaka-agents-1-3.c4",
+  "content/diagrams/krizaka-agents-1-3.fr.json",
+  "lib/architecture-agents-1-3.json",
 ];
 
 /** The message subtrees the figures draw their words from (scanned as text). */

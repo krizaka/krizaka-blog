@@ -1,0 +1,363 @@
+---
+title: "Before Krizaka Agents 1.3.0: five simple ideas that hold the factory"
+description: "Version 1.3.0 of our agent factory is not out. Where we stand: the target diagram, the console, and five ideas taken from queueing theory and distributed systems, with the maths and our own figures."
+seoTitle: "Before Krizaka Agents 1.3.0: five ideas, with the maths"
+seoDescription: "Little's law, event and pass, a verdict per head, a trace identifier, a rule proven by its violation: where our agent factory stands, with figures."
+date: 2026-12-03
+publishedAt: "2026-12-03T03:45:00+00:00"
+tags: [ai, integration, measurements]
+author: oussama
+draft: false
+sensitive: true
+newsletter: hold
+cover: series-40-before-krizaka-agents-1-3-0
+coverAlt: "Ink and watercolor drawing of a signal box at dusk: five brass levers on a cast-iron frame under a wide window; outside, a train with lit windows waits at the station and a track still being laid runs past piles of sleepers; a grey falcon on the window sill looks at the track."
+chapter: 40
+period: "2026-11-30/2026-12-03"
+sources:
+  - before-krizaka-agents-1-3-0
+versus:
+  faced: "more agent teams than the train could land, and a cap moved by hand"
+  built: "five borrowed ideas, each with its maths: the queue sets the cap, the event wakes, the verdict follows the head"
+stats:
+  - value: "26"
+    label: "open pull requests the day the rule cut on its own, for a target of 13.1"
+    section: "How many teams at once: Little's law"
+  - value: "12 min"
+    label: "median from a wake of the tower to its first action, over 140 wakes"
+    section: "An event wakes, a pass catches up"
+  - value: "143"
+    label: "heads judged for 69 pull requests in 48 hours"
+    section: "A verdict belongs to a head"
+  - value: "40"
+    label: "active rules proven by their violation"
+    section: "A rule is proven by its violation"
+---
+
+On November 30, I wrote to the CTO, in French: “we produce more than the train can take on the same repo”. At 5:24 am UTC, we lowered the number of teams from 10 to 5, by hand. At 1:02 pm UTC the same day, a rule did it on its own for the first time. It read 26 open pull requests on the factory's repository, for a target of 13.1, and it cut the cap from 3 teams to 1.
+
+The factory is called Krizaka Agents. It puts our teams of AI agents to work, from the ticket to the main branch. Its code is private; what it lands is public when the product is, like [Verikora](repo:verikora). Its version 1.3.0 is not out: on December 3 at 12:40 am UTC, 82 of the 209 tickets in its tree were closed. Its repository has 754 merged pull requests as of December 3.
+
+So this chapter is not the 1.3.0 article. It says where we stand, with five ideas we did not invent: they come from queueing theory and distributed systems. For each one, I give what happened to us, where the idea comes from, the maths with our figures, the shape of the code and what it costs.
+
+<Note>
+Unless stated otherwise, the figures come from the factory's operations database, over 48 hours: from December 1 at 2 am UTC to December 3 at 2 am UTC. In that window, the factory wrote 10,894 events of 54 kinds. The code extracts are generic shapes, written for this chapter: they are not the repository's code.
+</Note>
+
+## The target diagram
+
+<Architecture view="factory_target" label="Krizaka Agents 1.3.0, the target" description="From top to bottom: the founder, the CTO session, the control tower, the agent teams, the review gate, the trains, then main. At the bottom, the event door and the operations database, which the console reads." />
+
+The diagram reads from top to bottom, from my request down to main. Only one arrow carries the words “1.3.0 target”; the table says the rest. The diagram of the previous version is in [the architecture of Krizaka Agents](/story/the-architecture-of-krizaka-agents/), and the trains have their own story in [All aboard](/story/tchou-tchou-how-our-pull-requests-catch-the-train/).
+
+| Piece | On main on December 3 | What 1.3.0 aims for |
+| --- | --- | --- |
+| Team cap | follows the train's queue | |
+| Train wake | on an event, the clock as the net | |
+| Review verdict | one per pull request head | |
+| Working rules | each proven by its violation | |
+| Identifier of a piece of work | born when the team is launched | carried all the way to landing |
+| A freed team slot | waits for the next pass | refilled when the team ends |
+| Console | teams, trains, alerts, events | grouped by piece of work |
+
+## The choices, at a glance
+
+| Question | Options | Chosen | Why | What it costs |
+| --- | --- | --- | --- | --- |
+| How many teams at once? | a fixed cap, or one that follows the queue | it follows the train's queue | a pull request that waits grows old | launches refused when the train is behind |
+| What triggers the work? | a clock, an event, or both | the event wakes, the pass catches up | an event gets lost, a pass comes late | duplicates to absorb |
+| What does a verdict attach to? | the pull request, or its head | the head | a push changes the code that was read | every push asks for a verdict again |
+| How do we follow a piece of work? | a number searched for in text, or an identifier that is carried | a trace identifier | one ticket can have several pieces of work | it has to be carried everywhere |
+| How do we know a rule holds? | read it, or run it with its violation | run it twice | a check that cannot fail proves nothing | one violation to write per rule |
+
+## The console
+
+<Plate label="The console on fictional data, in public mode: two frozen frames from its own tests, hence the “1.0.0” in the header. The teams atlas and boreal do not exist; the chain of command is the real one.">
+
+<CodeTabs>
+<Tab label="Overview">
+
+```text
+ ◆ Krizaka Agents 1.0.0   the agent factory, live                             ■ SNAPSHOT  12:30:00Z
+  1  Overview   2 Teams 2   3 Trains 1   4 Alerts 1   5 Events   6 Epics   7 Processes   8   9   0
+╭─ Mouloud says ───────────────────────────────────────────────────────────────────────────────────╮
+│ ▲ LOOK   1 other critical alert · 3 stopped PRs · 1 team over cap · 2 warning alerts             │
+│          1 failing job · 1 switch off · 1 session near context cap                               │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ TEAMS LIVE ──────────────────╮ ╭─ LANDED TODAY ────────────────╮ ╭─ NEEDS AN OWNER ─────────────╮
+│ 2 of 3 at most                │ │ 2 pull requests               │ │ 4 with nobody                │
+│ 4 launched · 2 ended today    │ │ 1 merging · 1 queued          │ │ 6 listed · 3 PRs to act on   │
+│ ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁█▁ 24 h │ │ ▁▁▁▁▁▁▁▁▁█▁▁▁▁▁▁▁▁▁▁▁█▁█ 24 h │ │ ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁█▁ 24 h │
+╰───────────────────────────────╯ ╰───────────────────────────────╯ ╰──────────────────────────────╯
+╭─ ALERTS ──────────────────────╮ ╭─ FULLEST CONTEXT ─────────────╮ ╭─ MACHINE ───────────── busy ─╮
+│ 1 critical                    │ │ 85% atlas 11111111            │ │ 70% of launch brake          │
+│ 2 warning · 3 open            │ │ 850k of 1M · restart it fresh │ │ load 42.0 of 60 · 10 cores   │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ │ │ ━━━━━━━━━━━━━━━━━━━━━━━━╸──── │ │ ━━━━━━━━━━━━━━━━━━━╸──────── │
+╰───────────────────────────────╯ ╰───────────────────────────────╯ ╰──────────────────────────────╯
+╭─ Needs an owner ────────────────────────────────────────────────────── 4 with nobody · 6 listed ─╮
+│ ✗ alpha#14  red · nobody  40m                                                                    │
+│ ≠ beta#7  conflict · nobody                                                                      │
+│ ✗ beta#9  red · nobody                                                                           │
+│ 3 firing alerts (counts only in public mode)                                                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Today ──────────────────────────────────────────────────────────────────────────── since 00:00 ─╮
+│ landed 2 (yesterday 1)   red 1   green first time 2 of 3   runs 3                                │
+│ ▁▁▁▁▁▁▁▁▁█▁▁▁▁▁▁▁▁▁▁▁█▁█ landed/h, 24 h (max 1)   ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁█▁ red/h, 24 h (max 1)   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Chain of command ─────────────────────────────────────── founder → CTO → control tower → teams ─╮
+│ ◆ CTO    claude · VS Code · big-model · effort high   up 5h00 · 3 procs · 9% cpu · 931M          │
+ ⋯ 41 more lines below (the live console scrolls)
+  1-0  views    ↑↓  select    ⏎  details    /  filter    p  pause    ?  help    q  quit
+```
+
+</Tab>
+<Tab label="Chain of command">
+
+```text
+╭─ Chain of command ───────────────────────────────────────────── founder → CTO → control tower → teams ─╮
+│ ◆ CTO    claude · VS Code · big-model · effort high   up 5h00 · 3 procs · 9% cpu · 931M   since 02:30  │
+│ │        context ━─────────  12%  120k of 1M tokens   ▸ Bash 1m ago   loaded 1 MCP · 1 plugin          │
+│ │                                                                                                      │
+│ ├─ ◈ Control tower                                                                                     │
+│ │        last wake 04:00 (3h30 ago) · session ended success   nothing launched   1 tower session today │
+│ │        at most 3 live teams, 6 launches a day   switch on                                            │
+│ │        plan 04:00 (3h30 ago): 1 go of 2                                                              │
+│ │        #44 → boreal waits #42 · plan/overlap: shares tools/run_end.py with #42 (live team atlas)     │
+│ │        #43 → atlas go                                                                                │
+│ │                                                                                                      │
+│ └─ ■ Teams   2 live · 4 launched · 2 ended                                                             │
+│      ├─ ▲ atlas    big-model   tracker#42   ▸ Edit 30s ago                                             │
+│      │    context ━━━━━━━━╸─  85% ▲  850k of 1M tokens   time ━━━━━━━━━━ 120% ✗  72 of 60 min          │
+│      │    turns ──────────   2%  3 of 150 turns                                                        │
+│      └─ ● boreal   swift   tracker#43   unknown — its stream was not read                              │
+│           context ──────────   —  unknown — its stream was not read                                    │
+│           time ━━━━━╸────  56%  50 of 90 min                                                           │
+│           turns ──────────   —  unknown — its stream was not read                                      │
+│                                                                                                        │
+│ Other claude sessions (not in the chain of command)                                                    │
+│   ○ antigravity session   antigravity · terminal · swift   since 03:30                                 │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+```
+
+</Tab>
+</CodeTabs>
+
+</Plate>
+
+The console is a terminal screen: it reads the operations database and writes nothing. These two frames come from its tests, on invented data, and they already show several of the ideas of this chapter.
+
+In the second tab, the tower has a plan of two tickets. One goes; the other waits, because it shares a file with a team that is still live. It is the overlap of [two teams on the same files](/story/two-agent-teams-on-the-same-files/), seen before the launch. Lower down, the team atlas has two gauges. Its context is at 85 %, 850k of 1M. Its time is at 120 %, with a cross: “72 of 60 min”. The console does not hide a budget that was exceeded, it writes it as it is.
+
+## How many teams at once: Little's law
+
+On November 28, we went from 5 to 8 teams at once. On the 29th, we tried 12; 24 minutes later we were back at 10, the machine had hit its load brake. On the 30th, it was the train that no longer kept up. From November 28 to December 2, that cap was moved by hand 14 times.
+
+A fixed number cannot be the right one. The right number depends on what the train lands that day, and it changes from one repository to the next.
+
+The idea comes from queueing theory. In 1961, John Little proved an equality that holds for any stable queue: [L = λ × W](https://doi.org/10.1287/opre.9.3.383). L is the average number of items in the system, λ the average throughput, W the average time spent inside. It assumes nothing about how the items arrive. I read it backwards: if I know the train's throughput and the wait I accept, I know the number of open pull requests not to exceed. Limiting the work in progress instead of pushing is what factories have called CONWIP since 1990. Correcting hard downwards and gently upwards is what TCP has done in front of congestion since 1988.
+
+The maths fits on one line. Q is the number of open pull requests of the repository, λ the number of pull requests landed per day, as a mean over 7 rolling days, and B the wait we accept, 12 hours:
+
+```text
+Q* = λ × B / 24
+```
+
+On November 30 at 1:02 pm UTC, λ was 26.1 per day. The target: 26.1 × 12 / 24, that is 13.1. Around the target there is a band H of 3, so that the rule does not react to every pull request. The top of the band was therefore at 16.1, and Q was 26. Above the band, the cap is halved at once: from 3 to 1, in integer division.
+
+On December 2 at 10:51 pm UTC, λ was 21.4 and the target 10.7. The bottom of the band was at 7.7 and Q was 4. Under the band, the cap goes up one step, but only after three passes in a row, and if the train has landed recently: from 3 to 4. A pass runs every 5 minutes, so one step takes at least a quarter of an hour. On December 1, between 8:06 am and 9:36 am UTC, the repository's cap went up that way from 1 to 8, in seven steps.
+
+```python
+def next_cap(cap, queue, target, band, low_passes, needed, landing, floor, ceiling):
+    if queue > target + band:                  # the train is behind
+        return max(cap // 2, floor), 0
+    if queue >= max(target - band, 1):         # inside the band
+        return cap, 0
+    if not landing:                            # ahead, but nothing landed lately
+        return cap, 0
+    if low_passes + 1 < needed:                # ahead, not for long enough
+        return cap, low_passes + 1
+    return min(cap + 1, ceiling), 0            # ahead: one more team
+```
+
+Little's law is an equality between means. So here the mean is the right figure, not the median.
+
+<Bars label="Pull requests landed per day on the factory's repository, from November 26 to December 2: 148 in seven days, that is 21.1 a day on average; the median day landed 21." source="Landing events of the train in the operations database, per UTC day." format="integer" series="Landed:accent" data="Nov 26=27; Nov 27=21; Nov 28=16; Nov 29=21; Nov 30=28; Dec 1=22; Dec 2=13" />
+
+One big day weighs on the mean for seven days. On November 25, the train landed 50 pull requests; on the morning of December 1, λ was still 27.4 and the target 13.7. The target follows the real throughput with that delay, and it is meant to: it must not jump at every quiet hour.
+
+What it costs can be counted. In 48 hours, the capacity rule refused 62 launches, while 210 launches went through. Three kinds of launch never go through this rule: an urgent fix of main, a design ticket, and a launch that finishes a pull request already open.
+
+Every change of the cap writes one line in the log. Here are the two I have just described, as they are:
+
+```text
+krizaka-agents team cap 3 -> 1: Q 26, Q* 13.1, λ 26.1/day (cut)
+krizaka-agents team cap 3 -> 4: Q 4, Q* 10.7, λ 21.4/day (raise)
+```
+
+The console carries the same measure, one line per repository: the queue, its target, the cap and its reason.
+
+<Split label="The capacity rule, at every pass. Q: the open pull requests of the repository. Q*: their target. H: the band around the target. We halve on the way down and add one on the way up: it is a hysteresis, like a thermostat's.">
+  <Side
+    title="Train behind"
+    tone="refuse"
+    items="Q goes over Q* + H | The team cap is halved, at once"
+  />
+  <Side
+    title="Inside the band"
+    tone="plain"
+    items="Q stays between Q* − H and Q* + H | Nothing moves"
+  />
+  <Side
+    title="Train ahead"
+    tone="after"
+    items="Q goes under Q* − H, three passes in a row | One more team"
+  />
+</Split>
+
+## An event wakes, a pass catches up
+
+On the night of December 2, 36 % of the team-hours stayed free: 8.7 of 24.2. A team-hour is one team slot for one hour. A team ended, and its slot waited for a pass to see it.
+
+There are two ways to learn that something changed. You can receive an event, at the moment of the change. You can also read the state again, on a clock. Electronics calls them “edge-triggered” and “level-triggered”, and the controllers of Kubernetes took up the second one under the name of reconciliation loop. An event is fast and can get lost. A pass loses nothing and comes late.
+
+The delay of a pass can be computed. With a period T, a change that falls at random within the period waits T / 2 on average, and T at worst. Our watchdog runs every 15 minutes: 7.5 minutes on average, 15 at worst. The train runs every 5 minutes: 2.5 on average.
+
+With both, the wait is the event's, except when it gets lost. If an event gets lost with a probability p, the average wait that is added is p × T / 2. I have not measured p. With p at 1 %, as an example, and T at 15 minutes, that makes 0.075 minute, or 4.5 seconds. The worst case stays T, and it is bounded. That is the whole point: the event gives the speed, the pass gives the guarantee.
+
+Duplicates remain. An event delivered “at least once” sometimes comes twice, and the pass sees the same state again at every round. The answer is an idempotency key: the event door keeps the key of every event for 24 hours, and a key already seen returns the first row instead of writing a second one. For a wake of the tower, the key is made of the subject and its state: as long as the state does not change, there is only one wake.
+
+```python
+def record(event):                              # the door: at least once in, exactly one row
+    row, is_new = store.insert_or_get(key=event.id, value=event)
+    if is_new and needs_someone(event):
+        wake(owner_of(event), key=f"{event.kind}|{event.subject}@{event.state}")
+    return row
+
+def reconcile():                                # the pass: reads the state on a clock
+    for subject in read_state():
+        key = f"{subject.kind}|{subject.name}@{subject.state}"
+        if needs_someone(subject) and not already_woken(key):
+            wake(owner_of(subject), key=key)
+```
+
+We did not invent a format for these events. They follow the [log data model of OpenTelemetry](https://opentelemetry.io/docs/specs/otel/logs/data-model/): a source and a kind, always; a trace identifier when there is one.
+
+In 48 hours, the tower was woken 140 times.
+
+<Bars label="What woke the control tower in 48 hours: 140 wakes, 2 of them for the end of a team." source="Wake events of the tower in the operations database, from December 1 at 2 am UTC to December 3 at 2 am UTC, by class." format="integer" series="Wakes:accent" data="Unclassified red=55; Train stopped=32; Review to give=30; No owner=14; Repository blocked=7; End of a team=2" />
+
+Between a wake and the tower's first action, the median is 12 minutes. The mean is 11.0 minutes, lower than the median. It mixes two stories: 11 wakes had their action within 1 or 2 minutes, and one wake waited 46 minutes. The median tells the ordinary case. For the bad case, I read the 90th percentile: 15 minutes. Nine wakes in ten had their first action within 15 minutes or less. The tower is an agent session: it reads the state before it acts.
+
+The net has a price: in 48 hours, the factory's clocks started 3,419 passes. On December 3 around 3:20 am UTC, the table of idempotency keys held 5,058 of them.
+
+The bars also say what is missing. Of 140 wakes, 2 come from the end of a team. That is the “1.3.0 target” arrow of the diagram: the end of a team becomes an event that refills its slot, and the 36 % at the start of this section is the figure to bring down. In the console, the chain of command panel shows the tower's last wake, and view 5 lists the events.
+
+## A verdict belongs to a head
+
+In 48 hours, on the factory's repository, 69 pull requests received a review verdict. They presented 143 heads. The head of a pull request is the last commit of its branch: every push makes a new one.
+
+<Bars label="Heads judged per pull request, in 48 hours on the factory's repository: 69 pull requests, 143 heads. The median is 2 heads." source="Verdict events in the operations database, from December 1 at 2 am UTC to December 3 at 2 am UTC." format="integer" series="Pull requests:accent" data="1 head=29; 2 heads=18; 3 heads=15; 4 heads=4; 5 heads=2; 7 heads=1" />
+
+If the verdict were attached to the pull request, the “yes” given to the first head would cover the next ones, which nobody has read.
+
+The idea has two sources. The first is content addressing: the identifier of a Git commit is a fingerprint of its content and its history, on the principle of Merkle trees, which date from 1979. Same identifier, same code. The second is idempotence: an operation that can be replayed without changing the result. Put together, they give a function. The verdict is a function of the head, and a function has only one value per input.
+
+The figures show it. The 143 heads received 151 verdict events: 97 “pass” and 54 “changes”. The difference, 8 heads, is heads that were judged twice, and the two answers are the same every time. The other way round, 67 pull requests obtained a “pass”, and 18 of them on more than one head: one push after the yes, and the yes has to be asked for again.
+
+```python
+def verdict_of(pr):
+    return verdicts.get((pr.repo, pr.number, pr.head))    # a new head has no key, so no verdict
+
+def record_verdict(pr, head, outcome):
+    if head != pr.head:
+        raise Moved("the branch moved while it was read: review the new head")
+    verdicts[(pr.repo, pr.number, head)] = outcome
+
+def may_board(pr):
+    return checks_green(pr.head) and verdict_of(pr) == "pass"
+```
+
+Before the reviewer, there is a machine. It reads the pull request and refuses if a “Done when” line of the ticket is missing with its proof, or if a required check is not green. The reviewer then reads without being able to write, and its verdict is set on the commit itself. In the merge queue, the rule of our repository forms groups of 5 pull requests at most, and each one must have its “pass” on its head.
+
+The cost is clear: we review heads, not pull requests. That makes 143 readings for 69 pull requests, 2.07 per pull request. The queue said so 329 times in 48 hours, by refusing to take a pull request whose head was still waiting for its verdict.
+
+Once in the queue, the train's clock is short. Over the 37 pull requests landed in the window, the median from queueing to landing is 12 minutes, and the 90th percentile 23 minutes. This time the mean, 14.9 minutes, is above the median: two landings at 38 and 43 minutes pull it up. In the console, the trains panel counts what is merging, what is waiting and what is stopped; view 3 gives the lanes, the waits and the reasons.
+
+## An identifier that follows the work
+
+Our tools used to find a piece of work by searching for its ticket number in text: a title, a branch name, the body of a pull request. Searching for “1234” as a piece of text also answers yes for 12345. Among five-digit numbers, 19 contain “1234”. A ticket can also have several pieces of work: a second attempt, a second pull request. The number does not say which one. Reading the code again, we counted 28 places, in 23 files, that pull a number out of free text.
+
+The idea comes from distributed tracing. The [W3C Trace Context](https://www.w3.org/TR/trace-context/) standard gives a piece of work a trace identifier of 32 hexadecimal digits, drawn at random. Each step is a “span” of 16 digits, which knows its parent. The whole thing travels in a single line:
+
+```text
+traceparent: 00-<trace id, 32 hex>-<parent id, 16 hex>-<flags, 2 hex>
+```
+
+For us, the ticket stays the business key. The chain is the piece of work: one branch, one pull request, its review rounds, its landing. A chain that continues another one keeps a link to it.
+
+The maths is reassuring. 32 hexadecimal digits make 128 bits, that is 2¹²⁸ values, about 3.4 × 10³⁸. The probability that two identifiers among n are equal is roughly n² / 2¹²⁹. For one million chains, that gives about 1.5 × 10⁻²⁷. And the comparison changes in kind: two identifiers are equal or they are not, there is no “contains” any more.
+
+```python
+import secrets
+
+def born(ticket, repo, branch):
+    chain = {"id": secrets.token_hex(16), "ticket": ticket, "repo": repo, "branch": branch, "state": "open"}
+    store.insert("chain", chain)
+    return chain
+
+def run_of(chain, parent=None):
+    return {"trace_id": chain["id"], "span_id": secrets.token_hex(8), "parent": parent}
+
+def events_of(chain_id):
+    return store.select("event", trace_id=chain_id)      # equality on a column, never a pattern in a sentence
+```
+
+On main, the chain is born when the team is launched. The first one was born on December 2 at 8:45 am UTC. On December 3 around 3:20 am UTC, there were 27. In the 48-hour window, 328 events out of 10,894 carry a trace identifier, that is 3 %.
+
+The cost is that it has to be carried everywhere: in Git, in the pull request, in the train, in the console. The work is cut into 5 slices and the first one is on main. No chain is closed by a landing yet. For the 28 places, the next slice sets a ratchet: one count per file, against a baseline that can only go down. A little arithmetic says where to start. 28 places in 23 files means at most 5 files that hold several, so at least 18 files that hold only one. The factory's tools already have 16 tests of that kind on main, for other counts.
+
+## A rule is proven by its violation
+
+A check that always passes proves nothing. You cannot see it by reading it: it is green, like the others. I told how our rules learned to say no in [rules that say no](/story/working-with-agents-rules-that-refuse/). What remained was to know whether each of them could still say it.
+
+The idea comes from mutation testing, described in 1978. You change the program on purpose, and you look whether the tests see it. A test that stays green in front of a damaged program does not test what you think. We apply it to rules. Every rule of our way of working has a proof: its command, and a violation written as a text replacement. The command runs twice on a copy of the tree. On the clean copy, it must pass. On the copy where the violation is planted, it must fail.
+
+```python
+def prove(rule, tree):
+    clean = copy_of(tree)
+    if run(rule.command, clean) != 0:
+        return "the check is red on a clean tree"
+    planted = copy_of(tree)
+    for edit in rule.violation:
+        if not replace(planted, edit.path, edit.find, edit.replace):
+            return "the violation does not apply"
+    if run(rule.command, planted) == 0:
+        return "the check lets its violation pass"
+    return None                                  # proven: green when clean, red when violated
+```
+
+An example. One rule sets the number of open pull requests per lane, and reads that number from the organization's policy. Its violation replaces that reading with a hard-coded 99. If the test stayed green with 99, the rule would only be a sentence.
+
+The maths is that of mutation testing: the score is the number of mutants killed divided by the number of mutants. Here there is one mutant per rule. The register holds 42 rules: 40 active and 2 retired, which keep their line and their reason. The 40 active ones have their proof, and the score is 40 out of 40 by construction, since a rule whose check lets its violation pass is refused. The ratchet of the previous section follows the same logic with a sequence that can only decrease: for each file, the count must stay under its baseline, and the baseline goes down when the count goes down.
+
+The cost is to write one violation per rule, and to keep it up to date: a violation that no longer applies to the code is refused too. The proofs run with the tools' tests.
+
+This idea does not show in the console. What shows there is the refusals, because a refusal is an event like any other: 760 in 48 hours. Among them, 115 are pushes or pull request openings stopped on the machine, before the CI, because the local checks were red.
+
+## What 1.3.0 still has to prove
+
+The diagram at the start has one arrow with a parenthesis, and the table has three rows whose right-hand column is not empty. Here is what has to become true, and the figure that will say so.
+
+| What has to become true | Where we stand | What will show it |
+| --- | --- | --- |
+| A freed slot is refilled when the team ends | 36 % of team-hours free on the night of December 2; 2 wakes of 140 for the end of a team | the same measure, taken again over one night |
+| The identifier goes all the way to landing | 27 chains born, none closed by a landing; 3 % of the events carry it | the share of events, the chains landed |
+| No tool reads a number out of text any more | 28 places in 23 files | the ratchet at 0 |
+| The console groups by piece of work | it groups by team and by train | a frame of the console |
+| The version's tree is closed | 82 tickets of 209 | the count at 209 |
+
+I give no date. Neither does the console: it gives a range, made of percentiles. It takes the ticket closures per day over 7 days, reads the 50th percentile for the typical day and the 20th for the slow day, and stays silent under 3 closures. Computing a percentile is an interpolation. You sort the n values, you compute the rank r = (n − 1) × p, and you take the value at that rank, sliding between two neighbours if r is not a whole number. With the seven days of the chart of landed pull requests, sorted: 13, 16, 21, 21, 22, 27, 28. The 50th percentile is at rank 3: 21. The 20th is at rank 1.2: 16 + 0.2 × (21 − 16), that is 17. A slow day lands 17 pull requests, a typical day 21. A date announced from the mean alone would have counted November 25 and its 50 pull requests as an ordinary day.
+
+The 1.3.0 article will take these same measures again: the share of free team-hours, the percentiles between a wake and an action, the share of events that carry an identifier, and the console grouped by piece of work.
+
+The real 1.3.0 article will come the day the “1.3.0 target” arrow of the diagram no longer needs its parenthesis.

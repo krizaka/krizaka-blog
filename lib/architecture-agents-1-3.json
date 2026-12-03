@@ -1,0 +1,934 @@
+{
+  "generatedBy": "scripts/gen-architecture.mjs",
+  "tool": { "name": "@krizaka/architecture", "likec4": "1.60.0" },
+  "source": {
+    "path": "content/diagrams/krizaka-agents-1-3.c4",
+    "sha256": "c922ab38bcf8f6b63db4a8a7e4067901e13c85729490d95ee62700fe0a64c953"
+  },
+  "base": [
+    { "path": "org.c4", "sha256": "93b98888f7251d64840003fc883671ce9a891dbf5f2a5f4ae386033524981cd8" },
+    { "path": "specification.c4", "sha256": "3e02a37911f2dcd67a88304b5342e8fa7d1ff7e9d57cd204fe94365a9db01764" }
+  ],
+  "translations": {
+    "path": "content/diagrams/krizaka-agents-1-3.fr.json",
+    "sha256": "de5ea9eaa283a07985203e68bb0223b841bedd935ff6d6527353eae4e2c58725"
+  },
+  "check": {
+    "status": "ok",
+    "system": "agents",
+    "errors": [],
+    "elements": [
+      "agents.console",
+      "agents.cto",
+      "agents.events",
+      "agents.gate",
+      "agents.opsdb",
+      "agents.teams",
+      "agents.tower",
+      "agents.trains",
+      "agents.watchdog"
+    ]
+  },
+  "views": {
+    "en": [
+      {
+        "id": "factory_target",
+        "title": "Krizaka Agents 1.3.0 · the target",
+        "dynamic": false,
+        "bounds": { "x": 0, "y": 0, "width": 1184, "height": 1346 },
+        "nodes": [
+          {
+            "id": "founder",
+            "parent": null,
+            "kind": "person",
+            "shape": "person",
+            "title": "Founder",
+            "technology": null,
+            "description": "Decides the direction and the money. A second app approves pull requests and the train merges them.",
+            "compound": false,
+            "x": 507,
+            "y": 0,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents",
+            "parent": null,
+            "kind": "system",
+            "shape": "rectangle",
+            "title": "Krizaka Agents",
+            "technology": null,
+            "description": "The delivery harness for coding agents, working with Claude Code: commands and guards, sessions, trains, coordinator, operations service and crons around Claude Code.",
+            "compound": true,
+            "x": 8,
+            "y": 151,
+            "width": 956,
+            "height": 1187
+          },
+          {
+            "id": "agents.cto",
+            "parent": "agents",
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "CTO session",
+            "technology": "Claude Code",
+            "description": "An agent in conversation with the founder. Validates the plan, decides the sensitive classes, reads the digest of the tower.",
+            "compound": false,
+            "x": 270,
+            "y": 212,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.console",
+            "parent": "agents",
+            "kind": "app",
+            "shape": "browser",
+            "title": "Console",
+            "technology": "Python, terminal",
+            "description": "The factory live in a terminal: teams, trains, alerts, events. It only reads.",
+            "compound": false,
+            "x": 744,
+            "y": 212,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.watchdog",
+            "parent": "agents",
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Watchdog",
+            "technology": "Python, cron",
+            "description": "No model. A pass every 15 minutes over the runs, the trains and the checks: it raises the alerts and catches what no event announced.",
+            "compound": false,
+            "x": 480,
+            "y": 212,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.trains",
+            "parent": "agents",
+            "kind": "queue",
+            "shape": "queue",
+            "title": "Merge trains",
+            "technology": "Merge queue",
+            "description": "One ordered queue per repository. The head goes through the merge queue, in groups of at most 5. The length of the queue caps the teams.",
+            "compound": false,
+            "x": 419,
+            "y": 880,
+            "width": 180,
+            "height": 92
+          },
+          {
+            "id": "agents.events",
+            "parent": "agents",
+            "kind": "queue",
+            "shape": "queue",
+            "title": "Event door",
+            "technology": "OpenTelemetry",
+            "description": "One format, one writer, one sink. Each event carries an idempotency key and the trace id of its piece of work.",
+            "compound": false,
+            "x": 419,
+            "y": 1039,
+            "width": 180,
+            "height": 92
+          },
+          {
+            "id": "github",
+            "parent": null,
+            "kind": "external",
+            "shape": "rectangle",
+            "title": "GitHub",
+            "technology": null,
+            "description": "Code, issues, pull requests, CI, the merge queue and the tags.",
+            "compound": false,
+            "x": 1004,
+            "y": 1035,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.tower",
+            "parent": "agents",
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Control tower",
+            "technology": "A declared agent",
+            "description": "One bounded session between the CTO and the teams. Launches the teams of the validated plan, triages a stopped train, gives the review verdict, reports one digest to the CTO. It never fixes code itself.",
+            "compound": false,
+            "x": 270,
+            "y": 392,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.opsdb",
+            "parent": "agents",
+            "kind": "datastore",
+            "shape": "storage",
+            "title": "Operations database",
+            "technology": "SQLite",
+            "description": "Journals, projections and caches: events, alerts, sessions, trains. A projection, never the source: GitHub wins.",
+            "compound": false,
+            "x": 744,
+            "y": 1198,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.teams",
+            "parent": "agents",
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Agent teams",
+            "technology": "Claude Code, pinned",
+            "description": "Headless sessions: one ticket, one worktree, one pull request, capped in turns, budget and minutes. A team never merges.",
+            "compound": false,
+            "x": 507,
+            "y": 554,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.gate",
+            "parent": "agents",
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Review gate",
+            "technology": "Commit status",
+            "description": "The only way into the train: a machine gate on the head of the pull request, then one verdict per head.",
+            "compound": false,
+            "x": 357,
+            "y": 717,
+            "width": 180,
+            "height": 100
+          }
+        ],
+        "edges": [
+          {
+            "id": "jarw2f",
+            "source": "founder",
+            "target": "agents.cto",
+            "label": "asks, decides",
+            "points": [
+              [528, 100],
+              [507, 116],
+              [485, 133],
+              [465, 151],
+              [446, 167],
+              [427, 187],
+              [410, 205]
+            ],
+            "labelBBox": { "x": 501, "y": 121, "width": 89, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1tjftaw",
+            "source": "founder",
+            "target": "agents.console",
+            "label": "watches the factory live",
+            "points": [
+              [652, 100],
+              [688, 132],
+              [734, 173],
+              [771, 205]
+            ],
+            "labelBBox": { "x": 695, "y": 121, "width": 150, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "y3cxxl",
+            "source": "agents.cto",
+            "target": "agents.tower",
+            "label": "validates the plan",
+            "points": [
+              [360, 312],
+              [360, 333],
+              [360, 359],
+              [360, 381]
+            ],
+            "labelBBox": { "x": 361, "y": 341, "width": 113, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1rb1uin",
+            "source": "agents.tower",
+            "target": "agents.teams",
+            "label": "launches the teams of the plan",
+            "points": [
+              [432, 492],
+              [459, 510],
+              [489, 530],
+              [516, 549]
+            ],
+            "labelBBox": { "x": 494, "y": 513, "width": 195, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "8dusau",
+            "source": "agents.tower",
+            "target": "agents.gate",
+            "label": "gives one verdict per head",
+            "points": [
+              [336, 491],
+              [317, 536],
+              [298, 602],
+              [322, 654],
+              [331, 676],
+              [347, 695],
+              [365, 711]
+            ],
+            "labelBBox": { "x": 323, "y": 594, "width": 168, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "8olg5w",
+            "source": "agents.watchdog",
+            "target": "agents.tower",
+            "label": "wakes it on what the rules cannot classify",
+            "points": [
+              [537, 312],
+              [521, 332],
+              [502, 354],
+              [482, 372],
+              [475, 378],
+              [467, 384],
+              [459, 389]
+            ],
+            "labelBBox": { "x": 520, "y": 333, "width": 211, "height": 35 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "ix8ez2",
+            "source": "agents.events",
+            "target": "agents.tower",
+            "label": "a team ends: its place is refilled at once (1.3.0 target)",
+            "points": [
+              [419, 1070],
+              [293, 1048],
+              [78, 999],
+              [78, 927],
+              [78, 603],
+              [78, 603],
+              [78, 603],
+              [78, 517],
+              [179, 476],
+              [261, 458]
+            ],
+            "labelBBox": { "x": 79, "y": 748, "width": 215, "height": 35 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1u5qjtf",
+            "source": "agents.teams",
+            "target": "agents.gate",
+            "label": "bring a pull request",
+            "points": [
+              [507, 645],
+              [487, 655],
+              [471, 666],
+              [464, 674],
+              [457, 684],
+              [452, 696],
+              [450, 707]
+            ],
+            "labelBBox": { "x": 465, "y": 675, "width": 123, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "iqiyez",
+            "source": "agents.teams",
+            "target": "agents.events",
+            "label": "record each start and each end",
+            "points": [
+              [507, 651],
+              [504, 652],
+              [502, 653],
+              [499, 654],
+              [430, 685],
+              [395, 664],
+              [342, 717],
+              [308, 751],
+              [339, 786],
+              [302, 817],
+              [269, 845],
+              [235, 804],
+              [208, 837],
+              [135, 928],
+              [296, 1008],
+              [409, 1051]
+            ],
+            "labelBBox": { "x": 209, "y": 838, "width": 198, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "jgwjnb",
+            "source": "agents.trains",
+            "target": "agents.teams",
+            "label": "hold new launches while the train is behind",
+            "points": [
+              [578, 880],
+              [583, 874],
+              [588, 867],
+              [592, 860],
+              [623, 799],
+              [618, 718],
+              [610, 664]
+            ],
+            "labelBBox": { "x": 617, "y": 748, "width": 224, "height": 35 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1habqxa",
+            "source": "agents.gate",
+            "target": "agents.trains",
+            "label": "queues it only after a pass",
+            "points": [
+              [419, 817],
+              [414, 831],
+              [413, 847],
+              [420, 860],
+              [422, 864],
+              [424, 869],
+              [427, 872]
+            ],
+            "labelBBox": { "x": 421, "y": 838, "width": 167, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "dytj8m",
+            "source": "agents.trains",
+            "target": "agents.events",
+            "label": "record each step",
+            "points": [
+              [509, 972],
+              [509, 990],
+              [509, 1010],
+              [509, 1029]
+            ],
+            "labelBBox": { "x": 510, "y": 993, "width": 108, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "jieyxr",
+            "source": "agents.events",
+            "target": "agents.opsdb",
+            "label": "one sink",
+            "points": [
+              [599, 1130],
+              [641, 1151],
+              [691, 1176],
+              [734, 1197]
+            ],
+            "labelBBox": { "x": 692, "y": 1156, "width": 56, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "spj8mv",
+            "source": "agents.console",
+            "target": "agents.opsdb",
+            "label": "reads",
+            "points": [
+              [855, 312],
+              [868, 347],
+              [883, 396],
+              [883, 441],
+              [883, 441],
+              [883, 441],
+              [883, 1086],
+              [883, 1120],
+              [873, 1157],
+              [861, 1187]
+            ],
+            "labelBBox": { "x": 884, "y": 757, "width": 39, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1hvg6t4",
+            "source": "agents.trains",
+            "target": "github",
+            "label": "land on main through the merge queue",
+            "points": [
+              [599, 944],
+              [693, 962],
+              [844, 995],
+              [971, 1035],
+              [979, 1037],
+              [987, 1040],
+              [995, 1043]
+            ],
+            "labelBBox": { "x": 898, "y": 993, "width": 245, "height": 18 },
+            "step": null,
+            "back": false
+          }
+        ]
+      }
+    ],
+    "fr": [
+      {
+        "id": "factory_target",
+        "title": "Krizaka Agents 1.3.0 · la cible",
+        "dynamic": false,
+        "bounds": { "x": 0, "y": 0, "width": 1184, "height": 1346 },
+        "nodes": [
+          {
+            "id": "founder",
+            "parent": null,
+            "kind": "person",
+            "shape": "person",
+            "title": "Fondateur",
+            "technology": null,
+            "description": "Décide de la direction et de l'argent. Une seconde app approuve les pull requests et le train les merge.",
+            "compound": false,
+            "x": 507,
+            "y": 0,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents",
+            "parent": null,
+            "kind": "system",
+            "shape": "rectangle",
+            "title": "Krizaka Agents",
+            "technology": null,
+            "description": "L'outillage de livraison pour des agents qui codent, avec Claude Code : commandes et gardes, sessions, trains, coordinateur, service d'exploitation et crons autour de Claude Code.",
+            "compound": true,
+            "x": 8,
+            "y": 151,
+            "width": 956,
+            "height": 1187
+          },
+          {
+            "id": "agents.cto",
+            "parent": "agents",
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Session CTO",
+            "technology": "Claude Code",
+            "description": "Un agent en conversation avec le fondateur. Valide le plan, décide des classes sensibles, lit le résumé de la tour.",
+            "compound": false,
+            "x": 270,
+            "y": 212,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.console",
+            "parent": "agents",
+            "kind": "app",
+            "shape": "browser",
+            "title": "Console",
+            "technology": "Python, terminal",
+            "description": "L'usine en direct dans un terminal : équipes, trains, alertes, événements. Elle ne fait que lire.",
+            "compound": false,
+            "x": 744,
+            "y": 212,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.watchdog",
+            "parent": "agents",
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Watchdog",
+            "technology": "Python, cron",
+            "description": "Aucun modèle. Une passe toutes les 15 minutes sur les exécutions, les trains et les contrôles : il lève les alertes et rattrape ce qu'aucun événement n'a annoncé.",
+            "compound": false,
+            "x": 480,
+            "y": 212,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.trains",
+            "parent": "agents",
+            "kind": "queue",
+            "shape": "queue",
+            "title": "Trains",
+            "technology": "Merge queue",
+            "description": "Une file ordonnée par dépôt. La tête passe par la merge queue, par groupes de 5 au plus. La longueur de la file plafonne les équipes.",
+            "compound": false,
+            "x": 419,
+            "y": 880,
+            "width": 180,
+            "height": 92
+          },
+          {
+            "id": "agents.events",
+            "parent": "agents",
+            "kind": "queue",
+            "shape": "queue",
+            "title": "Porte des événements",
+            "technology": "OpenTelemetry",
+            "description": "Un format, un écrivain, une destination. Chaque événement porte une clé d'idempotence et l'identifiant de trace de son travail.",
+            "compound": false,
+            "x": 419,
+            "y": 1039,
+            "width": 180,
+            "height": 92
+          },
+          {
+            "id": "github",
+            "parent": null,
+            "kind": "external",
+            "shape": "rectangle",
+            "title": "GitHub",
+            "technology": null,
+            "description": "Le code, les tickets, les pull requests, la CI, la merge queue et les étiquettes.",
+            "compound": false,
+            "x": 1004,
+            "y": 1035,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.tower",
+            "parent": "agents",
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Tour de contrôle",
+            "technology": "Un agent déclaré",
+            "description": "Une session bornée entre le CTO et les équipes. Lance les équipes du plan validé, trie un train arrêté, donne le verdict de relecture, rend au CTO un seul résumé. Elle ne corrige jamais le code elle-même.",
+            "compound": false,
+            "x": 270,
+            "y": 392,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.opsdb",
+            "parent": "agents",
+            "kind": "datastore",
+            "shape": "storage",
+            "title": "Base d'exploitation",
+            "technology": "SQLite",
+            "description": "Des journaux, des projections et des caches : événements, alertes, sessions, trains. Une projection, jamais la source : GitHub a raison.",
+            "compound": false,
+            "x": 744,
+            "y": 1198,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.teams",
+            "parent": "agents",
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Équipes d'agents",
+            "technology": "Claude Code, épinglé",
+            "description": "Des sessions sans écran : un ticket, un worktree, une pull request, plafonnées en tours, en budget et en minutes. Une équipe ne merge jamais.",
+            "compound": false,
+            "x": 507,
+            "y": 554,
+            "width": 180,
+            "height": 100
+          },
+          {
+            "id": "agents.gate",
+            "parent": "agents",
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Porte de relecture",
+            "technology": "Statut de commit",
+            "description": "La seule entrée du train : une porte automatique sur la tête de la pull request, puis un verdict par tête.",
+            "compound": false,
+            "x": 357,
+            "y": 717,
+            "width": 180,
+            "height": 100
+          }
+        ],
+        "edges": [
+          {
+            "id": "jarw2f",
+            "source": "founder",
+            "target": "agents.cto",
+            "label": "demande, décide",
+            "points": [
+              [528, 100],
+              [507, 116],
+              [485, 133],
+              [465, 151],
+              [446, 167],
+              [427, 187],
+              [410, 205]
+            ],
+            "labelBBox": { "x": 501, "y": 121, "width": 89, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1tjftaw",
+            "source": "founder",
+            "target": "agents.console",
+            "label": "regarde l'usine en direct",
+            "points": [
+              [652, 100],
+              [688, 132],
+              [734, 173],
+              [771, 205]
+            ],
+            "labelBBox": { "x": 695, "y": 121, "width": 150, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "y3cxxl",
+            "source": "agents.cto",
+            "target": "agents.tower",
+            "label": "valide le plan",
+            "points": [
+              [360, 312],
+              [360, 333],
+              [360, 359],
+              [360, 381]
+            ],
+            "labelBBox": { "x": 361, "y": 341, "width": 113, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1rb1uin",
+            "source": "agents.tower",
+            "target": "agents.teams",
+            "label": "lance les équipes du plan",
+            "points": [
+              [432, 492],
+              [459, 510],
+              [489, 530],
+              [516, 549]
+            ],
+            "labelBBox": { "x": 494, "y": 513, "width": 195, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "8dusau",
+            "source": "agents.tower",
+            "target": "agents.gate",
+            "label": "donne un verdict par tête",
+            "points": [
+              [336, 491],
+              [317, 536],
+              [298, 602],
+              [322, 654],
+              [331, 676],
+              [347, 695],
+              [365, 711]
+            ],
+            "labelBBox": { "x": 323, "y": 594, "width": 168, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "8olg5w",
+            "source": "agents.watchdog",
+            "target": "agents.tower",
+            "label": "la réveille sur ce que les règles ne savent pas classer",
+            "points": [
+              [537, 312],
+              [521, 332],
+              [502, 354],
+              [482, 372],
+              [475, 378],
+              [467, 384],
+              [459, 389]
+            ],
+            "labelBBox": { "x": 520, "y": 333, "width": 211, "height": 35 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "ix8ez2",
+            "source": "agents.events",
+            "target": "agents.tower",
+            "label": "une équipe finit : sa place est remplie aussitôt (cible 1.3.0)",
+            "points": [
+              [419, 1070],
+              [293, 1048],
+              [78, 999],
+              [78, 927],
+              [78, 603],
+              [78, 603],
+              [78, 603],
+              [78, 517],
+              [179, 476],
+              [261, 458]
+            ],
+            "labelBBox": { "x": 79, "y": 748, "width": 215, "height": 35 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1u5qjtf",
+            "source": "agents.teams",
+            "target": "agents.gate",
+            "label": "apportent une pull request",
+            "points": [
+              [507, 645],
+              [487, 655],
+              [471, 666],
+              [464, 674],
+              [457, 684],
+              [452, 696],
+              [450, 707]
+            ],
+            "labelBBox": { "x": 465, "y": 675, "width": 123, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "iqiyez",
+            "source": "agents.teams",
+            "target": "agents.events",
+            "label": "enregistrent chaque départ et chaque fin",
+            "points": [
+              [507, 651],
+              [504, 652],
+              [502, 653],
+              [499, 654],
+              [430, 685],
+              [395, 664],
+              [342, 717],
+              [308, 751],
+              [339, 786],
+              [302, 817],
+              [269, 845],
+              [235, 804],
+              [208, 837],
+              [135, 928],
+              [296, 1008],
+              [409, 1051]
+            ],
+            "labelBBox": { "x": 209, "y": 838, "width": 198, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "jgwjnb",
+            "source": "agents.trains",
+            "target": "agents.teams",
+            "label": "retiennent les nouveaux départs tant que le train est en retard",
+            "points": [
+              [578, 880],
+              [583, 874],
+              [588, 867],
+              [592, 860],
+              [623, 799],
+              [618, 718],
+              [610, 664]
+            ],
+            "labelBBox": { "x": 617, "y": 748, "width": 224, "height": 35 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1habqxa",
+            "source": "agents.gate",
+            "target": "agents.trains",
+            "label": "ne la met en file qu'après un verdict favorable",
+            "points": [
+              [419, 817],
+              [414, 831],
+              [413, 847],
+              [420, 860],
+              [422, 864],
+              [424, 869],
+              [427, 872]
+            ],
+            "labelBBox": { "x": 421, "y": 838, "width": 167, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "dytj8m",
+            "source": "agents.trains",
+            "target": "agents.events",
+            "label": "enregistrent chaque étape",
+            "points": [
+              [509, 972],
+              [509, 990],
+              [509, 1010],
+              [509, 1029]
+            ],
+            "labelBBox": { "x": 510, "y": 993, "width": 108, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "jieyxr",
+            "source": "agents.events",
+            "target": "agents.opsdb",
+            "label": "une seule destination",
+            "points": [
+              [599, 1130],
+              [641, 1151],
+              [691, 1176],
+              [734, 1197]
+            ],
+            "labelBBox": { "x": 692, "y": 1156, "width": 56, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "spj8mv",
+            "source": "agents.console",
+            "target": "agents.opsdb",
+            "label": "lit",
+            "points": [
+              [855, 312],
+              [868, 347],
+              [883, 396],
+              [883, 441],
+              [883, 441],
+              [883, 441],
+              [883, 1086],
+              [883, 1120],
+              [873, 1157],
+              [861, 1187]
+            ],
+            "labelBBox": { "x": 884, "y": 757, "width": 39, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1hvg6t4",
+            "source": "agents.trains",
+            "target": "github",
+            "label": "atterrissent sur main par la merge queue",
+            "points": [
+              [599, 944],
+              [693, 962],
+              [844, 995],
+              [971, 1035],
+              [979, 1037],
+              [987, 1040],
+              [995, 1043]
+            ],
+            "labelBBox": { "x": 898, "y": 993, "width": 245, "height": 18 },
+            "step": null,
+            "back": false
+          }
+        ]
+      }
+    ]
+  }
+}
