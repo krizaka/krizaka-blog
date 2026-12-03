@@ -19,7 +19,7 @@ jobs:
   post-deploy:
     permissions:
       contents: read
-    uses: krizaka/.github/.github/workflows/post-deploy.yml@5b8dc8790643e7f5dcebd95679aa5a2daa30c2ba
+    uses: krizaka/.github/.github/workflows/post-deploy.yml@aec107e81062d28628522d061121168d5c0f2c5f
     secrets:
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }} # the org app that files a red check in krizaka-internal
     with:
