@@ -10,7 +10,7 @@ permissions: {}
 
 jobs:
   docs-map:
-    uses: krizaka/.github/.github/workflows/docs-map.yml@1436aae6386a363649da0df7165483e38335fd86 # main
+    uses: krizaka/.github/.github/workflows/docs-map.yml@650979092cb3fbae1bc3d71dd76ff0e51ac41c45 # main
     permissions:
       contents: read
       pull-requests: read
