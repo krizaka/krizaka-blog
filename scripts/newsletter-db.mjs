@@ -2,9 +2,10 @@
 /* Creates the newsletter's database, role and tables on the cluster (idempotent). Run once by an operator with the
    cluster's admin connection; prints no secret.
    Usage: (cd functions/packages/newsletter/confirm && npm install) then
-   DATABASE_ADMIN_URL=postgres://doadmin:…@host:port/defaultdb DATABASE_NEWSLETTER_PASSWORD=… node scripts/newsletter-db.mjs */
+   DATABASE_ADMIN_URL=postgres://doadmin:…@host:port/defaultdb DATABASE_CA_CERT=… DATABASE_NEWSLETTER_PASSWORD=… node scripts/newsletter-db.mjs */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { clientConfig, clusterCa, createRoleSql } from "./newsletter-db-config.mjs";
 
 // The functions' own `pg` (the site itself has no database driver).
 const pg = createRequire(new URL("../functions/packages/newsletter/confirm/package.json", import.meta.url))("pg");
@@ -12,17 +13,15 @@ const pg = createRequire(new URL("../functions/packages/newsletter/confirm/packa
 const admin = process.env.DATABASE_ADMIN_URL;
 const password = process.env.DATABASE_NEWSLETTER_PASSWORD;
 if (!admin || !password) throw new Error("DATABASE_ADMIN_URL and DATABASE_NEWSLETTER_PASSWORD are required");
+const ca = clusterCa(process.env);
 const connect = async (database) => {
-  const url = new URL(admin);
-  url.pathname = `/${database}`;
-  url.searchParams.delete("sslmode");
-  const c = new pg.Client({ connectionString: url.toString(), ssl: { rejectUnauthorized: false } });
+  const c = new pg.Client(clientConfig(admin, database, ca));
   await c.connect();
   return c;
 };
 const root = await connect("defaultdb");
 const role = await root.query("select 1 from pg_roles where rolname = 'krizaka_newsletter'");
-if (!role.rowCount) await root.query(`create role krizaka_newsletter login password '${password.replace(/'/g, "''")}'`);
+if (!role.rowCount) await root.query(createRoleSql(root, password));
 const db = await root.query("select 1 from pg_database where datname = 'krizaka_newsletter'");
 if (!db.rowCount) await root.query("create database krizaka_newsletter owner krizaka_newsletter");
 await root.end();
