@@ -121,7 +121,7 @@ caption?/>` (a light native player: muted loop while on screen, poster first, co
 - **The CAPTCHA never loads with the page**: Cloudflare's script (and its challenge frame) is fetched when the form is on screen or takes focus (`lib/when-wanted.ts`).
 - **Double opt-in, nothing stored before the click**: the function e-mails a signed link (HMAC, `MAIL_TOKEN_SECRET`, 48 h);
   `/api/newsletter/confirm` adds the address to `newsletter_subscribers` (database `krizaka_newsletter` on the cluster
-  `krizaka-dev-pg`, its own role, `db/newsletter.sql`, set up by `scripts/newsletter-db.mjs`; this app is a trusted source)
+  `krizaka-dev-pg`, its own role, `db/newsletter.sql`, set up by `scripts/newsletter-db.mjs`, which needs `DATABASE_ADMIN_URL`, `DATABASE_NEWSLETTER_PASSWORD` and `DATABASE_CA_CERT` and always verifies the certificate; this app is a trusted source)
   with the language and the date and source of the consent (CASL's proof). `/api/newsletter/unsubscribe` (link in every
   e-mail + RFC 8058 one-click header) deletes the row. Every e-mail says who sends it, the postal address
   (`MAIL_SENDER_ADDRESS`), why it is received, and links the privacy note. No tracking (`o:tracking=no`, no pixel).
