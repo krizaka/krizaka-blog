@@ -15,7 +15,7 @@
 - `npm ci` · `npm run dev` · `npm run build` (static export to `out/`).
 - `npm run lint`: tsc, server/client boundary, i18n, code names, content rules, parity, diagrams, downloads, proofs, prettier.
 - `npm test` (`node --test tests/*.test.mjs`) · `npm run test:browser` · `npm run test:coverage`.
-- `npm run format` (prettier) · `npm run functions:bundle` (regenerates the functions' generated files).
+- `npm run format` (prettier) · `npm run functions:bundle` (regenerates the functions' generated files; `krizaka:postbump` runs it on every @krizaka release bump).
 - `node scripts/check-meta.mjs out` checks the built pages (CI runs it with the rest of `scripts/ci-after-build.sh`).
 - `krizaka-deploy drift --config <config>` must report no difference with `.do/app.yaml`.
 - Run them on what you changed before every push; CI runs the rest.

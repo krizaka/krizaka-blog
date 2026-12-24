@@ -774,6 +774,13 @@ test("the subscribe action checks the CAPTCHA with @krizaka/rate-limit/turnstile
   assert.equal(JSON.parse((await subscribe(args, ENV, f, Date.now(), fakeDb().sql)).body).error, "captcha");
 });
 
+test("a @krizaka release bump regenerates the functions bundle itself (krizaka:postbump, krizaka-internal#7725)", () => {
+  // The shared bump-krizaka workflow runs the root `krizaka:postbump` script on the bumped lockfile, so a new
+  // @krizaka/rate-limit or @krizaka/email arrives with its bundle in sync instead of a red pull request (krizaka-blog#459).
+  const { scripts } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal(scripts["krizaka:postbump"], "npm run functions:bundle");
+});
+
 test("the confirmation e-mail is the designed one of @krizaka/email, EN and FR, with the signed link that confirms", async () => {
   for (const locale of ["en", "fr"]) {
     const f = fakeFetch({ [SITEVERIFY]: { status: 200, body: { success: true } } });
