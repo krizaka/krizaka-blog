@@ -106,7 +106,7 @@ export default function PostPage({ post }: Readonly<{ post: Post }>) {
             )}
           </span>
         }
-        title={<ArticleTitle slug={post.slug}>{post.title}</ArticleTitle>}
+        title={<ArticleTitle>{post.title}</ArticleTitle>}
         lead={post.description}
         backdrop="plain"
         className="bl-post-hero"

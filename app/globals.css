@@ -83,7 +83,8 @@ html::view-transition-new(.kz-page) {
     opacity: 0;
   }
 }
-/* The pictures let a click through to what has none (the footer); the page and the bar take it when the change ends, 250 ms. */
+/* On an inside link the pictures let a click through to what has none (the footer); the page and the bar take one again when the
+   change ends, 250 ms. A change of language pictures the whole document: nothing takes a click before its end. */
 ::view-transition {
   pointer-events: none;
 }

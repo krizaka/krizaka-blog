@@ -128,7 +128,7 @@ export default function ChapterPage({ chapter }: Readonly<{ chapter: Chapter }>)
       <Section reveal={false} spacing="sm" className="bl-chapter-top">
         <ChapterHead
           number={n}
-          title={<ArticleTitle slug={chapter.slug}>{chapter.title}</ArticleTitle>}
+          title={<ArticleTitle>{chapter.title}</ArticleTitle>}
           period={period}
           readingTime={format(t.post.readingTime, { minutes: String(chapter.readingMinutes) })}
           faced={upperFirst(chapter.versus.faced)}

@@ -47,7 +47,8 @@
   arrive with the motion system (`data-reveal`, still under reduced motion).
 - From page to page (krizaka-internal#8359): `RoutePageTransition`, once in `SiteRoot`, fades the content in opacity only; the other
   language is another document, which the browser cross-fades (`@view-transition`). A list opens an article through `ArticleLink`
-  and the article's h1 is an `ArticleTitle`: the clicked title goes to its page.
+  and the article's h1 is an `ArticleTitle`: the clicked title goes to its page. Both are named from the whole address, so the two
+  languages never share a name.
 - **Confidentiality** (`confidentialityProblems` in `scripts/content-rules.mjs`, run by `npm run lint` and `npm test`): no
   post carries a 10-digit registration-like number, a company e-mail address, a folder name of the private workspace, a path
   of the founder's machine, a private file name or a key-looking value. A post about how the company is run declares

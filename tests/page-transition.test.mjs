@@ -66,14 +66,18 @@ test("French to English is another document: the two cross-fade, only when motio
 });
 
 test("an article opened from the list: its title there and its title on its page share one name", () => {
-  for (const [address, slug] of [
-    ["/story/what-a-gpu-costs/", "what-a-gpu-costs"],
-    ["/fr/story/what-a-gpu-costs/", "what-a-gpu-costs"],
-    ["/fr/basics/anatomy-of-an-ai-prompt", "anatomy-of-an-ai-prompt"],
-  ])
-    assert.equal(articleTitleName(address), articleTitleName(slug));
-  assert.equal(articleTitleName("/story/what-a-gpu-costs/"), "article-what-a-gpu-costs");
+  // The list has the link's address, the page its own pathname: the export writes both, with or without the last slash.
+  for (const address of ["/story/what-a-gpu-costs", "/fr/story/what-a-gpu-costs", "/fr/basics/anatomy-of-an-ai-prompt"])
+    assert.equal(articleTitleName(`${address}/`), articleTitleName(address));
+  assert.equal(articleTitleName("/fr/story/what-a-gpu-costs/"), "article-fr-story-what-a-gpu-costs");
   assert.notEqual(articleTitleName("/story/a/"), articleTitleName("/story/b/"));
+});
+
+test("the two languages of one article never share a name: the title would fly from its place in one to its place in the other", () => {
+  for (const address of ["/story/what-a-gpu-costs/", "/basics/anatomy-of-an-ai-prompt/"])
+    assert.notEqual(articleTitleName(address), articleTitleName(`/fr${address}`));
+  // The page names its title from its own address, which says the language; a slug does not.
+  assert.match(component("pages/ArticleTitle"), /sharedElementStyle\(articleTitleName\(usePathname\(\)\)\)/);
 });
 
 test("every list opens an article through ArticleLink, and both kinds of article wear ArticleTitle", () => {
@@ -84,10 +88,7 @@ test("every list opens an article through ArticleLink, and both kinds of article
     ["pages/ChapterPage", "chapter"],
     ["pages/PostPage", "post"],
   ])
-    assert.ok(
-      component(page).includes(`title={<ArticleTitle slug={${name}.slug}>{${name}.title}</ArticleTitle>}`),
-      page,
-    );
+    assert.ok(component(page).includes(`title={<ArticleTitle>{${name}.title}</ArticleTitle>}`), page);
 });
 
 test("only the title that was clicked wears its name: a page full of names would fly apart at every change", () => {
