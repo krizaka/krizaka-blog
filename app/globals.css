@@ -72,6 +72,32 @@ html.light ::selection {
   }
 }
 
+/* ─── From one page to the next (krizaka-internal#8359) ───
+   PageTransition fades the content and here nothing rises with it: a public page changes in opacity only (`html` outweighs the
+   library's rule, whatever the order of the stylesheets). */
+html::view-transition-new(.kz-page) {
+  animation-name: bl-page-in;
+}
+@keyframes bl-page-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The pictures let a click through to what has none (the footer); the page and the bar take it when the change ends, 250 ms. */
+::view-transition {
+  pointer-events: none;
+}
+/* The bar has its own picture, above the page's: a page left while scrolled would else fade over it. It keeps its place. */
+::view-transition-group(site-bar) {
+  animation-name: none;
+}
+/* The other language is another document (two root layouts): the browser cross-fades them, instead of a blank between. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 /* ─── The bar (@krizaka/ui NavBar): as wide as the page under it ─── */
 .kz-site-bar-wrap {
   padding-inline: var(--kz-page-gutter, clamp(16px, 3.2vw, 32px));

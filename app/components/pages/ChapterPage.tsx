@@ -23,6 +23,7 @@ import {
 } from "@/lib/chapters";
 import { headingsOf, rehypeRounds } from "@/lib/reading.ts";
 import { absoluteUrl, chapterOgUrl, chapterPath, postJsonLd } from "@/lib/seo";
+import { ArticleTitle } from "./ArticleTitle";
 import { mdxComponentsFor } from "./mdx";
 import { formatPeriod } from "./PostList";
 import { Byline } from "./Byline";
@@ -127,7 +128,7 @@ export default function ChapterPage({ chapter }: Readonly<{ chapter: Chapter }>)
       <Section reveal={false} spacing="sm" className="bl-chapter-top">
         <ChapterHead
           number={n}
-          title={chapter.title}
+          title={<ArticleTitle slug={chapter.slug}>{chapter.title}</ArticleTitle>}
           period={period}
           readingTime={format(t.post.readingTime, { minutes: String(chapter.readingMinutes) })}
           faced={upperFirst(chapter.versus.faced)}

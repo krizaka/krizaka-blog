@@ -45,6 +45,9 @@
   (Stepper), `<Compare label topic before after><Case topic before after [beforeDetail afterDetail]/></Compare>`
   (ComparisonTable, « before / after ») and `<CodeTabs><Tab label>` + a fenced block `</Tab></CodeTabs>` (Tabs over CodeBlocks); they
   arrive with the motion system (`data-reveal`, still under reduced motion).
+- From page to page (krizaka-internal#8359): `RoutePageTransition`, once in `SiteRoot`, fades the content in opacity only; the other
+  language is another document, which the browser cross-fades (`@view-transition`). A list opens an article through `ArticleLink`
+  and the article's h1 is an `ArticleTitle`: the clicked title goes to its page.
 - **Confidentiality** (`confidentialityProblems` in `scripts/content-rules.mjs`, run by `npm run lint` and `npm test`): no
   post carries a 10-digit registration-like number, a company e-mail address, a folder name of the private workspace, a path
   of the founder's machine, a private file name or a key-looking value. A post about how the company is run declares

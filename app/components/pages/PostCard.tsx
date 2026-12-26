@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Card } from "@krizaka/ui/card";
+import { ArticleLink } from "./ArticleLink";
 import { CoverImage } from "./CoverImage";
 import { format, getDictionary, localizedPath, type Locale } from "@/lib/i18n";
 import { coverOf, mediaOf } from "@/lib/media";
@@ -73,14 +73,14 @@ export function PostCard({
           </span>
         </p>
         <Card.Title as={titleAs ?? (feature ? "h2" : "h3")}>
-          <Link
+          <ArticleLink
             href={
               href ?? localizedPath(locale, postPath(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug) ? post.slug : ""))
             }
             className="bl-card-link"
           >
             {post.title}
-          </Link>
+          </ArticleLink>
         </Card.Title>
         <Card.Description className="bl-card-hook">{post.description}</Card.Description>
         {post.series && <p className="bl-card-series">{seriesName(locale, post.series)}</p>}
