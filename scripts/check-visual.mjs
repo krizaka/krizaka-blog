@@ -98,7 +98,9 @@ async function take(browser, base, { slug, part, theme, width }) {
     await box(".bl-sign");
     await page.waitForTimeout(400);
     /* From the engage block to the signature, in the article's own columns: the sticky contents column beside them depends on the
-       text of the post, so it is left out. */
+       text of the post, so it is left out. The block is brought to the middle of the window and taken there: a full-page picture makes
+       the browser resize the page to its whole height, the `vh` blocks above grow and shrink back, and the shot at times fell in
+       between, tens of pixels off (seen on the live site too). */
     const span = await page.evaluate(() => {
       const rect = (sel) => {
         const r = document.querySelector(sel).getBoundingClientRect();
@@ -108,9 +110,11 @@ async function take(browser, base, { slug, part, theme, width }) {
       const left = Math.max(0, Math.min(engage.left, sign.left) - 16);
       const right = Math.min(innerWidth, Math.max(engage.right, sign.right) + 16);
       const top = Math.max(0, engage.top - 16);
-      return { x: left, y: top, width: right - left, height: sign.bottom + 16 - top };
+      const height = sign.bottom + 16 - top;
+      scrollTo({ top: Math.round(top - (innerHeight - height) / 2), behavior: "instant" });
+      return { x: left, y: top - scrollY, width: Math.round(right - left), height: Math.round(height) };
     });
-    png = await page.screenshot({ fullPage: true, clip: span });
+    png = await page.screenshot({ clip: span });
   }
   await context.close();
   return png;
