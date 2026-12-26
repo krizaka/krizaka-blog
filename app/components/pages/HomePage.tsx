@@ -10,6 +10,7 @@ import { formatDate } from "./PostList";
 import { splitBasics } from "@/lib/basics";
 import { chapterPath, postPath } from "@/lib/seo";
 import { coverOf, type Cover } from "@/lib/media";
+import { ArticleLink } from "./ArticleLink";
 import { BasicsPath } from "./BasicsPath";
 import { PostCard } from "./PostCard";
 import { Signature } from "./Signature";
@@ -119,7 +120,7 @@ export default function HomePage({ locale }: Readonly<{ locale: Locale }>) {
           <ChapterIndex
             label={h.chaptersTitle}
             newLabel={h.new}
-            linkAs={Link}
+            linkAs={ArticleLink}
             paper={false}
             variant="album"
             chapters={rows.map(({ chapter: c, isNew, shown }) => ({

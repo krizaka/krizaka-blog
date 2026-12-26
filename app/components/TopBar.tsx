@@ -32,11 +32,11 @@ export default function TopBar({ translated }: Readonly<{ translated: readonly s
   }));
 
   return (
-    <div className="kz-site-bar-wrap pointer-events-none fixed inset-x-0 top-3 z-50">
+    <div className="kz-site-bar-wrap pointer-events-none fixed inset-x-0 top-3 z-50 [view-transition-name:site-bar]">
       <NavBar.Root label={b.aria} className="kz-site-bar pointer-events-auto">
         <NavBar.Brand asChild>
           <Link href={home}>
-            <KrizakaLogo size={26} />
+            <KrizakaLogo size={26} animated={false} />
             {t.site.name}
           </Link>
         </NavBar.Brand>

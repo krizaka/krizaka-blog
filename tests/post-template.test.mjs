@@ -67,6 +67,10 @@ test("the visual baselines cover the top and the end of two posts, light and dar
   assert.match(read("scripts/ci-after-build.sh"), /check-post-pages\.mjs/);
 });
 
+test("a visual baseline is taken inside the window: a full-page picture resizes the page, and the shot falls in between", () => {
+  assert.doesNotMatch(read("scripts/check-visual.mjs"), /fullPage/);
+});
+
 test("the book contract: one navigation links a chapter and the story index, in each language", () => {
   const nav = (en, fr) => `<nav><a href="${en}">a</a><a href="${fr}">b</a></nav>`;
   assert.deepEqual(bookProblems(nav("/story/x/", "/"), { locale: "en" }), []);

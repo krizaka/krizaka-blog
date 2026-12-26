@@ -10,6 +10,7 @@ import { REGISTER_SCRIPT } from "@/lib/offline-core.mjs";
 import { MEDIA_CDN_URL } from "@/lib/site";
 import { displayFace, monoFace, textFace } from "../fonts";
 import { I18nProvider } from "./I18nProvider";
+import { RoutePageTransition } from "./RoutePageTransition";
 import SiteFooter from "./SiteFooter";
 import { ThemeSync } from "./SiteTheme";
 import TopBar from "./TopBar";
@@ -45,7 +46,7 @@ export default function SiteRoot({ locale, children }: Readonly<{ locale: Locale
             <SkipLink href="#main">{t.bar.skip}</SkipLink>
             <TopBar translated={translated} />
             <main id="main" className="flex-1">
-              {children}
+              <RoutePageTransition>{children}</RoutePageTransition>
             </main>
             <SiteFooter />
           </I18nProvider>

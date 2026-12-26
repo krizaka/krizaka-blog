@@ -15,6 +15,7 @@ import { coverOf } from "@/lib/media";
 import { postsInSeries, relatedPosts, tagSlug, translationOf, type Post } from "@/lib/posts";
 import { headingsOf, neighbours } from "@/lib/reading.ts";
 import { postJsonLd, postPath } from "@/lib/seo";
+import { ArticleTitle } from "./ArticleTitle";
 import { PostList } from "./PostList";
 import { tagLabel } from "./tag-label";
 import { mdxComponentsFor } from "./mdx";
@@ -105,7 +106,7 @@ export default function PostPage({ post }: Readonly<{ post: Post }>) {
             )}
           </span>
         }
-        title={post.title}
+        title={<ArticleTitle>{post.title}</ArticleTitle>}
         lead={post.description}
         backdrop="plain"
         className="bl-post-hero"

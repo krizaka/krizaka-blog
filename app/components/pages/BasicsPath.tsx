@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ArticleLink } from "./ArticleLink";
 import { CoverImage } from "./CoverImage";
 import { StepState } from "./PathMark";
 import { format, getDictionary, localizedPath, type Locale } from "@/lib/i18n";
@@ -33,12 +33,12 @@ export function BasicsPath({ posts, locale, label }: Readonly<{ posts: Post[]; l
                 {format(t.post.readingTime, { minutes: String(p.readingMinutes) })}
               </p>
               <h3 className="bl-path-title">
-                <Link
+                <ArticleLink
                   href={localizedPath(locale, postPath(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug) ? p.slug : ""))}
                   className="bl-path-link"
                 >
                   {p.title}
-                </Link>
+                </ArticleLink>
               </h3>
               <p className="bl-path-hook">{p.description}</p>
             </div>
