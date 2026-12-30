@@ -26,9 +26,3 @@ test("the reading page: figures numbered in their captions, footnotes as a book'
   assert.match(css, /\.bl-prose \[data-footnotes\]/);
   assert.match(css, /font-variant-numeric: var\(--kz-figures/);
 });
-
-test("the home is the notebook: its sections numbered in the margin (Featured, the chapters, the basics), the chapters on lined paper", () => {
-  const home = read("app/components/pages/HomePage.tsx");
-  assert.equal((home.match(/number=\{no\(\)\}\s+margin/g) ?? []).length, 3);
-  assert.match(home, /paper="lines"/);
-});

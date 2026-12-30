@@ -112,46 +112,36 @@ test("a stub's canonical may carry Next's trailing slash after the section ancho
   );
 });
 
-/* The home is the story (krizaka-blog#123): check-meta reads the built home — the sentence, one Featured card that is the chapter
-   marked new, the chapters 1 → N in order — and refuses a live page that links to a removed address (a stub now). */
-const row = (n, isNew = false) =>
-  `<li class="kz-chapter-row"${isNew ? ' data-new=""' : ""}><span class="kz-chapter-no">0${n}</span><a class="kz-chapter-link" href="/story/c${n}/"><span class="kz-chapter-title">C${n}</span>${isNew ? ' <span class="kz-chapter-new">New</span>' : ""}</a> <span class="kz-chapter-period">Oct 2026</span></li>`;
+/* The home is the story: check-meta reads the built home (krizaka-internal#8121) and refuses a live page that links to a removed
+   address (a stub now). */
+const row = (n) => `<li><h4><a href="/en/story/c${n}/">C${n}</a></h4><time datetime="2026-10-0${n}">x</time></li>`;
 const homeHtml = ({
-  sentence = "These are my notes from building Krizaka.",
-  featured = "/story/c3/",
+  latest = '<img src="c.webp" alt="A cover"/><h2 id="dernier">Latest chapter</h2><h3><a href="/en/story/c3/">C3</a></h3>',
   rows = [row(2), row(1)],
-  start = '<p class="bl-home-start">New here? <a href="/story/c1/">chapter 1</a>, <a href="#bases">the basics</a></p>',
-  h2s = '<h2 id="chapitres">The chapters</h2><h2 id="bases">The basics</h2><h2 id="subscribe">The newsletter</h2>',
+  start = '<p class="bl-start">New here? <a href="/en/story/c1/">chapter 1</a>, <a href="/en/#bases">the basics</a></p>',
+  end = "",
 } = {}) =>
-  `<html><head><title>Krizaka Blog</title><meta name="description" content="d"/></head><body><h1>The Krizaka story</h1><p><span class="bl-home-sentence">${sentence}</span></p>${start}` +
-  `<section aria-labelledby="featured" class="kz-section"><h2 id="featured">Featured</h2><div class="bl-card bl-card-feature"><h3><a class="bl-card-link" href="${featured}">C3</a></h3></div></section>` +
-  `<section aria-labelledby="chapters">${h2s}<ol role="list" aria-label="The chapters" data-margin="" class="kz-chapters">${rows.join("")}</ol></section></body></html>`;
+  `<html><head><title>Krizaka Blog</title><meta name="description" content="d"/></head><body><main><h1>The Krizaka story</h1>${start}` +
+  `<section aria-labelledby="dernier">${latest}</section>` +
+  `<section aria-labelledby="chapitres"><h2 id="chapitres">The chapters</h2><h3>October</h3><ul>${rows.join("")}</ul></section>${end}</main></body></html>`;
 
-test("the built home: the sentence, one Featured card (the newest), the others newest first, Featured not repeated", () => {
-  assert.deepEqual(homeProblems(homeHtml()), []);
-  assert.deepEqual(pageProblems(homeHtml(), "en/"), []);
-  assert.deepEqual(pageProblems(homeHtml(), "fr/"), []);
-  assert.match(homeProblems(homeHtml({ sentence: "" })).join(), /sentence/);
-  assert.match(homeProblems(homeHtml({ rows: [row(1), row(2)] })).join(), /newest first/);
-  assert.match(
-    homeProblems(homeHtml({ rows: [row(3), row(2), row(1)] })).join(),
-    /Featured .* is repeated in the list/,
-  );
-  assert.match(
-    homeProblems(homeHtml().replace(/<section aria-labelledby="featured"[\s\S]*?<\/section>/, "")).join(),
-    /no Featured/,
-  );
-  assert.match(pageProblems(homeHtml({ rows: [] }), "en/").join(), /no chapter/);
+test("the built home: the latest chapter with its cover, the others latest first, none twice", () => {
+  for (const path of ["en/", "fr/"]) assert.deepEqual(pageProblems(homeHtml(), path), []);
+  const refused = (change) => homeProblems(homeHtml(change)).join();
+  assert.match(refused({ latest: "" }), /0 latest chapters.*no cover/);
+  assert.match(refused({ latest: '<h2>x</h2><h3><a href="/en/story/c3/">C3</a></h3>' }), /no cover/);
+  assert.match(refused({ rows: [row(1), row(2)] }), /not latest first/);
+  assert.match(refused({ rows: [row(3), row(2), row(1)] }), /on the home twice: \/en\/story\/c3\//);
+  assert.match(refused({ rows: [] }), /lists no chapter/);
+  assert.match(refused({ end: '<img src="d.webp" alt=""/>' }), /2 pictures/);
+  assert.match(refused({ end: "<h4>x</h4>" }), /^$/, "a level may stay");
+  assert.match(refused({ end: "<h2>x</h2><h4>y</h4>" }), /an h4 follows an h2/);
 });
 
-test("the built home: a start line links chapter 1 and the basics, and there are exactly four h2 (krizaka-internal#3600)", () => {
+test("the built home: a start line links chapter 1 and the basics (krizaka-internal#3600)", () => {
   assert.match(homeProblems(homeHtml({ start: "" })).join(), /does not link chapter 1/);
-  assert.match(
-    homeProblems(homeHtml({ start: '<p class="bl-home-start"><a href="/story/c1/">x</a></p>' })).join(),
-    /basics/,
-  );
-  assert.match(homeProblems(homeHtml({ h2s: "" })).join(), /1 h2/);
-  assert.match(homeProblems(homeHtml({ h2s: "<h2>a</h2><h2>b</h2><h2>c</h2><h2>d</h2>" })).join(), /5 h2/);
+  const chapterOnly = '<p class="bl-start"><a href="/en/story/c1/">x</a></p>';
+  assert.match(homeProblems(homeHtml({ start: chapterOnly })).join(), /does not link the basics/);
 });
 
 test("no live page links to a removed address; a chapter, a shelf post, the shelf and the files are fine", () => {

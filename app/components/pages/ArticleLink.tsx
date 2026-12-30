@@ -17,7 +17,7 @@ export function ArticleLink({ href, onClick, ...props }: Readonly<ComponentProps
         onClick?.(event);
         const link = event.currentTarget;
         // The heading, when there is one: an inline link on two lines is two boxes, which the browser cannot carry.
-        const title = link.closest<HTMLElement>("h2, h3") ?? link;
+        const title = link.closest<HTMLElement>("h2, h3, h4") ?? link;
         Object.assign(title.style, sharedElementStyle(articleTitleName(href)));
       }}
     />

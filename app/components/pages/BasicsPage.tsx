@@ -1,20 +1,23 @@
-import { jsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { PageHero } from "@krizaka/ui/page-hero";
 import { Section } from "@krizaka/ui/page";
-import { getDictionary, localizedPath, type Locale } from "@/lib/i18n";
-import { postsOf } from "@/lib/posts";
-import { splitBasics } from "@/lib/basics";
-import { PostList } from "./PostList";
-import { collectionJsonLd } from "@/lib/seo";
+import { INLINE_LINK } from "../inline-link";
 import { BasicsPath } from "./BasicsPath";
+import { PostList } from "./PostList";
 import { seriesLead, seriesName } from "./series-label";
+import { asSentence } from "@/lib/as-sentence";
+import { splitBasics } from "@/lib/basics";
+import { HOME_SECTIONS } from "@/lib/home-sections";
+import { getDictionary, localizedPath, type Locale } from "@/lib/i18n";
+import { jsonLd } from "@/lib/json-ld";
+import { postsOf } from "@/lib/posts";
+import { collectionJsonLd } from "@/lib/seo";
 
-/* « Les bases »: the shelf of standalone posts that teach, at /en/basics/ (EN) and /fr/basics/ (FR). Its words are the series' name and lead. */
+/* « Les bases » (/en/basics/, /fr/basics/): the texts that teach, in the order they are read, and the way back to the chapters. Its
+   words are the series' name and lead. */
 export function BasicsPage({ locale }: Readonly<{ locale: Locale }>) {
   const t = getDictionary(locale);
-  const posts = postsOf(locale);
-  const { basics, others } = splitBasics(posts);
+  const { basics, others } = splitBasics(postsOf(locale));
   const name = seriesName(locale, "basics");
   const lead = seriesLead(locale, "basics");
   return (
@@ -23,27 +26,26 @@ export function BasicsPage({ locale }: Readonly<{ locale: Locale }>) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(collectionJsonLd(locale, "/basics", name, lead)) }}
       />
-      <PageHero eyebrow={t.home.eyebrow} title={name} lead={lead} backdrop="plain" linkAs={Link} />
-      <Section reveal={false}>
-        {posts.length ? (
-          <>
-            <p className="bl-path-for">{t.basics.for}</p>
-            <BasicsPath posts={basics} locale={locale} label={name} />
-            {/* The posts that are not a way in (weekly, integration) stay on this index, under the path. */}
-            {others.length > 0 && (
-              <>
-                <h2 className="bl-basics-others">{t.basics.others}</h2>
-                <PostList posts={others} locale={locale} label={t.basics.others} reveal={false} />
-              </>
-            )}
-          </>
-        ) : (
-          <p className="bl-status">{t.tags.none}</p>
-        )}
-        <p className="bl-story-link">
-          <Link href={localizedPath(locale, "/")}>{t.basics.story}</Link>
+      <PageHero className="bl-hero" backdrop="none" title={asSentence(name)} lead={lead} linkAs={Link}>
+        <p className="m-0 max-w-[62ch] text-body-md text-fg-secondary">{t.basics.for}</p>
+      </PageHero>
+      <Section spacing="sm">
+        <BasicsPath posts={basics} locale={locale} label={name} titleAs="h2" />
+        <p className="mt-6 mb-0 text-body-md">
+          <Link
+            href={`${localizedPath(locale, "/")}#${HOME_SECTIONS.chapters}`}
+            className={`inline-flex min-h-11 items-center ${INLINE_LINK}`}
+          >
+            {t.basics.story}
+          </Link>
         </p>
       </Section>
+      {/* The posts that are not a way in (weekly, integration) stay on this index, under the path. */}
+      {others.length > 0 && (
+        <Section title={asSentence(t.basics.others)} layout="split">
+          <PostList posts={others} locale={locale} label={t.basics.others} />
+        </Section>
+      )}
     </>
   );
 }

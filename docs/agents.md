@@ -12,11 +12,13 @@
 - Pages are the `@krizaka/ui` page blocks (`Page`, `PageHero`, `Section`, `CardGrid`, `LinkCard`…), tokens through
   `@krizaka/tailwind`, faces `@krizaka/fonts` (`next/font/local`), motion `MotionObserver`. **Dark and light are both
   first-class**; check every view in both. No hard-coded colours (`var(--kz-*)`), no page-local button class.
-- **The blog is one page: the story** (krizaka-blog#123, the CTO's UX decision). The home (`/en/`, `/fr/`) is the title and
-  one sentence in Oussama's voice (these are his notes from building Krizaka), his byline, **Featured** (one card: the latest
-  chapter), then **every chapter, newest first** (founder, 2026-10-24; number, title, what I faced → what we built, the period; the latest
-  marked « New » — a timeline, never a feed; `lib/home.ts`), then « The basics » as quiet links, the newsletter line, the footer.
-  Each chapter keeps its page (`/<lang>/story/<slug>/`), each basic its `/<lang>/basics/<slug>/`; À propos and `/<lang>/newsletter/` stay.
+- **The blog is one page: the story** (krizaka-blog#123, krizaka-internal#8121). The home (`/en/`, `/fr/`) is the title, one sentence in
+  the founder's voice and the line for a new reader (chapter 1, the basics); **the latest chapter**, large, with the page's one cover;
+  then **every other chapter**, the latest first, a row each under its month (title, what was built, date, number, minutes;
+  `lib/home.ts`); the four basics in order, the books of the whole story, a link to the newsletter, the footer. A row is
+  `app/components/PostRow.tsx`, on the home, the basics' index and the offline page.
+  Each chapter keeps its page (`/<lang>/story/<slug>/`), each basic its `/<lang>/basics/<slug>/`; `/<lang>/newsletter/` stays. À propos
+  says who writes by role: no name, no picture, no profile, and its JSON-LD presents the Organization.
 - **Addresses** (krizaka-internal#8118): the pages are under `/en/` and `/fr/` (`localizedPath`, `lib/locale.ts`). English was at the root
   before: feeds, mails, books and other sites hold those addresses for good. `scripts/write-stubs.mjs` (postbuild) writes a small file at
   each of them, read from the export: it keeps the reader's `?…` and `#…`. `/` opens the reader's language; `x-default` is `/en/…`. The
@@ -38,7 +40,7 @@
 
 - A post is `content/posts/<slug>.<en|fr>.mdx`: front matter `title`, `description` (≤ 220), `date` (YYYY-MM-DD),
   `tags` (lower-case ids; their names are `tags.names.*` in the messages), `author` (`authors.*`), `draft`, optional
-  `cover` (a media id, below), `featured` (kept in the front matter; the home's Featured is the latest chapter), `series` (an id of `series.names.*`: `building-sovkora`,
+  `cover` (a media id, below), `featured` (kept in the front matter, read by nothing: the top of the home is the newest chapter), `series` (an id of `series.names.*`: `building-sovkora`,
   `measured`) with its `part` (a post's place; unique per series and language), optional `image`. A post may exist in one language only; in both, they share the slug and name each other (hreflang).
 - **Search**: optional `seoTitle` (≤ 60 characters, the whole title tag) and `seoDescription` (≤ 155) when the title or the
   lead is too long for a search result; the h1 and the lead stay the post's own words. A topic is a word on a card
@@ -105,9 +107,9 @@ caption?/>` (a light native player: muted loop while on screen, poster first, co
   layout with `ArchitectureDiagram` of `@krizaka/ui/architecture-diagram` (both themes, the text version under it); the blog keeps no
   drawing code of its own.
 - **The story's chapters** (`content/chapters/`, `lib/chapters.ts`) are the blog's content: the home lists them from their front
-  matter (`chapter`, `period`, `versus`), nothing typed; a new chapter appears by itself, Featured and marked « New ». Built from
-  `@krizaka/ui` blocks only (`PageHero`, `Section`, `Card`, `LinkCard`, `Badge`); a missing block is an issue in krizaka-ui.
-  Tested in `tests/home.test.mjs` and on the built page by `scripts/check-meta.mjs` (`homeProblems`).
+  matter (`chapter`, `publishedAt`, `versus`), nothing typed; a new chapter takes the top by itself. Built from `@krizaka/ui` blocks
+  (`PageHero`, `Section`); a missing block is an issue in krizaka-ui. Tested in `tests/home.test.mjs`, in a browser by
+  `tests/browser/home.test.mjs`, and on the built page by `scripts/check-meta.mjs` (`homeProblems`).
 - **A new chapter, in order**: write it FR and EN (`draft: true`), then **its cover before the PR**: render it with
   `python3 scripts/render-image-series.py --worker <sovkora-worker-media> --anchor <brand picture> --out <name> --only <chapter>`
   (seed and beat in `content/image-series/series.json`, `docs/image-series.md`), `scripts/prepare-series-covers.mjs`, upload, then
@@ -127,8 +129,8 @@ caption?/>` (a light native player: muted loop while on screen, poster first, co
 
 ## 3.1 Newsletter
 
-- A subscribe form (`app/components/newsletter/`: one e-mail field under its visible label, Turnstile, honeypot) on the home, at the
-  end of every post and on `/newsletter/`. That page says what is kept and why (Loi 25: six pairs of `messages/*.json`, the title of
+- A subscribe form (`app/components/newsletter/`: one e-mail field under its visible label, Turnstile, honeypot) at the
+  end of every post and on `/newsletter/` (the home only links there). That page says what is kept and why (Loi 25: six pairs of `messages/*.json`, the title of
   the person in charge, never a name) **before** the form, and its first screen only links to it (`#inscription`; the old `#subscribe`
   still leads there). The form posts to `/api/newsletter/subscribe`.
 - **No mail is signed with a person's name**: the sender (`MAIL_FROM`), the signature and the plain text say Krizaka
@@ -164,7 +166,7 @@ caption?/>` (a light native player: muted loop while on screen, poster first, co
   block); the generator shrinks a picture to the room left on its page, prints, reads the PDF back with pdf.js and repairs what
   Chromium still pushed, then **fails** on a (nearly) blank page or a caption not right under its picture (`lib/pdf-layout.mjs`,
   `tests/pdf-layout.test.mjs`). `--only <locale>/<key>,…` makes some books only, to look at a layout.
-  « Read offline » (the service worker, `SaveOffline`) is a different thing: it keeps the pages in this browser, no account. The files are hashed objects on Bunny (`sites/blog/posts/downloads/`, uploaded with krizaka-com's `cdn-assets.mjs upload --to
+  Reading offline (§3.2) is a different thing: pages kept in the browser. The files are hashed objects on Bunny (`sites/blog/posts/downloads/`, uploaded with krizaka-com's `cdn-assets.mjs upload --to
 blog/downloads`, manifest committed there); `lib/downloads.json` records each book's source hash, file hashes and sizes, and the lint
   fails when a chapter changed and its files were not made again (`node scripts/gen-downloads.mjs`, upload, `… record`). The links are on
   each chapter, on the home, and in the feeds (RSS enclosure, Atom `rel="enclosure"`, JSON Feed `attachments`).
@@ -192,12 +194,11 @@ blog/downloads`, manifest committed there); `lib/downloads.json` records each bo
   with the precache injected by **Workbox** (`workbox-build`, MIT; chosen over a hand-written worker for its precache revisions and routing).
   `scripts/offline.mjs` (called by `postbuild.mjs`) writes `out/offline-manifest.json`: every published chapter, its page and the files it
   draws, read from the exported HTML; the build id is the hash of the chapters.
-- The worker caches nothing by itself. « Save for offline » (a chapter) and « Save the whole series » (`app/components/SaveOffline.tsx`,
-  state in `lib/offline-store.ts`, logic shared with the worker in `lib/offline-core.mjs`) write the chapter into `kz-saved-<build>`; a new
-  build re-saves what the reader had saved and drops the old cache; saving stops at 80 % of the quota. The newsletter and the admin are
-  never saved nor answered from a cache (`isNeverCached`). `/offline/` lists what is saved; it is `noindex`, out of the sitemap.
-- Guards: `tests/offline.test.mjs`, `scripts/check-offline.mjs` (every chapter in the manifest, every file on disk, the worker's precache)
-  and `scripts/check-offline-reading.mjs` (Playwright: save, go offline, read), both in `scripts/ci-after-build.sh`.
+- The blog saves no new chapter (krizaka-internal#8127): the books are the way to take the story away. What a reader saved before stays:
+  the worker answers from `kz-saved-<build>`, a new build re-saves it and drops the old cache (`lib/offline-core.mjs`), and `/offline/`
+  lists it, each with « Remove from this browser » (`app/components/SaveOffline.tsx`, `lib/offline-store.ts`). The newsletter and the
+  admin are never answered from a cache (`isNeverCached`). `/offline/` is `noindex`, out of the sitemap.
+  and `scripts/check-offline-reading.mjs` (Playwright: chapters put by `scripts/keep-chapters.mjs`, offline, read), both in `scripts/ci-after-build.sh`.
 
 ## 4. Indexing
 

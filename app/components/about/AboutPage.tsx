@@ -1,105 +1,54 @@
+import Link from "next/link";
+import { PageHero } from "@krizaka/ui/page-hero";
 import { Section } from "@krizaka/ui/page";
-import { Button } from "@krizaka/ui/button";
-import { WuSamaMark } from "./WuSamaMark";
-import { TypedLine } from "./TypedLine";
-import { Signature } from "../pages/Signature";
-import { GitHubMark } from "../GitHubMark";
-import { AUTHOR_GITHUB } from "@/lib/author-links";
+import { INLINE_LINK } from "../inline-link";
+import { StartLine } from "../StartLine";
+import { asSentence } from "@/lib/as-sentence";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { jsonLd } from "@/lib/json-ld";
 import { absoluteUrl } from "@/lib/seo";
 import { KRIZAKA_URL, ORGANIZATION_ID } from "@/lib/site";
-import "./about.css";
 
-/** The About page for search engines: a ProfilePage whose person founded the Organization (the family's root node). */
+/** The page for search engines: it presents the Organization (the family's root node), never a person. */
 export function aboutJsonLd(locale: Locale) {
   const t = getDictionary(locale);
   const organization = { "@type": "Organization", "@id": ORGANIZATION_ID, name: "Krizaka", url: KRIZAKA_URL };
   return {
     "@context": "https://schema.org",
-    "@type": "ProfilePage",
+    "@type": "AboutPage",
     name: t.about.title,
-    description: t.about.lead,
+    description: t.about.seoDescription,
     url: absoluteUrl(locale, "/about"),
     inLanguage: locale,
     isPartOf: { "@type": "Blog", name: t.site.name, url: absoluteUrl(locale, "/"), publisher: organization },
-    mainEntity: {
-      "@type": "Person",
-      name: "Oussama Abid",
-      homeLocation: { "@type": "Place", name: "Montréal" },
-      sameAs: [AUTHOR_GITHUB.url],
-      worksFor: organization,
-    },
+    mainEntity: organization,
     publisher: organization,
   };
 }
 
-/* The 2011 lab, named at Oussama's request (content/authors/oussama.json, "lab"). */
-const LIG_URL = "https://www.liglab.fr/";
+const LAB_URL = "https://www.liglab.fr/";
 
-/* /about/: who writes the blog. The page is one notebook sheet, the banner of his GitHub profile rebuilt as real text (founder
-   2026-11-01): the squared paper, the red margin and its notes, the Wu-sama mark, the name, his first sentence set large,
-   then the rest of his path, the 2011 lab note and his GitHub. No card, no image: every word is a message (FR/EN) and the
-   sheet reflows from 360 px up. The mark is decorative: the name beside it says who he is. */
+/* Who writes the blog, by role and in the first person: no name, no picture, no profile. */
 export function AboutPage({ locale }: Readonly<{ locale: Locale }>) {
   const a = getDictionary(locale).about;
-  const [opening, ...rest] = a.body;
-  const path = rest.slice(0, -1);
-  const mission = rest.at(-1);
   const [beforeLab, afterLab] = a.labNote.split("{lab}");
-  const [notePage] = a.notes;
-
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(aboutJsonLd(locale)) }} />
-      <Section reveal={false} spacing="sm" className="bl-about-top">
-        <article className="bl-sheet" aria-labelledby="bl-sheet-name">
-          <header className="bl-sheet-row bl-sheet-head">
-            <span className="bl-sheet-note" aria-hidden="true">
-              {notePage}
-            </span>
-            <div className="bl-sheet-ident">
-              <WuSamaMark size={112} emblem className="bl-sheet-mark" />
-              <div className="bl-sheet-names">
-                <p className="bl-sheet-kicker">{a.kicker}</p>
-                <h1 id="bl-sheet-name" className="bl-sheet-name">
-                  {a.name}
-                </h1>
-                <TypedLine className="bl-sheet-line" text={a.line} />
-              </div>
-            </div>
-          </header>
-          <p className="bl-sheet-caption">{a.caption}</p>
-        </article>
-      </Section>
-      <Section reveal={false} spacing="sm">
-        <div className="bl-about-body">
-          <div className="bl-sheet-text">
-            <p className="bl-sheet-opening">{opening}</p>
-            {path.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-            <p>
-              {beforeLab}
-              <a href={LIG_URL} rel="noopener">
-                {a.lab}
-              </a>
-              {afterLab}
-            </p>
-            <p className="bl-sheet-mission">{mission}</p>
-            <div className="bl-sheet-actions">
-              <Button asChild variant="secondary" size="md">
-                <a href={AUTHOR_GITHUB.url} rel="noopener me" target="_blank" aria-label={a.githubLabel}>
-                  <GitHubMark size={16} />
-                  {a.github}
-                </a>
-              </Button>
-            </div>
-          </div>
+      <PageHero className="bl-hero" backdrop="none" title={asSentence(a.title)} lead={a.lead} linkAs={Link} />
+      <Section spacing="sm">
+        <div className="grid max-w-(--bl-measure) gap-5 text-body-md text-fg md:text-body-lg">
+          <p className="m-0">{a.opening}</p>
+          <p className="m-0">{a.log}</p>
+          <p className="m-0">
+            {beforeLab}
+            <a href={LAB_URL} rel="noopener" className={INLINE_LINK}>
+              {a.lab}
+            </a>
+            {afterLab}
+          </p>
+          <StartLine locale={locale} className="m-0 border-t border-border-default pt-5" />
         </div>
-      </Section>
-      <Section reveal={false} spacing="sm">
-        <Signature locale={locale} />
       </Section>
     </>
   );

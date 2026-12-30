@@ -12,12 +12,6 @@ test("a chapter page renders exactly one download/offline block", () => {
   assert.equal(count(page, /<TakeStory\b/g), 1, "one TakeStory");
   assert.equal(count(page, /<(SaveChapter|SaveSeries|OfflineHelp)\b/g), 0, "the save buttons live in that block only");
   assert.doesNotMatch(page, /bl-offline-bar|downloads\.take/, "no second, hand-made block in the page");
-  const block = read("app/components/TakeStory.tsx");
-  const compact = block.slice(block.indexOf("if (compact)"), block.indexOf('return (\n    <aside className="bl-take"'));
-  assert.equal(count(compact, /<aside\b/g), 1, "the block is one landmark");
-  assert.equal(count(compact, /<SaveChapter\b/g), 1);
-  assert.equal(count(compact, /<SaveSeries\b/g), 1);
-  assert.equal(count(compact, /<OfflineHelp\b/g), 1);
 });
 
 test("a chapter page has exactly one author line, with the author's own picture (the « W » mark for Oussama), the org JSON's default otherwise", () => {

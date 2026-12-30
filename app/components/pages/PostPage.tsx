@@ -130,7 +130,7 @@ export default function PostPage({ post }: Readonly<{ post: Post }>) {
           <Signature locale={locale} />
         </Section>
       )}
-      <NewsletterSection locale={locale} where="post" />
+      <NewsletterSection locale={locale} />
       {(prev || next) && post.series && (
         <Section title={seriesName(locale, post.series)} divider reveal={false}>
           <CardGrid min={280} reveal={false} className="bl-series-nav">

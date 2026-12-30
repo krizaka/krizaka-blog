@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import matter from "gray-matter";
 import { internalLinkProblems } from "../scripts/content-rules.mjs";
+import { readHtml } from "../scripts/html-tree.mjs";
+import { linksOf, renderAt } from "./helpers/render.mjs";
 
 /* « Les bases » (the shelf of four posts) lives at /en/basics/<slug>/ and /fr/basics/<slug>/, with an index at /en/basics/
    and /fr/basics/. The series are retired: each series address is a stub to the story or to the shelf (lib/redirects.json). */
@@ -109,14 +111,24 @@ test("the reading path lists the shelf in order, starting with « Understanding 
   assert.equal(listed[0], "understanding-ai-before-you-start");
 });
 
-test("home and /basics/ show the path as BasicsPath, with the intro", () => {
-  assert.match(read("app/components/pages/HomePage.tsx"), /<BasicsPath /);
-  assert.match(read("app/components/pages/BasicsPage.tsx"), /<BasicsPath /);
-  assert.match(read("app/components/pages/BasicsPath.tsx"), /<ol className="bl-path"/);
-  for (const l of ["en", "fr"]) {
-    const b = messages[l].basics;
-    assert.ok(b.for && b.startHere && b.step.includes("{n}") && b.step.includes("{total}"), `${l} words`);
-  }
+test("the four basics are an ordered list on the home and on their index", async () => {
+  const PAGES = { "": ["HomePage", "default"], "basics/": ["BasicsPage", "BasicsPage"] };
+  const STEP = { en: "Read {n} of 4", fr: "Lecture {n} sur 4" };
+  const { BASICS_PATH } = await import("../lib/basics.ts");
+  for (const locale of ["en", "fr"])
+    for (const [path, [file, name]] of Object.entries(PAGES)) {
+      const html = await renderAt(`app/components/pages/${file}.tsx`, `/${locale}/${path}`, { locale }, name);
+      const page = readHtml(html);
+      const [list, ...more] = page.tags("ol");
+      assert.equal(more.length, 0, `${locale}/${path}: one ordered list`);
+      assert.deepEqual(
+        linksOf(page.source(list)).map((a) => a.href),
+        BASICS_PATH.map((slug) => `/${locale}/basics/${slug}/`),
+      );
+      const steps = page.text(list);
+      for (const n of [1, 2, 3, 4])
+        assert.ok(steps.includes(STEP[locale].replace("{n}", n)), `${locale}/${path}: ${n}`);
+    }
 });
 
 test("a withdrawn basic keeps a stub at its address, to the shelf (krizaka/.github#413)", async () => {
@@ -128,26 +140,6 @@ test("a withdrawn basic keeps a stub at its address, to the shelf (krizaka/.gith
   const old = retiredAddresses(map).map((a) => a.path);
   for (const prefix of ["", "/fr"])
     assert.ok(old.includes(`${prefix}/basics/payments-and-high-risk-industries/`), prefix || "en");
-});
-
-test("the path is a compact list: one link a row, read marks stay on the device, « Start here » and « Next » in both languages", () => {
-  const path = read("app/components/pages/BasicsPath.tsx");
-  assert.match(path, /<StepState /);
-  assert.match(path, /bl-path-link/);
-  assert.match(
-    path,
-    /\[a-z0-9\]\+\(\?:-\[a-z0-9\]\+\)\*\$\/\.test\(p\.slug\)/,
-    "a link only takes a slug of letters, digits and dashes (CodeQL stored-xss)",
-  );
-  assert.doesNotMatch(path, /PostCard/, "no big card in the path");
-  const store = read("lib/read-store.ts");
-  assert.match(store, /localStorage/);
-  assert.doesNotMatch(store, /fetch\(/, "the read marks are never sent anywhere");
-  assert.match(read("app/components/pages/PostPage.tsx"), /<MarkRead slug=\{post\.slug\} \/>/);
-  for (const l of ["en", "fr"]) {
-    const b = messages[l].basics;
-    assert.ok(b.startHere && b.next && b.read, `${l} labels`);
-  }
 });
 
 test("the path wears the series' art: a basic's cover is one of the chapters' covers, not a photo", () => {

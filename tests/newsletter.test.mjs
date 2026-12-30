@@ -519,14 +519,14 @@ test("the landing pages of the mails are under the reader's language", async () 
   assert.match(nl.WORDS.fr.privacy, /blog\.krizaka\.com\/fr\/newsletter\/$/);
 });
 
-test("the form is on the home and at the end of every post; it posts to the subscribe action", () => {
-  assert.match(
+test("the form is at the end of every post, never on the home; it posts to the subscribe action", () => {
+  assert.doesNotMatch(
     readFileSync(new URL("../app/components/pages/HomePage.tsx", import.meta.url), "utf8"),
-    /<NewsletterSection locale=\{locale\} where="home" \/>/,
+    /NewsletterSection|SubscribeForm/,
   );
   assert.match(
     readFileSync(new URL("../app/components/pages/PostPage.tsx", import.meta.url), "utf8"),
-    /<NewsletterSection locale=\{locale\} where="post" \/>/,
+    /<NewsletterSection locale=\{locale\} \/>/,
   );
   assert.match(
     readFileSync(new URL("../app/components/newsletter/SubscribeForm.tsx", import.meta.url), "utf8"),

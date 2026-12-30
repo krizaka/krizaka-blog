@@ -31,17 +31,11 @@
     "about": "About"
   },
   "home": {
-    "eyebrow": "Blog",
     "title": "The Krizaka story",
     "lead": "These are my notes from building Krizaka in Montréal: what I tried, what broke and what I kept, in order.",
-    "featuredTitle": "Featured",
     "seoTitle": "Krizaka Blog — sovereign AI, local LLMs, measured costs",
     "seoDescription": "The building notes of Krizaka in Montréal, chapter by chapter: sovereign AI, local LLMs, GPU costs, one interface, coding agents.",
-    "byline": "By {author}, founder of Krizaka.",
-    "readChapter": "Read the chapter",
     "chaptersTitle": "The chapters",
-    "chaptersLead": "The earlier ones, newest first: each one says what I was up against, then what we built.",
-    "new": "New",
     "basicsTitle": "The basics, to understand the rest",
     "basicsLead": "Four short reads, in this order, that explain the words and the rules the chapters rely on. If a chapter loses you, come here, then go back.",
     "postsTitle": "The other posts",
@@ -50,8 +44,7 @@
     "startMid": ", or with ",
     "startBasics": "the basics",
     "startPost": ": four short reads.",
-    "bylineStory": "His story",
-    "readPost": "Read the post"
+    "latestTitle": "Latest chapter"
   },
   "post": {
     "back": "The Krizaka story",
@@ -207,22 +200,13 @@
     "assumption": "Derived, not measured: {hourly} per hour ÷ ({seconds} s of generation per clip), compute only — no boot, no download, no idle minute counted as work. The two clips are not the same size (see the text)."
   },
   "about": {
-    "eyebrow": "About",
     "title": "Who writes this blog",
-    "lead": "Oussama Abid. He builds Krizaka in Montréal.",
-    "kicker": "about · who writes this blog",
-    "name": "Wu-sama",
-    "line": "oussama · founder of Krizaka · Montréal",
-    "body": [
-      "My name is Oussama, and I build Krizaka in Montréal.",
-      "Today I build it with AI agents, and this blog is its engineering log: real measurements, choices, and problems still open."
-    ],
+    "lead": "The founder of Krizaka.",
+    "opening": "I build Krizaka in Montréal.",
+    "log": "Today I build it with AI agents, and this blog is its engineering log: real measurements, choices, and problems still open.",
     "labNote": "My story with AI began in 2011, at the {lab}.",
     "lab": "Grenoble Informatics Laboratory (LIG)",
-    "github": "My GitHub",
-    "githubLabel": "Oussama’s GitHub profile (oussamaABID), in a new tab",
-    "notes": ["p. 1", "§ 0", "now"],
-    "caption": "fig. 1 · the field notebook of the flock"
+    "seoDescription": "The founder of Krizaka writes this blog in Montréal: an engineering log with real measurements, choices, and problems still open."
   },
   "newsletter": {
     "title": "New posts, by e-mail",
@@ -269,7 +253,8 @@
     "resubscribe": "Subscribe again",
     "invalidTitle": "This link is no longer valid",
     "invalidLead": "It may have been copied incompletely. Use the unsubscribe link at the bottom of the latest e-mail you received.",
-    "backToBlog": "Back to the blog"
+    "backToBlog": "Back to the blog",
+    "homeAction": "Subscribe"
   },
   "subscribe": {
     "email": "Your e-mail",
@@ -355,32 +340,18 @@
     }
   },
   "offline": {
-    "eyebrow": "Offline",
     "title": "Read offline",
-    "lead": "Keep a chapter, or the whole story, in this browser. It opens with no connection, on a plane or in the metro. No account.",
-    "save": "Read offline",
-    "saving": "Saving…",
-    "saved": "Available offline",
-    "remove": "Remove from this browser",
-    "saveSeries": "Read offline · {n} chapters",
-    "seriesSaved": "Whole story available offline",
-    "savedTitle": "Kept in this browser",
-    "empty": "Nothing kept yet. Open a chapter and press « Read offline ».",
-    "available": "Available to save",
+    "lead": "The chapters kept in this browser open with no connection.",
     "notSaved": "If the page you wanted is not here, it is not saved on this device. Open one of the chapters below, or reconnect.",
-    "quota": "There is not enough space left on this device. Remove a chapter, then try again.",
-    "failed": "The chapter could not be saved. Check the connection and try again.",
+    "savedTitle": "Kept in this browser",
+    "empty": "Nothing is kept in this browser.",
+    "remove": "Remove from this browser",
     "unsupported": "This browser cannot keep pages for offline reading.",
-    "installHint": "You can also install the blog from your browser's menu: it then opens like an app.",
-    "toStory": "Back to the story",
-    "helpLabel": "What does « Read offline » do?",
-    "helpBody": "Kept in this browser to read without a connection. No account, nothing is sent.",
-    "helpRemove": "To remove it, press the button again, or use « Remove from this browser » on the Read offline page."
+    "toStory": "Back to the story"
   },
   "downloads": {
     "readOnline": "Read it online:",
     "takeTitle": "Take the story with you",
-    "takeMeta": "{n} chapters · FR/EN",
     "epubShort": "EPUB",
     "pdfShort": "PDF",
     "epubHint": "phones, e-readers",
@@ -394,13 +365,11 @@
     "coverPlace": "Montréal",
     "coverLabel": "The story",
     "takeChapters": "{n} chapters",
-    "chapterWord": "Chapter"
+    "chapterWord": "Chapter",
+    "takeLead": "{n} chapters, in French and in English."
   },
   "basics": {
     "for": "For anyone who is new to AI. No prior knowledge; each read stands on its own, and the order is only the easiest way in.",
-    "startHere": "Start here",
-    "next": "Next",
-    "read": "Read",
     "step": "Read {n} of {total}",
     "story": "Back to the story",
     "others": "More posts"

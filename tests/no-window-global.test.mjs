@@ -7,7 +7,6 @@ const FILES = [
   "app/components/SiteTheme.tsx",
   "app/components/engage/ShareBar.tsx",
   "app/components/newsletter/CaptchaWidget.tsx",
-  "app/components/pages/CardLoop.tsx",
   "app/components/pages/ClipPlayer.tsx",
   "app/components/pages/Train.tsx",
   "scripts/check-vitals.mjs",

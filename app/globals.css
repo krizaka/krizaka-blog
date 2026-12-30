@@ -107,11 +107,19 @@ html::view-transition-new(.kz-page) {
   scroll-margin-top: 0;
 }
 /* The head of a page of the family's frame (krizaka-internal#8120): what follows sits close, the lead keeps a reading measure. */
+/* The measure of a text that is read at length: about 70 characters of body-lg. */
+:root {
+  --bl-measure: 33rem;
+}
 .bl-hero {
   --kz-hero-bottom: 0.5rem;
 }
 .bl-hero .kz-hero-lead {
   max-width: 62ch;
+}
+/* The first section of a list stands close under the hero: it is the first screen's real thing. */
+.bl-close.kz-section {
+  --kz-section-space: clamp(1.5rem, 3vw, 2rem);
 }
 /* The hero always fits the window between the gutters (scripts/check-layout.mjs): the title scales with the window and wraps. */
 .kz-hero > .kz-frame {
@@ -309,12 +317,6 @@ html::view-transition-new(.kz-page) {
   font-size: 0.9375rem;
 }
 
-/* ─── Search ─── */
-.bl-status {
-  color: var(--kz-text-secondary);
-  font-size: 0.9375rem;
-}
-
 .kz-skip {
   position: fixed;
   left: 12px;
@@ -464,96 +466,7 @@ picture {
   }
 }
 
-/* ─── Cards of posts, the series box, related ─── */
-.bl-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-}
-.bl-card .bl-cover-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background-size: cover;
-  background-position: center;
-}
-.bl-card-visual {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.bl-card-loop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.4s var(--kz-ease, ease);
-  pointer-events: none;
-}
-.bl-card-loop[data-on] {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .bl-card-loop {
-    display: none;
-  }
-}
-.bl-cover-fallback {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, var(--kz-surface-2), var(--kz-surface-1));
-}
-.bl-card-link {
-  color: inherit;
-  text-decoration: none;
-}
-.bl-card-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-.bl-card-link:focus-visible {
-  outline: none;
-}
-.bl-card:has(.bl-card-link:focus-visible) {
-  outline: 2px solid var(--kz-ring, var(--kz-accent));
-  outline-offset: 2px;
-}
-.bl-card-meta {
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-  color: var(--kz-text-secondary);
-  margin-bottom: 0.375rem;
-}
-@media (min-width: 64rem) {
-  .bl-card-feature {
-    flex-direction: row;
-  }
-  .bl-card-feature > :first-child {
-    flex: 0 0 55%;
-  }
-  .bl-card-feature > :first-child .bl-cover-img {
-    aspect-ratio: auto;
-  }
-  .bl-card-feature > :last-child {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 2rem;
-  }
-  .bl-card-feature :is(h2, h3) {
-    font-size: 1.875rem;
-    line-height: 1.2;
-  }
-}
+/* ─── The series box ─── */
 .bl-series {
   margin-bottom: 2rem;
   padding: 1rem 1.25rem;
@@ -685,16 +598,6 @@ picture {
   font-size: 0.8125rem;
   color: var(--kz-text-secondary);
   line-height: 1.5;
-}
-.bl-card :is(h2, h3, p) {
-  display: block;
-  overflow: visible;
-  white-space: normal;
-  -webkit-line-clamp: unset;
-  text-overflow: clip;
-}
-.bl-card .bl-card-meta {
-  margin-bottom: 0.375rem;
 }
 
 /* ─── Reading progress: a hairline under the bar that follows the scroll (CSS scroll timeline, no script). Browsers
@@ -1380,79 +1283,6 @@ picture {
   margin-top: 0;
 }
 
-/* ─── Cards: the meta line, the topic, the hook ─── */
-.bl-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem 0.75rem;
-}
-.bl-topic {
-  margin-inline-end: 0.5rem;
-  display: inline-flex;
-  align-items: center;
-  height: 1.375rem;
-  padding-inline: 0.5rem;
-  border-radius: 6px;
-  background: var(--kz-accent-soft);
-  color: var(--kz-accent-text);
-  font-family: var(--kz-font-sans);
-  font-size: 0.75rem;
-  font-weight: 650;
-  letter-spacing: 0;
-}
-.bl-card .bl-card-hook {
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
-.bl-card-feature .bl-card-hook {
-  -webkit-line-clamp: unset;
-  line-clamp: none;
-  display: block;
-  font-size: 1rem;
-  line-height: 1.6;
-}
-.bl-card-series {
-  margin-top: 0.75rem;
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  color: var(--kz-text-secondary);
-}
-.bl-card h3 {
-  font-size: 1.125rem;
-  line-height: 1.35;
-}
-/* A restrained hover (Oussama, 2026-10-16: no coloured glow, no blue halo): the card lifts 2 px, its surface one step
-   lighter, its hairline one step stronger. Same in dark and light; no lift under reduced motion. */
-.bl-card {
-  transition:
-    background-color 150ms,
-    border-color 150ms;
-}
-.bl-card:hover,
-.bl-card:has(.bl-card-link:focus-visible) {
-  background-color: var(--kz-surface-2);
-  border-color: var(--kz-border-strong);
-}
-/* The title never underlines (Oussama: « horrible » on large titles): on hover or keyboard focus it shifts a little
-   towards the accent — a mix of the text and accent-text tokens, so its contrast stays a text contrast in both themes. */
-.bl-card :is(h2, h3) {
-  color: var(--kz-text-primary);
-  transition: color 0.2s var(--kz-ease, ease);
-}
-.bl-card:is(:hover, :has(.bl-card-link:focus-visible)) :is(h2, h3) {
-  color: color-mix(in srgb, var(--kz-text-primary) 65%, var(--kz-accent-text));
-}
-.bl-card-link,
-.bl-card-link:hover,
-.bl-card-link:focus-visible {
-  text-decoration: none;
-}
 /* Text links: an underline on hover, never a glow. */
 .bl-eyebrow a:hover,
 .bl-byline-lang:hover,
@@ -1569,24 +1399,8 @@ picture {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-/* ═══ The home is the story (krizaka-blog#123) ═══════════════════════════════════════════════════════════════════════
-   The sentence and its byline under the h1; Featured (the post card, large); the chapters as a timeline you follow — @krizaka/ui's
-   ChapterIndex on the notebook lines; the basics as
-   quiet links. Tokens only; nothing wider than the window at 360 px. */
-.bl-home-byline {
-  margin-top: 1rem;
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-  color: var(--kz-text-secondary);
-}
-.bl-home-start {
-  margin-top: 0.5rem;
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-  color: var(--kz-text-secondary);
-}
+
 /* The author's name leads to his story (/about/): ink, a hairline under it, the accent on hover. */
-.bl-home-story,
 .bl-byline-story {
   color: var(--kz-text-primary);
   text-decoration: underline;
@@ -1594,220 +1408,11 @@ picture {
   text-underline-offset: 3px;
   text-decoration-color: var(--kz-border-strong, currentColor);
 }
-.bl-home-story:hover,
 .bl-byline-story:hover {
   color: var(--kz-accent);
   text-decoration-color: currentColor;
 }
-.bl-card-cta {
-  margin-top: 1rem;
-  font-weight: 650;
-  font-size: 0.9375rem;
-  color: var(--kz-accent-text);
-}
-.bl-card-cta-arrow {
-  display: inline-block;
-  transition: transform 0.15s var(--kz-ease, ease);
-}
-.bl-card:is(:hover, :has(.bl-card-link:focus-visible)) .bl-card-cta-arrow {
-  transform: translateX(3px);
-}
-/* The basics' reading path (krizaka-blog#229): a numbered list, the number in the margin like a chapter's §, one card per step. */
-.bl-path-for {
-  max-width: 44rem;
-  margin: 0 0 1.5rem;
-  color: var(--kz-text-secondary);
-}
-.bl-path {
-  position: relative;
-  display: grid;
-  gap: 0;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-width: 56rem;
-}
-/* The rail: a hairline through the numbers links the steps 1 → N. */
-.bl-path::before {
-  content: "";
-  position: absolute;
-  inset-block: 1.75rem;
-  inset-inline-start: 1.25rem;
-  width: 1px;
-  background: var(--kz-border-strong);
-}
-.bl-path-step {
-  position: relative;
-  display: grid;
-  grid-template-columns: 2.5rem 6rem minmax(0, 1fr) auto;
-  gap: 0 1rem;
-  align-items: center;
-  padding: 0.625rem 0.5rem 0.625rem 0;
-  border-bottom: 1px solid var(--kz-border-subtle);
-}
-.bl-path-step:last-child {
-  border-bottom: 0;
-}
-.bl-path-no {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid var(--kz-border-strong);
-  border-radius: 2px;
-  background: var(--kz-surface-0);
-  font-family: var(--kz-font-mono);
-  font-size: 0.875rem;
-  color: var(--kz-accent-text);
-}
-.bl-path-thumb {
-  display: block;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: var(--kz-radius-sm, 6px);
-  background: var(--kz-surface-2);
-}
-.bl-path-thumb .bl-cover-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.bl-path-body {
-  min-width: 0;
-}
-.bl-path-meta {
-  margin: 0 0 0.125rem;
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  color: var(--kz-text-secondary);
-}
-.bl-path-title {
-  margin: 0;
-  font-size: 1.0625rem;
-  line-height: 1.3;
-}
-.bl-path-link {
-  color: inherit;
-  text-decoration: none;
-}
-.bl-path-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-}
-.bl-path-link:focus-visible {
-  outline: none;
-}
-.bl-path-step:has(.bl-path-link:focus-visible) {
-  outline: 2px solid var(--kz-ring, var(--kz-accent));
-  outline-offset: 2px;
-}
-.bl-path-step:is(:hover, :has(.bl-path-link:focus-visible)) .bl-path-link {
-  color: var(--kz-accent-text);
-}
-/* The other posts under the path (krizaka-internal#3219): quiet links, newest first, the date muted under each title. */
-.bl-path-more {
-  max-width: 56rem;
-  margin-top: 2rem;
-}
-.bl-path-more ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--kz-border-subtle);
-}
-.bl-path-more li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--kz-border-subtle);
-}
-.bl-path-more a {
-  color: var(--kz-text-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--kz-border-subtle);
-  text-underline-offset: 0.2em;
-}
-.bl-path-more a:is(:hover, :focus-visible) {
-  color: var(--kz-accent-text);
-  text-decoration-color: currentColor;
-}
-.bl-path-more time {
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  color: var(--kz-text-secondary);
-}
-.bl-path-hook {
-  margin: 0.125rem 0 0;
-  font-size: 0.875rem;
-  color: var(--kz-text-secondary);
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.bl-path-state {
-  min-width: 5rem;
-  text-align: end;
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  font-weight: 650;
-  color: var(--kz-accent-text);
-}
-.bl-path-state[data-state="read"] {
-  font-weight: 400;
-  color: var(--kz-text-secondary);
-}
-.bl-path-step:has(.bl-path-state[data-state="read"]) .bl-path-no {
-  border-color: var(--kz-accent-text);
-}
-@media (max-width: 40rem) {
-  .bl-path-step {
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-    padding-block: 0.875rem;
-  }
-  .bl-path-thumb {
-    display: none;
-  }
-  .bl-path-state {
-    grid-column: 2;
-    text-align: start;
-    margin-top: 0.25rem;
-  }
-  .bl-path-hook {
-    -webkit-line-clamp: 2;
-  }
-}
-.bl-story-link {
-  margin-top: 2rem;
-  color: var(--kz-text-secondary);
-}
-.bl-story-link a {
-  color: var(--kz-accent-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 
-/* Reading offline (krizaka-blog#211): the save buttons of a chapter, the offline page. Tokens only. */
-/* « Take the story with you » (krizaka-blog#225, redesigned in #228): a bookplate of the Cahier, not a card. A strip between two
-   hairlines that takes the hero's whole measure under the byline: the title in mono (the voice of the § numbers), the
-   meta, two small ghost buttons with mono sizes, the offline save as a quiet link. At the end of a chapter, one typographic line.
-   Tokens only; wraps on a phone, nothing wider than the window at 360 px. */
-.bl-take {
-  flex-basis: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1rem;
-  margin-top: 0.75rem;
-  padding: 0.625rem 0;
-  border-block: 1px solid var(--kz-border-subtle);
-}
 .bl-take-label {
   margin: 0;
   font-family: var(--kz-font-mono);
@@ -1815,60 +1420,15 @@ picture {
   font-weight: 600;
   color: var(--kz-text-primary);
 }
-.bl-take-meta {
-  margin: 0;
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  color: var(--kz-text-secondary);
-}
-.bl-take-files {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-inline-start: auto;
-}
-.bl-take-file {
-  gap: 0.375rem;
-}
 .bl-take-size {
   font-family: var(--kz-font-mono);
   font-size: 0.6875rem;
   font-weight: 400;
   color: var(--kz-text-secondary);
 }
-.bl-take .bl-offline {
-  margin: 0;
-}
-/* The ONE « Read offline » control (krizaka-internal#4181): the quiet link of the EPUB · PDF row — same size, weight and colour as
-   .bl-take-link, no box in any state (the ghost Button's hover fill and its 32 px height are what floated and boxed it). The keyboard
-   ring (:focus-visible, from the Button) stays; a mouse click leaves none. */
-.bl-offline-quiet {
-  height: auto;
-  min-height: 1.5rem;
-  padding-block: 0;
-  padding-inline: 0;
-  background: transparent;
-  color: var(--kz-text-primary);
-  font-size: inherit;
-  font-weight: 550;
-  text-decoration: underline;
-  text-decoration-color: var(--kz-border-strong);
-  text-underline-offset: 4px;
-}
-.bl-offline-quiet:hover:not(:disabled),
-.bl-offline-quiet[aria-pressed="true"]:hover {
-  background: transparent;
-  color: var(--kz-accent-text);
-  text-decoration-color: var(--kz-accent-text);
-}
-.bl-offline-quiet:disabled {
-  color: var(--kz-text-secondary);
-}
-.bl-offline-quiet:focus:not(:focus-visible) {
-  outline: none;
-  box-shadow: none;
-}
-/* The chapter's ONE end block (krizaka-internal#2002): two scopes in plain text, each with its « Read offline » button and its EPUB · PDF links, « This chapter » and « The whole story · N chapters » (no drawn book, founder 2026-10-31). */
+
+/* The books at the end of a chapter (krizaka-internal#2002): two scopes in plain text, « This chapter » and « The whole story », each with
+   its EPUB · PDF links. */
 .bl-take-line {
   display: flex;
   flex-direction: column;
@@ -1891,7 +1451,6 @@ picture {
 .bl-take-scope {
   display: flex;
   flex-wrap: wrap;
-  /* The button sits on the EPUB · PDF line, the group's last one (not centred between its two lines). */
   align-items: flex-end;
   align-items: last baseline;
   gap: 0.5rem 0.75rem;
@@ -1925,94 +1484,9 @@ picture {
   text-decoration-color: var(--kz-accent-text);
 }
 @media (max-width: 36rem) {
-  .bl-take-files {
-    margin-inline-start: 0;
-    flex-basis: 100%;
-  }
   .bl-take-scopes {
     flex-direction: column;
   }
-}
-.bl-help {
-  display: inline-grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 0;
-  background: transparent;
-  color: var(--kz-text-secondary);
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  text-decoration: underline;
-  text-decoration-color: var(--kz-border-strong);
-  text-underline-offset: 4px;
-  cursor: help;
-}
-.bl-help:hover,
-.bl-help[aria-expanded="true"] {
-  color: var(--kz-accent-text);
-  text-decoration-color: var(--kz-accent-text);
-}
-.bl-help:focus-visible {
-  outline: 2px solid var(--kz-accent-text);
-  outline-offset: 2px;
-}
-@media (pointer: coarse) {
-  .bl-help {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
-}
-.bl-help-card {
-  max-width: min(22rem, calc(100vw - 2rem));
-  padding: 0.875rem 1rem;
-  background: var(--kz-surface-2);
-  color: var(--kz-text-primary);
-  border: 1px solid var(--kz-border-strong);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  z-index: 50;
-}
-.bl-help-card p {
-  margin: 0;
-}
-.bl-help-card p + p {
-  margin-top: 0.5rem;
-  color: var(--kz-text-secondary);
-}
-.bl-offline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  align-items: center;
-}
-.bl-offline-state,
-.bl-offline-note,
-.bl-offline-hint,
-.bl-offline-lost {
-  color: var(--kz-fg-muted, inherit);
-  font-size: 0.875rem;
-}
-.bl-offline-note[hidden] {
-  display: none;
-}
-.bl-saved ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.bl-saved li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--kz-border, currentColor);
-}
-.bl-saved-n {
-  font-family: var(--font-mono, monospace);
-  color: var(--kz-fg-muted, inherit);
 }
 @media print {
   .bl-take-line {

@@ -1,170 +1,144 @@
 import Link from "next/link";
-import { Section } from "@krizaka/ui/page";
 import { PageHero } from "@krizaka/ui/page-hero";
-import { ChapterIndex } from "@krizaka/ui/chapter";
-import { format, getDictionary, localizedPath, type Locale } from "@/lib/i18n";
-import { chapterNumber, chaptersOf } from "@/lib/chapters";
-import { HOME_SECTIONS } from "@/lib/home-sections";
-import { latestFeatured, postsNewestFirst, storyRows } from "@/lib/home";
-import { postsOf } from "@/lib/posts";
-import { formatDate } from "./PostList";
-import { splitBasics } from "@/lib/basics";
-import { chapterPath, postPath } from "@/lib/seo";
-import { coverOf, type Cover } from "@/lib/media";
+import { Section } from "@krizaka/ui/page";
+import { INLINE_LINK } from "../inline-link";
+import { PostRow, RowFacts, ROWS } from "../PostRow";
+import { StartLine } from "../StartLine";
+import { TakeStory } from "../TakeStory";
 import { ArticleLink } from "./ArticleLink";
 import { BasicsPath } from "./BasicsPath";
-import { PostCard } from "./PostCard";
-import { Signature } from "./Signature";
-import { TakeStory } from "../TakeStory";
-import { NewsletterSection } from "../newsletter/NewsletterSection";
+import { CoverImage } from "./CoverImage";
+import { formatDate, formatMonth, PostList } from "./PostList";
+import { asSentence } from "@/lib/as-sentence";
+import { splitBasics } from "@/lib/basics";
+import { chaptersOf, type Chapter } from "@/lib/chapters";
+import { postsNewestFirst, storyOf } from "@/lib/home";
+import { HOME_SECTIONS } from "@/lib/home-sections";
+import { format, getDictionary, localizedPath, type Locale } from "@/lib/i18n";
+import { coverOf } from "@/lib/media";
+import { postsOf } from "@/lib/posts";
+import { chapterPath } from "@/lib/seo";
 
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-/** The print's picture: the WebP set and its intrinsic size (the album keeps the aspect-ratio, so nothing shifts). */
-const albumCover = (c: Cover) => ({ src: c.src, srcSet: c.srcSet, width: c.width, height: c.height });
 
-/* The home is the story (krizaka-blog#123), one page read in five seconds, then deeper on demand:
-   - the title and the one sentence that says what this is: the notes from building Krizaka, then who writes them (the byline;
-     À propos is in the footer);
-   - Featured: one card, the latest chapter (cover, title, its line, date, « Read the chapter »);
-   - the chapters in reading order, 1 → N, one ruled line each (the number in the margin, the title the link, the quiet
-     period), the latest marked « New »: a timeline you follow, never a feed (lib/home.ts); what was faced → built is on the
-     chapter's own head, never repeated here (krizaka-blog#127);
-   - the founder's signature closes the story (one block, after the chapters);
-   - at the end, « The basics » as quiet links, then the one newsletter line. The footer follows (SiteRoot).
-   Every piece is a @krizaka/ui block: PageHero, Section (the Cahier's § in the margin), the post card, ChapterIndex. */
+/** What the home says of a chapter, large or in a row. */
+function wordsOf(chapter: Chapter, locale: Locale) {
+  const t = getDictionary(locale);
+  return {
+    href: localizedPath(locale, chapterPath(chapter.slug)),
+    title: chapter.title,
+    line: asSentence(upperFirst(chapter.versus.built)),
+    facts: [
+      { key: "date", fact: <time dateTime={chapter.date}>{formatDate(chapter.date, locale)}</time> },
+      { key: "chapter", fact: format(t.chapter.label, { n: String(chapter.chapter) }) },
+      { key: "minutes", fact: format(t.post.readingTime, { minutes: String(chapter.readingMinutes) }) },
+    ],
+  };
+}
+
+function LatestChapter({ chapter, locale }: Readonly<{ chapter: Chapter; locale: Locale }>) {
+  const { href, title, line, facts } = wordsOf(chapter, locale);
+  return (
+    <Section aria-labelledby={HOME_SECTIONS.latest} spacing="sm" className="bl-close">
+      <div className="grid items-center gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        {chapter.cover && (
+          <div className="min-w-0">
+            <CoverImage
+              className="block aspect-video h-auto w-full rounded-lg object-cover"
+              cover={coverOf(chapter.cover)}
+              sizes="(min-width: 64rem) 42rem, 100vw"
+              alt={chapter.coverAlt ?? ""}
+              priority
+            />
+          </div>
+        )}
+        <div className="min-w-0">
+          <h2 id={HOME_SECTIONS.latest} className="m-0 text-body-sm font-semibold text-fg-secondary">
+            {getDictionary(locale).home.latestTitle}
+          </h2>
+          <h3 className="mt-2 mb-0 font-display text-title-lg font-semibold text-fg md:text-display-sm">
+            <ArticleLink
+              href={href}
+              className="rounded-sm text-fg no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring"
+            >
+              {title}
+            </ArticleLink>
+          </h3>
+          <p className="mt-3 mb-0 max-w-[62ch] text-body-lg text-fg-secondary">{line}</p>
+          <RowFacts facts={facts} />
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/* The home is the story: the latest chapter with its cover, the others as dated rows under their month, then the four basics, the
+   books of the whole story and the way to the newsletter. */
 export default function HomePage({ locale }: Readonly<{ locale: Locale }>) {
   const t = getDictionary(locale);
   const h = t.home;
-  const chapters = chaptersOf(locale);
-  const posts = postsOf(locale);
-  const featuredItem = latestFeatured(chapters, posts);
-  const rows = storyRows(chapters, featuredItem?.kind === "chapter" ? featuredItem.item : undefined);
-  const { basics, others } = splitBasics(posts);
-  /* The posts that are not a way in (the weekly, the integration notes) stay on the home as quiet links under the path, newest
-     first: the home is the story, never a feed of cards (krizaka-blog#123, krizaka-internal#3219). */
-  const newestFirst = postsNewestFirst(others);
-  /* An address is built from known values only: a slug of lower-case words (the file names of content/), never anything else. */
-  const safe = (slug: string) => (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? slug : "");
-  const href = (slug: string) => localizedPath(locale, chapterPath(safe(slug)));
-  const first = chapters.find((c) => c.chapter === 1);
-  let n = 0;
-  const no = () => `§ ${++n}`;
+  const { latest, months } = storyOf(chaptersOf(locale));
+  const { basics, others } = splitBasics(postsOf(locale));
   return (
     <>
-      <PageHero
-        eyebrow={h.eyebrow}
-        title={h.title}
-        lead={<span className="bl-home-sentence">{h.lead}</span>}
-        linkAs={Link}
-      >
-        <p className="bl-home-byline">
-          {/* The name is the way to his story, /about/ (lost with « Who writes » in krizaka-blog#126, restored 2026-10-31). */}
-          {h.byline.split("{author}")[0]}
-          <Link href={localizedPath(locale, "/about/")} className="bl-home-story" title={h.bylineStory}>
-            {(t.authors as Record<string, string>).oussama}
-          </Link>
-          {h.byline.split("{author}")[1]}
-        </p>
-        {first && (
-          <p className="bl-home-start">
-            {h.startPre}
-            <Link href={href(first.slug)} className="bl-home-story">
-              {h.startChapter}
-            </Link>
-            {h.startMid}
-            <a href={`#${HOME_SECTIONS.basics}`} className="bl-home-story">
-              {h.startBasics}
-            </a>
-            {h.startPost}
-          </p>
-        )}
-        <TakeStory locale={locale} />
+      <PageHero className="bl-hero" backdrop="none" title={asSentence(h.title)} lead={h.lead} linkAs={Link}>
+        <StartLine locale={locale} className="m-0 max-w-[62ch]" />
       </PageHero>
-      {featuredItem && (
-        <Section id="featured" title={h.featuredTitle} reveal={false} number={no()} margin>
-          {featuredItem.kind === "chapter" && (
-            <PostCard
-              post={featuredItem.item}
-              locale={locale}
-              feature
-              priority
-              titleAs="h3"
-              href={href(featuredItem.item.slug)}
-              kicker={format(t.chapter.label, { n: chapterNumber(featuredItem.item.chapter) })}
-              cta={h.readChapter}
-            />
-          )}
-          {featuredItem.kind === "post" && (
-            <PostCard
-              post={featuredItem.item}
-              locale={locale}
-              feature
-              priority
-              titleAs="h3"
-              href={localizedPath(locale, postPath(safe(featuredItem.item.slug)))}
-              cta={h.readPost}
-            />
-          )}
-        </Section>
-      )}
-      {rows.length > 0 && (
-        <Section
-          id={HOME_SECTIONS.chapters}
-          title={h.chaptersTitle}
-          lead={h.chaptersLead}
-          reveal={false}
-          divider
-          number={no()}
-          margin
-          paper="lines"
-        >
-          <ChapterIndex
-            label={h.chaptersTitle}
-            newLabel={h.new}
-            linkAs={ArticleLink}
-            paper={false}
-            variant="album"
-            chapters={rows.map(({ chapter: c, isNew, shown }) => ({
-              number: chapterNumber(c.chapter),
-              title: c.title,
-              href: href(c.slug),
-              // The album (krizaka-ui#621): the chapter's cover as a taped print, and one short line, what we built.
-              detail: upperFirst(c.versus.built),
-              cover: c.cover ? albumCover(coverOf(c.cover)) : undefined,
-              period: <time dateTime={shown}>{formatDate(shown, locale)}</time>,
-              isNew,
-            }))}
-          />
-        </Section>
-      )}
-      {/* The story ends with his signature (founder 2026-11-01): after the last chapter, before the practical links, so it reads as
-          the author's mark on the whole timeline, not a banner. Same component as the chapters and About: drawn once on arrival,
-          still under reduced motion; the quote is read inside it from the messages. */}
-      {rows.length > 0 && (
-        <Section reveal={false} spacing="sm">
-          <Signature locale={locale} />
+      {latest && <LatestChapter chapter={latest} locale={locale} />}
+      {months.length > 0 && (
+        <Section aria-labelledby={HOME_SECTIONS.chapters} spacing="sm">
+          {/* Read, not shown: the bar's first link lands here, and the months say the rest. */}
+          <h2 id={HOME_SECTIONS.chapters} className="sr-only">
+            {h.chaptersTitle}
+          </h2>
+          {months.map(({ id, chapters }) => (
+            <div
+              key={id}
+              className="grid gap-x-16 gap-y-3 not-first:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]"
+            >
+              <h3 id={`mois-${id}`} className="m-0 self-start font-display text-title-md text-fg lg:pt-5">
+                {upperFirst(formatMonth(id, locale))}
+              </h3>
+              <ul className={ROWS} aria-labelledby={`mois-${id}`}>
+                {chapters.map((chapter) => (
+                  <PostRow key={chapter.slug} as="h4" {...wordsOf(chapter, locale)} />
+                ))}
+              </ul>
+            </div>
+          ))}
         </Section>
       )}
       {basics.length > 0 && (
-        <Section id={HOME_SECTIONS.basics} title={h.basicsTitle} lead={h.basicsLead} divider number={no()} margin>
-          <p className="bl-path-for">{t.basics.for}</p>
+        <Section
+          id={HOME_SECTIONS.basics}
+          title={asSentence(h.basicsTitle)}
+          lead={h.basicsLead}
+          actions={<p className="m-0 max-w-[52ch] text-body-sm text-fg-secondary">{t.basics.for}</p>}
+          layout="split"
+        >
           <BasicsPath posts={basics} locale={locale} label={h.basicsTitle} />
-          {newestFirst.length > 0 && (
-            <nav className="bl-path-more" aria-label={h.postsTitle}>
-              <p className="bl-path-for">{h.postsTitle}</p>
-              <ul>
-                {newestFirst.map((p) => (
-                  <li key={p.slug}>
-                    <Link href={localizedPath(locale, postPath(safe(p.slug)))}>{p.title}</Link>{" "}
-                    <time dateTime={p.date}>{formatDate(p.date, locale)}</time>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
         </Section>
       )}
-      <NewsletterSection locale={locale} where="home" />
+      {others.length > 0 && (
+        <Section id={HOME_SECTIONS.posts} title={asSentence(h.postsTitle)} layout="split">
+          <PostList posts={postsNewestFirst(others)} locale={locale} label={h.postsTitle} />
+        </Section>
+      )}
+      <TakeStory locale={locale} />
+      <Section id={HOME_SECTIONS.newsletter} title={asSentence(t.newsletter.homeTitle)} layout="split">
+        {/* The form's address here before krizaka-internal#8121: links already out in the world still land on the newsletter. */}
+        <p id="subscribe" className="m-0 max-w-[58ch] text-body-lg text-fg lg:pt-1.5">
+          {t.newsletter.homeLead}
+        </p>
+        <p className="mt-3 mb-0 text-body-md">
+          <Link
+            href={localizedPath(locale, "/newsletter")}
+            className={`inline-flex min-h-11 items-center font-semibold ${INLINE_LINK}`}
+          >
+            {t.newsletter.homeAction}
+          </Link>
+        </p>
+      </Section>
     </>
   );
 }
