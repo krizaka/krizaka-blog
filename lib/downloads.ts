@@ -3,7 +3,8 @@
    hashes and sizes, and this module turns a book into its links. A book with no entry has no link: nothing dead is ever shown. */
 import { FORMATS, SERIES, downloadUrl, type DownloadFormat } from "./downloads-core.mjs";
 import manifest from "./downloads.json";
-import type { Locale } from "./i18n";
+import { localeSegment, type Locale } from "./locale";
+import { slugOf } from "./slug";
 
 export type Download = { format: DownloadFormat; url: string; bytes: number };
 type Entry = { files?: Partial<Record<DownloadFormat, { hash: string; bytes: number }>> };
@@ -11,10 +12,12 @@ const books = manifest.books as Record<string, Entry>;
 
 /** The files of a book — a chapter's slug, or `SERIES_KEY` for the whole story — in the formats made, EPUB first. */
 export function downloadsOf(locale: Locale, key: string): Download[] {
-  const files = books[`${locale}/${key}`]?.files ?? {};
+  const name = slugOf(key);
+  const language = localeSegment(locale);
+  const files = books[`${language}/${name}`]?.files ?? {};
   return FORMATS.flatMap((format) => {
     const f = files[format];
-    return f ? [{ format, url: downloadUrl(key, locale, format, f.hash), bytes: f.bytes }] : [];
+    return f ? [{ format, url: downloadUrl(name, language, format, f.hash), bytes: f.bytes }] : [];
   });
 }
 
