@@ -75,7 +75,7 @@ export function NewsletterPage({ locale }: Readonly<{ locale: Locale }>) {
       <Section id={FORM_ID} title={asSentence(n.formTitle)} layout="split" reveal={false}>
         {/* The address the old links carry. */}
         <div id="subscribe" className="lg:pt-1.5">
-          <SubscribeForm id="nl-page" submit="submit" privacyHref={`#${NOTICE_ID}`} />
+          <SubscribeForm id="nl-page" submit="submit" besideNotice />
         </div>
       </Section>
     </>
