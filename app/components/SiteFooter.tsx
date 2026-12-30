@@ -12,6 +12,10 @@ import { useI18n } from "./I18nProvider";
    blog's own column, « The blog » (the story, the basics, the newsletter, the feeds as files, About). Rendered once, by
    the root layout, outside <main>: the page's single contentinfo. */
 const footer = footerFor("blog");
+/* The footer names the publisher by its legal name and its city. Its NEQ stays on the about and legal pages of
+   krizaka.com (krizaka-internal#8485). */
+const { legalName, city, region } = org.company;
+const company = { legalName, city, region };
 
 export default function SiteFooter() {
   const { locale, t } = useI18n();
@@ -26,7 +30,7 @@ export default function SiteFooter() {
       kind="company"
       footer={footer}
       labels={familyLabels[locale]}
-      company={org.company}
+      company={company}
       contact={org.contact.page}
     >
       <FamilyFooter.Column title={f.blogColumn}>
