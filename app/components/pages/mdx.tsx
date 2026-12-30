@@ -59,6 +59,17 @@ export function childProps<P>(children: ReactNode): P[] {
   return out;
 }
 
+/** What a table of the text is called where a page names its parts: its columns, which tell it from the next one. */
+function columnsOf(table: ReactNode): string {
+  type Holder = { children?: ReactNode };
+  const [head] = childProps<Holder>(table);
+  const cells = childProps<Holder>(head?.children).flatMap((row) => childProps<Holder>(row.children));
+  return cells
+    .map((cell) => textOf(cell.children).trim())
+    .filter(Boolean)
+    .join(", ");
+}
+
 /* What the MDX of a post may use: tables scroll at phone width, code blocks with a copy button, a <Note> callout,
    <Numbers> with <Num value label hint?/> (the key figures of a passage, set apart), and the media of the library —
    <Figure id alt caption?/> (an image, responsive, blur-up), <Model id> (a model's name linked to its official page) and <Clip id alt caption?/> (a light video player). Both
@@ -198,9 +209,13 @@ export function mdxComponentsFor(locale: Locale) {
     },
     Tab: ({ children }: { children: ReactNode }) => <>{children}</>,
     table: (props: ComponentProps<"table">) => (
-      <div className="bl-table" tabIndex={0} role="group" aria-label={getDictionary(locale).post.table}>
+      <section
+        className="bl-table"
+        tabIndex={0}
+        aria-label={columnsOf(props.children) || getDictionary(locale).post.table}
+      >
         <table {...props} />
-      </div>
+      </section>
     ),
     Note: ({ children }: { children: React.ReactNode }) => <aside className="bl-note">{children}</aside>,
     Figure: (props: { id: string; alt: string; caption?: React.ReactNode }) => <Figure {...props} locale={locale} />,
