@@ -6,7 +6,7 @@
      node scripts/check-post-pages.mjs [--out out]
 
    After the text come, in this order, the pager (the texts around it and the story, in one navigation), the books and the newsletter's
-   form (krizaka-internal#8122). Nothing of the page signs it or shares it. */
+   form (krizaka-internal#8122). Nothing of the page shares it. */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
