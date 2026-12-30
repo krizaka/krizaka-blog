@@ -1,18 +1,14 @@
-import { Button } from "@krizaka/ui/button";
-import { DownloadIcon } from "@krizaka/icons";
-import { downloadsOf, SERIES_KEY, type Download } from "@/lib/downloads";
+import { Section } from "@krizaka/ui/page";
+import { asSentence } from "@/lib/as-sentence";
 import { chaptersOf } from "@/lib/chapters";
-import { format, getDictionary, localizedPath, type Locale } from "@/lib/i18n";
-import { chapterPath } from "@/lib/seo";
-import { OfflineHelp, SaveChapter, SaveSeries } from "./SaveOffline";
+import { downloadsOf, MIME, SERIES_KEY, type Download } from "@/lib/downloads";
+import { HOME_SECTIONS } from "@/lib/home-sections";
+import { format, getDictionary, type Locale } from "@/lib/i18n";
+import { INLINE_LINK } from "./inline-link";
+import { ROWS } from "./PostRow";
 
-/* « Take the story with you » / « Emportez l'histoire » (krizaka-blog#225, redesigned in krizaka-blog#228): the EPUB and the PDF of the
-   whole story as a bookplate of the Cahier — no box, no picture: a strip between two hairlines under the byline, the title in the
-   mono of the § numbers, « N chapters · FR/EN » as meta, EPUB and PDF as small ghost @krizaka/ui Buttons with their
-   size in mono, « Save for offline » as a quiet link. `compact` is the chapter's ONE end block (krizaka-internal#2002): per scope (this chapter, the whole story) the « Read offline »
-   button and the EPUB · PDF links with mono sizes, and the « ? » helper.
-   Every link is the hashed file of lib/downloads.json (a book with no file shows nothing). */
-const MIME = { epub: "application/epub+zip", pdf: "application/pdf" } as const;
+/* The books of the blog, from lib/downloads.json: the whole story on the home (`TakeStory`), a chapter and the whole story at the
+   end of a chapter (`compact`). A book with no file shows nothing. */
 
 /** « 170 KB » / « 2,1 Mo »: the size, in the unit and the digits of the language (Intl, so no word is typed here). */
 export function sizeOf(bytes: number, locale: Locale): string {
@@ -25,19 +21,27 @@ export function sizeOf(bytes: number, locale: Locale): string {
   }).format(mb ? bytes / (1024 * 1024) : Math.max(1, Math.round(bytes / 1024)));
 }
 
-function FileButton({
-  file,
-  locale,
-  label,
-  hint,
-}: Readonly<{ file: Download; locale: Locale; label: string; hint: string }>) {
+/** One file of the whole story: its format (the link), what it is for, its size. */
+function FileRow({ file, locale }: Readonly<{ file: Download; locale: Locale }>) {
+  const d = getDictionary(locale).downloads;
+  const { label, use } = {
+    epub: { label: d.epubShort, use: d.epubHint },
+    pdf: { label: d.pdfShort, use: d.pdfHint },
+  }[file.format];
   return (
-    <Button asChild variant="ghost" size="sm" className="bl-take-file">
-      <a href={file.url} download hrefLang={locale} type={MIME[file.format]} title={hint}>
-        <DownloadIcon size={14} aria-hidden="true" />
-        {label} <span className="bl-take-size">{sizeOf(file.bytes, locale)}</span>
+    <li className="flex flex-wrap items-baseline gap-x-4 py-3 text-body-md">
+      <a
+        href={file.url}
+        download
+        hrefLang={locale}
+        type={MIME[file.format]}
+        className={`inline-flex min-h-11 items-center font-semibold ${INLINE_LINK}`}
+      >
+        {label}
       </a>
-    </Button>
+      <span className="text-fg-secondary">{use}</span>
+      <span className="ml-auto text-body-sm text-fg-secondary tabular-nums">{sizeOf(file.bytes, locale)}</span>
+    </li>
   );
 }
 
@@ -50,26 +54,20 @@ function FileLink({ file, locale, label }: Readonly<{ file: Download; locale: Lo
   );
 }
 
-const ORDER = ["epub", "pdf"] as const;
-const inOrder = (files: Download[]) =>
-  ORDER.map((f) => files.find((x) => x.format === f)).filter((x): x is Download => Boolean(x));
-
 export function TakeStory({
   locale,
   bookKey = SERIES_KEY,
   compact = false,
 }: Readonly<{ locale: Locale; bookKey?: string; compact?: boolean }>) {
   const d = getDictionary(locale).downloads;
-  const story = inOrder(downloadsOf(locale, SERIES_KEY));
-  const own = bookKey === SERIES_KEY ? [] : inOrder(downloadsOf(locale, bookKey));
+  const story = downloadsOf(locale, SERIES_KEY);
+  const own = bookKey === SERIES_KEY ? [] : downloadsOf(locale, bookKey);
   if (story.length === 0 && own.length === 0) return null;
   const chapters = chaptersOf(locale);
   const label = (f: "epub" | "pdf") => (f === "epub" ? d.epubShort : d.pdfShort);
-  const hint = (f: "epub" | "pdf") => (f === "epub" ? d.epubHint : d.pdfHint);
 
   if (compact) {
-    const storyUrls = chapters.map((c) => localizedPath(locale, chapterPath(c.slug)));
-    const group = (name: string, meta: string | undefined, files: Download[], save: React.ReactNode) => (
+    const group = (name: string, meta: string | undefined, files: Download[]) => (
       <div className="bl-take-scope">
         <span className="bl-take-group">
           <span className="bl-take-for">
@@ -90,7 +88,6 @@ export function TakeStory({
             ))}
           </span>
         </span>
-        {save}
       </div>
     );
     return (
@@ -99,33 +96,27 @@ export function TakeStory({
           <h2 id={`bl-take-${bookKey}`} className="bl-take-label">
             {d.takeTitle}
           </h2>
-          <OfflineHelp />
         </div>
         <div className="bl-take-scopes">
-          {group(d.takeChapter, undefined, own, <SaveChapter url={localizedPath(locale, chapterPath(bookKey))} />)}
-          {group(
-            d.takeStory,
-            format(d.takeChapters, { n: String(chapters.length) }),
-            story,
-            <SaveSeries urls={storyUrls} />,
-          )}
+          {group(d.takeChapter, undefined, own)}
+          {group(d.takeStory, format(d.takeChapters, { n: String(chapters.length) }), story)}
         </div>
       </aside>
     );
   }
 
   return (
-    <aside className="bl-take" aria-labelledby="bl-take-story">
-      <p id="bl-take-story" className="bl-take-label">
-        {d.takeTitle}
-      </p>
-      <p className="bl-take-meta">{format(d.takeMeta, { n: String(chapters.length) })}</p>
-      <div className="bl-take-files">
-        {story.map((f) => (
-          <FileButton key={f.format} file={f} locale={locale} label={label(f.format)} hint={hint(f.format)} />
+    <Section
+      id={HOME_SECTIONS.books}
+      title={asSentence(d.takeTitle)}
+      lead={format(d.takeLead, { n: String(chapters.length) })}
+      layout="split"
+    >
+      <ul className={ROWS} aria-label={d.takeStory}>
+        {story.map((file) => (
+          <FileRow key={file.format} file={file} locale={locale} />
         ))}
-      </div>
-      <SaveSeries urls={chapters.map((c) => localizedPath(locale, chapterPath(c.slug)))} />
-    </aside>
+      </ul>
+    </Section>
   );
 }

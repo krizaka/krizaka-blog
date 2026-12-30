@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-/* Reading offline, in a real browser (krizaka-blog#211): open a chapter, save it, go offline, reload it and read it; a chapter that was
+/* Reading offline, in a real browser (krizaka-blog#211): a chapter this browser holds is read with no network; a chapter that was
    not saved answers with the offline page; the newsletter is not answered from the cache. Playwright, Chromium.
    Usage: node scripts/check-offline-reading.mjs --base http://localhost:3000 --out out */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
+import { keepChapters } from "./keep-chapters.mjs";
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -35,8 +36,7 @@ await page.evaluate(async () => {
 await page.reload(); // the worker now controls the page
 await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 15000 });
 
-await page.getByRole("button", { name: offline.save, exact: true }).first().click();
-await page.getByText(offline.saved, { exact: true }).first().waitFor({ timeout: 30000 });
+await keepChapters(page, [`/en/story/${saved}/`]);
 
 // The covers (AVIF on the CDN) are fetched by the worker in CORS mode: the pull zone must answer them, else a saved chapter loses its covers (krizaka-internal#3975).
 const manifest = JSON.parse(readFileSync(join(out, "offline-manifest.json"), "utf8"));
@@ -66,8 +66,8 @@ const unstyled = await page.evaluate(() => getComputedStyle(document.body).fontF
 if (!unstyled) fail("the saved chapter lost its styles offline");
 
 await page.goto(`${base}/en/story/${notSaved}/`);
-await page.getByRole("heading", { level: 1, name: offline.title }).waitFor({ timeout: 10000 });
-await page.locator(".bl-saved a", { hasText: h1.trim() }).first().waitFor({ timeout: 5000 });
+await page.getByRole("heading", { level: 1, name: `${offline.title}.` }).waitFor({ timeout: 10000 });
+await page.getByRole("link", { name: h1.trim() }).first().waitFor({ timeout: 5000 });
 
 await context.setOffline(false);
 await browser.close();

@@ -131,62 +131,49 @@ export function stubProblems(html, pageAt) {
   return out;
 }
 
-/** The chapter rows of the home's `ol.kz-chapters` (@krizaka/ui's ChapterIndex): its number in `.kz-chapter-no`, the first link. */
-function chapterRows(page, list) {
-  const rows = [];
-  for (const li of page.tags("li").filter((el) => el.parent === list)) {
-    const number = page.find((el) => el.name === "span" && el.attribs.class === "kz-chapter-no" && isInside(el, li));
-    const link = page.findAll(
-      (el) =>
-        el.name === "a" && "href" in el.attribs && isInside(el, li) && el.startIndex > (number?.startIndex ?? Infinity),
-    )[0];
-    const digits = number ? page.text(number) : "";
-    if (DIGITS.test(digits) && link)
-      rows.push({ n: Number(digits), isNew: "data-new" in li.attribs, href: link.attribs.href });
-  }
-  return rows;
-}
-const DIGITS = /^\d+$/;
 const isInside = (el, ancestor) => {
   for (let p = el.parent; p; p = p.parent) if (p === ancestor) return true;
   return false;
 };
+const isChapter = (el) => el.name === "a" && /^\/(en|fr)\/story\/[^/]+\/$/.test(el.attribs.href ?? "");
 
-/** The home (`/en/`, `/fr/`): the sentence, one Featured card (the newest chapter), and the other chapters newest first, Featured not repeated. */
+/** The titles of a page go down one level at a time. */
+function headingProblems(page) {
+  const levels = page.findAll((el) => /^h[1-6]$/.test(el.name)).map((el) => Number(el.name[1]));
+  return levels.flatMap((level, i) =>
+    level > (levels[i - 1] ?? 0) + 1 ? [`an h${level} follows an h${levels[i - 1]}`] : [],
+  );
+}
+
+/** The home (`/en/`, `/fr/`): the latest chapter with the page's one picture, the others latest first, none twice, and the way in
+    for a new reader (chapter 1, the basics). */
 export function homeProblems(html) {
-  const out = [];
   const page = readHtml(html);
-  const sentenceEl = page.find((el) => el.name === "span" && el.attribs.class === "bl-home-sentence");
-  const onlyText = sentenceEl?.children.every((c) => c.type === "text");
-  const sentence = onlyText ? page.text(sentenceEl).trim() : "";
-  if (!sentence) out.push("the home has no sentence (the hero's lead, .bl-home-sentence)");
+  const out = headingProblems(page);
   /* A Section's id is its heading's (`aria-labelledby`). */
-  const featured = page.find((el) => el.name === "section" && el.attribs["aria-labelledby"] === "featured");
-  if (!featured) out.push("the home has no Featured section (#featured)");
-  else if (page.findAll((el) => hasClass(el, "bl-card-feature") && isInside(el, featured)).length !== 1)
-    out.push("Featured holds exactly one card");
-  /* The chapters are @krizaka/ui's ChapterIndex: an <ol class="kz-chapters">, one <li> each, its number in .kz-chapter-no. */
-  const list = page.tags("ol", (el) => hasClass(el, "kz-chapters"))[0];
-  const rows = list ? chapterRows(page, list) : [];
-  if (!rows.length) out.push("the home lists no chapter (ol.kz-chapters)");
-  rows.forEach((r, i) => {
-    if (i > 0 && r.n >= rows[i - 1].n) out.push(`the chapters are not newest first: row ${i + 1} is chapter ${r.n}`);
-  });
-  /* A newcomer finds where to start (krizaka-internal#3600): the line under the byline links chapter 1 and the basics, and the
-     home has exactly four h2: Featured, The chapters, The basics, the newsletter (the download row's label is a note, not a heading). */
-  const start = page.tags("p", (el) => hasClass(el, "bl-home-start"))[0];
-  const startLinks = start ? page.findAll((el) => el.name === "a" && isInside(el, start)) : [];
-  if (!startLinks.some((a) => /\/story\/[^/]+\/$/.test(a.attribs.href ?? "") && a.attribs.href === rows.at(-1)?.href))
-    out.push("the start line does not link chapter 1 (the last row of the list)");
-  if (!startLinks.some((a) => a.attribs.href === "#bases"))
-    out.push("the start line does not link the basics (#bases)");
-  const h2 = page.tags("h2").length;
-  if (h2 !== 4) out.push(`the home has ${h2} h2 (Featured, The chapters, The basics, the newsletter: exactly four)`);
-  const card =
-    featured &&
-    page.findAll((el) => el.name === "a" && el.attribs.class === "bl-card-link" && isInside(el, featured))[0];
-  const href = card?.attribs.href;
-  if (href && rows.some((r) => r.href === href)) out.push(`Featured (${href}) is repeated in the list`);
+  const inSection = (id, wanted) => {
+    const section = page.find((el) => el.name === "section" && el.attribs["aria-labelledby"] === id);
+    return section ? page.findAll((el) => wanted(el) && isInside(el, section)) : [];
+  };
+  const latest = inSection("dernier", isChapter).map((a) => a.attribs.href);
+  if (latest.length !== 1) out.push(`the home shows ${latest.length} latest chapters (#dernier), not one`);
+  if (inSection("dernier", (el) => el.name === "img").length !== 1) out.push("the latest chapter has no cover");
+  const main = page.tags("main")[0];
+  const pictures = page.findAll((el) => el.name === "img" && (!main || isInside(el, main)));
+  if (pictures.length > 1)
+    out.push(`the home has ${pictures.length} pictures: only the latest chapter shows its cover`);
+
+  const rows = inSection("chapitres", isChapter).map((a) => a.attribs.href);
+  if (!rows.length) out.push("the home lists no chapter (#chapitres)");
+  const twice = [...latest, ...rows].filter((href, i, all) => all.indexOf(href) !== i);
+  if (twice.length) out.push(`on the home twice: ${twice.join(", ")}`);
+  const dates = inSection("chapitres", (el) => el.name === "time").map((el) => el.attribs.datetime);
+  if (dates.some((date, i) => i > 0 && date > dates[i - 1])) out.push("the chapters are not latest first");
+
+  const start = page.tags("p", (el) => hasClass(el, "bl-start"))[0];
+  const ways = start ? page.findAll((el) => el.name === "a" && isInside(el, start)).map((a) => a.attribs.href) : [];
+  if (!ways.includes(rows.at(-1))) out.push("the start line does not link chapter 1 (the last row of the list)");
+  if (!ways.some((href) => href?.endsWith("#bases"))) out.push("the start line does not link the basics (#bases)");
   return out;
 }
 

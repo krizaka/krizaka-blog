@@ -205,25 +205,6 @@ const LAYOUT_CHECKS = [
   shareRowQuiet,
 ];
 
-/* The basics' path (krizaka-internal#1869): at 1440×900 the whole ordered list fits one screen below the bar (so it reads in five
-   seconds), its steps read 01 → N in the DOM and top to bottom on the page, each with its one link. */
-const BASICS_FIT = { width: 1440, height: 900, max: 560 };
-const basicsPathFits = ({ max }) => {
-  const ol = document.querySelector("ol.bl-path");
-  if (!ol) return ["no basics path (ol.bl-path)"];
-  const out = [];
-  const box = ol.getBoundingClientRect();
-  if (box.height > max) out.push(`the path is ${Math.round(box.height)} px tall (max ${max}): it must fit one screen`);
-  const steps = [...ol.querySelectorAll(":scope > li")];
-  const tops = steps.map((li) => li.getBoundingClientRect().top);
-  const numbers = steps.map((li) => li.querySelector(".bl-path-no")?.textContent?.trim());
-  if (steps.length === 0) out.push("the path has no step");
-  if (numbers.some((n, i) => n !== String(i + 1).padStart(2, "0"))) out.push(`steps are numbered ${numbers.join(" ")}`);
-  if (tops.some((t, i) => i > 0 && t <= tops[i - 1])) out.push("the steps do not run top to bottom");
-  if (steps.some((li) => li.querySelectorAll("a.bl-path-link").length !== 1)) out.push("a step lacks its one link");
-  return out;
-};
-
 /* A newcomer finds where to start (krizaka-internal#3600): in the first screen (1440×900 and 360×780) the start line's two links,
    chapter 1 and the basics, are on screen. */
 const FIRST_SCREENS = [
@@ -231,7 +212,7 @@ const FIRST_SCREENS = [
   { width: 360, height: 780 },
 ];
 const startLinksInFirstScreen = ({ height }) => {
-  const links = [...document.querySelectorAll(".bl-home-start a")];
+  const links = [...document.querySelectorAll(".bl-start a")];
   const out = [];
   if (links.length !== 2) return [`the start line has ${links.length} links (chapter 1 and the basics)`];
   if (!/\/story\/[^/]+\/$/.test(new URL(links[0].href).pathname))
@@ -260,14 +241,6 @@ const ring = () => {
 const problems = [];
 const browser = await chromium.launch();
 try {
-  for (const path of ["/en/basics/", "/fr/basics/", "/en/", "/fr/"]) {
-    const page = await browser.newPage({ viewport: { width: BASICS_FIT.width, height: BASICS_FIT.height } });
-    await page.goto(base + path, { waitUntil: "load" });
-    await page.evaluate(() => document.fonts.ready);
-    for (const p of await page.evaluate(basicsPathFits, BASICS_FIT))
-      problems.push(`${path} @${BASICS_FIT.width}: ${p}`);
-    await page.close();
-  }
   for (const path of ["/en/", "/fr/"])
     for (const screen of FIRST_SCREENS) {
       const page = await browser.newPage({ viewport: screen });

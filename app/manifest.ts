@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
     name: "Krizaka Blog",
-    description: "The Krizaka story, in chapters you can save and read offline.",
+    description: "The Krizaka story, chapter by chapter.",
     scope: "/",
     short_name: "Blog",
     start_url: "/en/",

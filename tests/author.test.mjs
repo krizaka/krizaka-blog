@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import matter from "gray-matter";
+import { readHtml } from "../scripts/html-tree.mjs";
+import { linksOf, renderAt } from "./helpers/render.mjs";
 
 /* What the blog says about its author comes from a source he gave (content/authors/oussama.json). His public bio says only
    that he builds Krizaka in Montréal, the education in his own words, and his work without his employer's name.
@@ -12,16 +14,16 @@ const messages = (l) => JSON.parse(readFileSync(new URL(`../messages/${l}.json`,
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const PATH_PLACES = /\b(Oujda|Maroc|Morocco|Grenoble|Casablanca|Rabat|Fès|Fez|Paris|Lyon)\b/g;
 // Grenoble may appear only inside the 2011 lab's name (the LIG), as Oussama asked on 2026-10-17.
-const LAB = /laboratoire d'informatique de Grenoble \(LIG\)|Grenoble Informatics Laboratory \(LIG\)/gi;
+const LAB = /laboratoire d’informatique de Grenoble \(LIG\)|Grenoble Informatics Laboratory \(LIG\)/gi;
 const FORBIDDEN = /Oujda|Grenoble|Maroc|Morocco|Java and Spring|Java et Spring|linkedin\.com/i;
 const BANKS =
   /\b(RBC|Royal Bank|Banque Royale|TD Bank|Banque TD|BMO|Bank of Montreal|Banque de Montréal|Scotiabank|CIBC|Banque Nationale|National Bank|Desjardins|Laurentienne|Laurentian)\b/i;
 const BIRTH = /\b(né le|née le|born on|date de naissance|date of birth)\b/i;
 // The About page goes straight to his story with AI, no studies sentence (Oussama, 2026-11-16, krizaka-internal#4007).
-const STUDIES = /\b(I studied|studied|j'ai étudié|étudié)\b/i;
+const STUDIES = /\b(I studied|studied|j’ai étudié|étudié)\b/i;
 const STORY = {
   en: /^My story with AI began in 2011, at the \{lab\}\.$/,
-  fr: /^Mon histoire avec l'IA a commencé en 2011, au \{lab\}\.$/,
+  fr: /^Mon histoire avec l’IA a commencé en 2011, au \{lab\}\.$/,
 };
 const posts = readdirSync(new URL("../content/posts/", import.meta.url)).filter((f) => f.endsWith(".mdx"));
 
@@ -34,7 +36,7 @@ test("the author's facts have a source and the list of what is never published",
 test("the About page and the home note tell the sourced path, and never the employer, a birth date, a former city or LinkedIn", () => {
   for (const l of ["en", "fr"]) {
     const a = messages(l).about;
-    const text = [a.lead, a.line, ...a.body, a.labNote].join("\n");
+    const text = [a.lead, a.opening, a.log, a.labNote].join("\n");
     assert.ok(a.labNote.includes("{lab}"), `${l}: the About page's note names the 2011 lab`);
     assert.match(a.lab, new RegExp(LAB.source, "i"), `${l}: the lab is named as the LIG`);
     for (const [place] of text.matchAll(PATH_PLACES))
@@ -64,10 +66,6 @@ test("the About page links the 2011 lab, the LIG, and its name is the only place
   );
 });
 
-test("the Person JSON-LD of the About page names no former city and no LinkedIn profile", () => {
-  assert.doesNotMatch(read("app/components/about/AboutPage.tsx"), FORBIDDEN);
-});
-
 test("a post that tells the author's path names only sourced places and links to the About page", () => {
   for (const f of posts) {
     const { content } = matter(read(`content/posts/${f}`));
@@ -88,10 +86,8 @@ test("a post that tells the author's path names only sourced places and links to
   }
 });
 
-test("the author is shown by his own picture, the Wu-sama mark, never a default avatar: the About page and the byline (founder 2026-10-31, reverting krizaka-blog#244)", () => {
-  for (const f of ["app/components/about/AboutPage.tsx", "app/components/pages/Byline.tsx"])
-    assert.match(read(f), /<WuSamaMark\b/, `${f} draws the Wu-sama mark`);
-  assert.doesNotMatch(read("app/components/about/AboutPage.tsx"), /KrizakaLogo|<(img|Image)\b|@krizaka\/ui\/avatar/);
+test("the author is shown by his own picture, the Wu-sama mark, never a default avatar: the byline (founder 2026-10-31, reverting krizaka-blog#244)", () => {
+  assert.match(read("app/components/pages/Byline.tsx"), /<WuSamaMark\b/, "the byline draws the Wu-sama mark");
   const pic = read("lib/author-picture.ts");
   assert.match(pic, /CUSTOM_PICTURES = \["oussama"\]/, "Oussama has his own picture");
   assert.match(pic, /defaultFor\("person"/, "the default pictures are for the authors without one");
@@ -104,20 +100,14 @@ test("the author is shown by his own picture, the Wu-sama mark, never a default 
   assert.ok(authors.has("oussama"));
 });
 
-test("the link to Oussama's story (/about/) is there: the home's byline and every byline of his (founder 2026-10-31, lost in krizaka-blog#126)", () => {
-  const home = read("app/components/pages/HomePage.tsx");
-  assert.match(home, /className="bl-home-byline"[\s\S]{0,200}<Link href=\{localizedPath\(locale, "\/about\/"\)\}/);
+test("the link to Oussama's story (/about/) is there: every byline of his (founder 2026-10-31, lost in krizaka-blog#126)", () => {
   const byline = read("app/components/pages/Byline.tsx");
   assert.match(
     byline,
     /hasStory\(post\.author\)[\s\S]{0,120}<Link href=\{localizedPath\(post\.locale, "\/about\/"\)\}/,
   );
   assert.match(read("lib/author-picture.ts"), /STORY_AUTHORS = \["oussama"\]/);
-  for (const l of ["en", "fr"]) {
-    const m = messages(l);
-    assert.match(m.home.byline, /\{author\}/, `${l}: the byline's name is the link`);
-    assert.ok(m.home.bylineStory && m.post.authorStory, `${l}: the link's title`);
-  }
+  for (const l of ["en", "fr"]) assert.ok(messages(l).post.authorStory, `${l}: the link's title`);
   assert.match(
     read("app/components/SiteFooter.tsx"),
     /localizedPath\(locale, "\/about"\)/,
@@ -125,35 +115,28 @@ test("the link to Oussama's story (/about/) is there: the home's byline and ever
   );
 });
 
-test("the About page's sheet is titled « Wu-sama » beside his mark, and the bio body keeps the nickname retired", () => {
-  for (const l of ["en", "fr"]) {
-    const a = messages(l).about;
-    assert.equal(a.body.join("\n").match(/Wu-sama/g)?.length ?? 0, 0, `${l}: the nickname is not in the bio text`);
-    assert.equal(a.name, "Wu-sama", `${l}: the sheet's name`);
-  }
-});
-
-test("the author's GitHub profile is data, and the pages that present him link it", () => {
+test("the author's GitHub profile is data, and his signature links it", () => {
   const g = facts.github;
   assert.equal(g.url, `https://github.com/${g.login}`);
-  for (const f of ["app/components/about/AboutPage.tsx", "app/components/pages/Signature.tsx"])
-    assert.match(read(f), /AUTHOR_GITHUB(\.url|;)/, `${f} links his GitHub`);
-  assert.match(read("app/components/about/AboutPage.tsx"), /sameAs: \[AUTHOR_GITHUB\.url\]/);
+  assert.match(read("app/components/pages/Signature.tsx"), /AUTHOR_GITHUB(\.url|;)/);
 });
 
-/* The About page is the banner of his GitHub profile rebuilt as text (founder 2026-11-01): real words from the messages,
-   no picture of words, no separate card; the W mark is the only drawing and it is decorative. */
-test("the About page is one sheet of real text: the Wu-sama mark, the name, the first sentence large, no image and no card", () => {
-  const page = read("app/components/about/AboutPage.tsx");
-  assert.ok(!existsSync(new URL("../app/components/about/GitHubBanner.tsx", import.meta.url)), "no banner image");
-  assert.doesNotMatch(page, /<(img|Image)\b|@krizaka\/ui\/card|<Card\./);
-  assert.match(page, /<WuSamaMark\b[^>]*\bemblem\b/, "the W mark, without a halo");
-  assert.doesNotMatch(page, /<WuSamaMark\b[^>]*\btitle=/, "the mark is decorative: the name beside it says who he is");
-  assert.match(page, /className="bl-sheet-opening">\{opening\}/, "his first sentence is the big text");
-  for (const l of ["en", "fr"]) {
-    const a = messages(l).about;
-    assert.equal(a.notes.length, 3, `${l}: the margin notes`);
-    assert.match(a.caption, /^fig\. 1 /, `${l}: the sheet's caption`);
+test("About presents no person by name", async () => {
+  for (const locale of ["en", "fr"]) {
+    const html = await renderAt("app/components/about/AboutPage.tsx", `/${locale}/about/`, { locale }, "AboutPage");
+    assert.doesNotMatch(html, /oussama|abid|wu-sama/i, `${locale}: no name`);
+    assert.doesNotMatch(html, /<(img|svg|picture)\b/, `${locale}: no picture`);
+    const away = linksOf(html).filter((a) => !a.href.startsWith("/"));
+    assert.deepEqual(
+      away.map((a) => a.href),
+      [facts.lab.url],
+      `${locale}: no link to a profile`,
+    );
+    const page = readHtml(html);
+    const data = JSON.parse(page.text(page.tags("script")[0]));
+    assert.equal(data["@type"], "AboutPage");
+    assert.equal(data.mainEntity["@type"], "Organization");
+    assert.doesNotMatch(JSON.stringify(data), /Person/);
   }
 });
 
@@ -165,14 +148,4 @@ test("the About page names no product code name, in its messages, alt texts or c
     assert.doesNotMatch(JSON.stringify(messages(l).about), CODE_NAMES, `${l}: a code name in the About messages`);
   for (const f of ["app/components/about/AboutPage.tsx", "app/components/about/WuSamaMark.tsx"])
     assert.doesNotMatch(read(f), CODE_NAMES, `${f}: a code name`);
-});
-
-/* The opening sentence is a calm lead, not a display headline (founder, 2026-11-01: « trop gros »): its size comes from the
-   type scale tokens, never a magic number, and stays below the name's. */
-test("the About opening sentence is sized by type scale tokens, a calm lead", () => {
-  const css = read("app/components/about/about.css");
-  const rules = [...css.matchAll(/\.bl-sheet-opening\s*\{([^}]*)\}/g)].map((m) => m[1]).join("\n");
-  assert.match(rules, /font-size:\s*var\(--kz-type-body-lg-size\)/, "a lead on a phone");
-  assert.match(rules, /font-size:\s*var\(--kz-type-display-sm-size\)/, "a step up from 48rem");
-  assert.doesNotMatch(rules, /font-size:\s*clamp\(|font-size:\s*[\d.]+(rem|px)/, "no magic number");
 });

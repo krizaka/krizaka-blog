@@ -55,11 +55,11 @@ const { AppRouterContext } = await import("next/dist/shared/lib/app-router-conte
 const { ThemeProvider } = await import("@krizaka/ui/theme");
 const { PathnameContext } = await import("next/dist/shared/lib/hooks-client-context.shared-runtime.js");
 
-/** The HTML of a component of the frame (default export of `file`) at `address`, in the language of that path. */
-export async function renderAt(file, address, props = {}) {
+/** The HTML of a component (the export `name` of `file`) at `address`, in the language of that path. */
+export async function renderAt(file, address, props = {}, name = "default") {
   const { getDictionary } = await import("@/lib/i18n");
   const { I18nProvider } = await import("@/app/components/I18nProvider");
-  const { default: Component } = await import(`@/${file}`);
+  const { [name]: Component } = await import(`@/${file}`);
   const locale = address.split("/")[1];
   const element = createElement(Component, props);
   const page = createElement(I18nProvider, { locale, messages: getDictionary(locale) }, element);
@@ -69,6 +69,9 @@ export async function renderAt(file, address, props = {}) {
     createElement(AppRouterContext.Provider, { value: { push() {}, prefetch() {} } }, routed),
   );
 }
+
+/** The words of a piece of HTML, as a reader sees them: no tag, entities decoded. */
+export const wordsOf = (html) => DomUtils.textContent(parseDocument(html));
 
 /** The links of a piece of HTML, in order: address and words, without what a drawing says. */
 export function linksOf(html) {

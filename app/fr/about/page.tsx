@@ -8,7 +8,7 @@ export const metadata: Metadata = pageMetadata({
   locale: "fr",
   path: "/about",
   title: t.about.title,
-  description: t.about.lead,
+  description: t.about.seoDescription,
   alternates: ["en", "fr"],
 });
 

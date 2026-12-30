@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { FR_TERMS, frenchProblems } from "../scripts/content-french.mjs";
 import { postProblems } from "../scripts/content-rules.mjs";
 
@@ -51,4 +52,22 @@ test("the glossary keeps the words the founder named in English", () => {
   ])
     assert.ok(FR_TERMS.keep.includes(w), w);
   for (const { use } of FR_TERMS.refuse) assert.ok(use.trim(), "every refused word names the word to use");
+});
+
+test("the site says « vous » and « blogue »", () => {
+  const words = JSON.parse(readFileSync(new URL("../messages/fr.json", import.meta.url), "utf8"));
+  const lines = JSON.stringify(words, null, 1).split("\n");
+  const familiar = /(?<!\p{L})(tu|toi|ton|ta|tes|garde|ouvre|appuie|utilise|vérifie|retire|réessaie)(?!\p{L})/iu;
+  /* What is not an order: « ouvre la page de partage » says what a button does, « garde » alone is the name of a check. */
+  const about = /"(Ouvre |[^"]*ouvre la page)|"guard": "garde"/;
+  assert.deepEqual(
+    lines.filter((line) => familiar.test(line) && !about.test(line)),
+    [],
+    "« tu »",
+  );
+  assert.deepEqual(
+    lines.filter((line) => /(?<!\p{L})(le|un|du|ce) blog(?!\p{L})/iu.test(line)),
+    [],
+    "« le blog »",
+  );
 });

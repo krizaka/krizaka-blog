@@ -486,14 +486,16 @@ test("the notice gives a title and a contact, never a name", async () => {
 });
 
 test("the form leads to the notice of its language: in the page on the newsletter's, by its address elsewhere", async () => {
-  const homes = { en: "app/(en)/en/page.tsx", fr: "app/fr/page.tsx" };
-  const formLinks = async (file, address) => {
-    const html = await renderAt(file, address);
-    return linksOf(/<form\b[\s\S]*?<\/form>/.exec(html)[0]).map((link) => link.href);
-  };
+  const formLinks = async (...page) =>
+    linksOf(/<form\b[\s\S]*?<\/form>/.exec(await renderAt(...page))[0]).map((link) => link.href);
+  const endOfText = "app/components/newsletter/NewsletterSection.tsx";
   for (const [locale, dir] of Object.entries(PAGES)) {
     assert.deepEqual(await formLinks(`${dir}/page.tsx`, `/${locale}/newsletter/`), ["#confidentialite"], locale);
-    assert.deepEqual(await formLinks(homes[locale], `/${locale}/`), [`/${locale}/newsletter/#confidentialite`], locale);
+    assert.deepEqual(
+      await formLinks(endOfText, `/${locale}/story/why-krizaka/`, { locale }, "NewsletterSection"),
+      [`/${locale}/newsletter/#confidentialite`],
+      locale,
+    );
   }
 });
 
@@ -531,14 +533,14 @@ test("the landing pages of the mails are under the reader's language", async () 
   assert.match(nl.WORDS.fr.privacy, /blog\.krizaka\.com\/fr\/newsletter\/$/);
 });
 
-test("the form is on the home and at the end of every post; it posts to the subscribe action", () => {
-  assert.match(
+test("the form is at the end of every post, never on the home; it posts to the subscribe action", () => {
+  assert.doesNotMatch(
     readFileSync(new URL("../app/components/pages/HomePage.tsx", import.meta.url), "utf8"),
-    /<NewsletterSection locale=\{locale\} where="home" \/>/,
+    /NewsletterSection|SubscribeForm/,
   );
   assert.match(
     readFileSync(new URL("../app/components/pages/PostPage.tsx", import.meta.url), "utf8"),
-    /<NewsletterSection locale=\{locale\} where="post" \/>/,
+    /<NewsletterSection locale=\{locale\} \/>/,
   );
   assert.match(
     readFileSync(new URL("../app/components/newsletter/SubscribeForm.tsx", import.meta.url), "utf8"),

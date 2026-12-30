@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import matter from "gray-matter";
+import { readHtml } from "../scripts/html-tree.mjs";
+import { linksOf, renderAt } from "./helpers/render.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const json = (p) => JSON.parse(read(p));
@@ -237,55 +239,23 @@ test("every download link of the card resolves to a manifest entry, for the stor
   }
 });
 
-test("the home's bookplate: no box, no picture, small ghost Krizaka UI buttons, a quiet offline link (krizaka-blog#228)", () => {
-  const src = read("app/components/TakeStory.tsx");
-  assert.match(src, /from "@krizaka\/ui\/button"/);
-  assert.match(src, /<Button asChild variant="ghost" size="sm"/);
-  assert.ok(!/variant="primary"|shape="cut"|CoverImage|coverOf/.test(src), "no heavy button, no cover thumbnail");
-  assert.match(src, /<SaveSeries urls/);
-  assert.ok(!/<button|className="[^"]*btn/.test(src), "no hand-made button");
-  const css = read("app/globals.css");
-  const take = css.slice(css.indexOf("/* « Take the story with you »"), css.indexOf(".bl-offline {"));
-  assert.match(
-    take,
-    /\.bl-take \{[^}]*flex-basis: 100%[^}]*border-block: 1px solid/,
-    "a full-width strip between hairlines",
-  );
-  assert.ok(!/border-radius|box-shadow|background:/.test(take), "never a boxed card");
-  assert.match(read("app/components/pages/HomePage.tsx"), /<TakeStory locale=\{locale\} \/>/);
-});
-
-test("the chapter's end block: typographic links with mono sizes, no button grid, Read offline per scope", () => {
-  const src = read("app/components/TakeStory.tsx");
-  const compact = src.slice(src.indexOf("if (compact)"), src.indexOf('return (\n    <aside className="bl-take"'));
-  assert.match(compact, /className="bl-take-line"/);
-  assert.match(compact, /<FileLink /);
-  assert.match(compact, /<SaveChapter /);
-  assert.match(compact, /<SaveSeries urls/);
-  assert.match(compact, /<OfflineHelp \/>/);
-  assert.ok(!/<FileButton|<Button/.test(compact), "no download button at the end of a chapter");
-});
-
-test("the card's words exist in both languages, and no colour is hard-coded in its styles", () => {
-  for (const loc of ["en", "fr"]) {
-    const d = json(`messages/${loc}.json`).downloads;
-    for (const k of [
-      "takeTitle",
-      "takeMeta",
-      "epubShort",
-      "pdfShort",
-      "epubHint",
-      "pdfHint",
-      "takeChapter",
-      "takeStory",
-    ])
-      assert.ok(d[k], `${loc}.downloads.${k}`);
-    assert.match(d.takeMeta, /\{n\}/);
-    assert.match(d.takeMeta, /FR\/EN/);
+test("the whole story has two links with their use and size", async () => {
+  for (const locale of ["en", "fr"]) {
+    const d = json(`messages/${locale}.json`).downloads;
+    const html = await renderAt("app/components/TakeStory.tsx", `/${locale}/`, { locale }, "TakeStory");
+    const page = readHtml(html);
+    const rows = page.tags("li").map((li) => ({ words: page.text(li), href: linksOf(page.source(li))[0].href }));
+    const { epub, pdf } = downloads[`${locale}/story`].files;
+    for (const [i, { hash, bytes }, format, use] of [
+      [0, epub, d.epubShort, d.epubHint],
+      [1, pdf, d.pdfShort, d.pdfHint],
+    ]) {
+      assert.ok(rows[i].words.startsWith(format + use), `${locale}: ${rows[i].words}`);
+      assert.match(rows[i].words, bytes < 1024 ** 2 ? /\d+.(KB|ko)$/i : /\d+.(MB|Mo)$/);
+      assert.ok(rows[i].href.includes(hash), `${locale}: ${format} is the file of lib/downloads.json`);
+    }
+    assert.equal(rows.length, 2);
   }
-  const css = read("app/globals.css");
-  const block = css.slice(css.indexOf(".bl-take {"), css.indexOf(".bl-offline {"));
-  assert.ok(!/#[0-9a-fA-F]{3,8}\b|rgb\(/.test(block.replace(/var\(--kz-fg, #000\)/, "")), "tokens only");
 });
 
 test("the latest chapter is out in both languages with its cover and its words, last in date, and its files and the story's are recorded", () => {

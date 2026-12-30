@@ -1,47 +1,19 @@
-// « Read offline » (krizaka-blog#235): the action says what it does (kept in THIS browser, no account), the scopes are named, the
-// helper is a keyboard-reachable popover, in both languages.
+// The offline page (krizaka-blog#235, krizaka-internal#8121): what this browser holds, in the words of the site.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { renderAt } from "./helpers/render.mjs";
 
-const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-const msg = (l) => JSON.parse(read(`messages/${l}.json`));
-
-test("the save action is « Read offline » / « Lire hors ligne », not « Save », and no label promises an account", () => {
-  assert.equal(msg("en").offline.save, "Read offline");
-  assert.equal(msg("fr").offline.save, "Lire hors ligne");
-  for (const l of ["en", "fr"])
-    for (const k of ["save", "saved", "remove", "saveSeries", "seriesSaved", "empty"])
-      assert.doesNotMatch(msg(l).offline[k], /\bSave\b|Enregistr/, `${l}.offline.${k}`);
-});
-
-test("the helper says it stays in this browser, with no account and nothing sent, and how to remove it", () => {
-  assert.match(msg("en").offline.helpBody, /this browser/);
-  assert.match(msg("en").offline.helpBody, /No account, nothing is sent/);
-  assert.match(msg("fr").offline.helpBody, /ce navigateur/);
-  assert.match(msg("fr").offline.helpBody, /Pas de compte, rien n'est envoyé/);
-  for (const l of ["en", "fr"]) assert.match(msg(l).offline.helpRemove, /«/);
-});
-
-test("a chapter names its two scopes and carries the helper in its one end block, in plain text", () => {
-  const take = read("app/components/TakeStory.tsx");
-  assert.match(take, /d\.takeChapter/);
-  assert.match(take, /d\.takeStory/);
-  assert.match(take, /<OfflineHelp \/>/);
-  assert.doesNotMatch(take, /bl-book/, "no drawn book: the scopes are plain text (founder 2026-10-31)");
-  assert.match(take, /takeChapters/);
-  assert.doesNotMatch(
-    read("app/components/pages/ChapterPage.tsx"),
-    /SaveChapter|SaveSeries|OfflineHelp|bl-offline-bar/,
-  );
-});
-
-test("the helper is a @krizaka/ui Popover on a real button with an accessible name (keyboard, screen reader, touch)", () => {
-  const c = read("app/components/SaveOffline.tsx");
-  assert.match(c, /@krizaka\/ui\/popover/);
-  assert.match(c, /<button type="button" className="bl-help" aria-label=\{t\.offline\.helpLabel\}>/);
-  const css = read("app/globals.css");
-  assert.match(css, /\.bl-help:focus-visible/);
-  assert.match(css, /@media \(pointer: coarse\)/);
-  assert.doesNotMatch(css.slice(css.indexOf(".bl-help-card"), css.indexOf(".bl-help-card") + 600), /#[0-9a-f]{3,6}/i);
+test("the offline page says that a page is not saved, and offers no save", async () => {
+  for (const locale of ["en", "fr"]) {
+    const { offline } = JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8"));
+    const html = await renderAt(
+      "app/components/pages/OfflinePage.tsx",
+      `/${locale}/offline/`,
+      { locale },
+      "OfflinePage",
+    );
+    assert.ok(html.includes(offline.notSaved), locale);
+    assert.doesNotMatch(html, /<button/);
+  }
 });

@@ -53,7 +53,7 @@ test("on a post, « Subscribe » goes to the e-mail form and the feed is a secon
   assert.match(page, /variant="primary"[^]*?href="#subscribe"/);
   assert.match(page, /variant="ghost"[^]*?\/feed\.xml`/);
   assert.match(form, /id="subscribe"/);
-  assert.match(page, /<NewsletterSection locale=\{locale\} where="post" \/>/);
+  assert.match(page, /<NewsletterSection locale=\{locale\} \/>/);
 });
 
 /* The feeds list the chapters of the story and the posts that remain, each at its own address (lib/feeds.ts feedEntriesOf).

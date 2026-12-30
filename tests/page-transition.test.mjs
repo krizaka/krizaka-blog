@@ -81,9 +81,8 @@ test("the two languages of one article never share a name: the title would fly f
 });
 
 test("every list opens an article through ArticleLink, and both kinds of article wear ArticleTitle", () => {
-  assert.match(component("pages/HomePage"), /<ChapterIndex[\s\S]*?linkAs=\{ArticleLink\}/);
-  assert.match(component("pages/PostCard"), /<ArticleLink\s/);
-  assert.match(component("pages/BasicsPath"), /<ArticleLink\s/);
+  assert.match(component("PostRow"), /linkAs: LinkTag = ArticleLink/);
+  assert.match(component("pages/HomePage"), /<ArticleLink\s/, "the latest chapter");
   for (const [page, name] of [
     ["pages/ChapterPage", "chapter"],
     ["pages/PostPage", "post"],

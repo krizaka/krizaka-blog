@@ -51,9 +51,3 @@ test("the first screen links chapter 1 and the basics at 1440×900 and 360×780 
   assert.match(src, /const startLinksInFirstScreen = /);
   assert.match(src, /is not in the first screen/);
 });
-
-test("the basics' path must fit one screen at 1440×900, numbered 01 → N top to bottom", () => {
-  assert.match(src, /const basicsPathFits = /);
-  assert.match(src, /BASICS_FIT = \{ width: 1440, height: 900/);
-  assert.match(src, /do not run top to bottom/);
-});
