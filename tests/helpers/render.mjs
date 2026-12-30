@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join } from "node:path";
+import { DomUtils, parseDocument } from "htmlparser2";
 import ts from "typescript";
 
 const ROOT = join(import.meta.dirname, "..", "..");
@@ -28,7 +29,7 @@ registerHooks({
   },
   load(url, context, next) {
     // A stylesheet draws nothing here.
-    if (/\.css$/.test(url)) return { format: "module", source: "", shortCircuit: true };
+    if (url.endsWith(".css")) return { format: "module", source: "", shortCircuit: true };
     if (own(url) && url.endsWith(".json"))
       return {
         format: "module",
@@ -68,12 +69,12 @@ export async function renderAt(file, address, props = {}) {
   );
 }
 
-/** The links of a piece of HTML, in order: address and words. */
-export const linksOf = (html) =>
-  [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, inner]) => ({
-    href: /\bhref="([^"]*)"/.exec(attrs)?.[1],
-    words: inner
-      .replace(/<svg[\s\S]*?<\/svg>/g, "")
-      .replace(/<[^>]*>/g, "")
-      .trim(),
+/** The links of a piece of HTML, in order: address and words, without what a drawing says. */
+export function linksOf(html) {
+  const document = parseDocument(html);
+  DomUtils.getElementsByTagName("svg", document).forEach(DomUtils.removeElement);
+  return DomUtils.getElementsByTagName("a", document).map((link) => ({
+    href: link.attribs.href,
+    words: DomUtils.textContent(link).trim(),
   }));
+}
