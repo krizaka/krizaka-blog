@@ -53,7 +53,6 @@ const SETTINGS: LinkSettings = {
     kridoc: { status: "private" },
     "krizaka-agents": { status: "private" },
     "krizaka-cla-signatures": { status: "private" },
-    "krizaka-coming-soon": { status: "private" },
     "krizaka-infra": { status: "private" },
     "krizaka-internal": { status: "private" },
     "krizaka-restricted": { status: "private" },
