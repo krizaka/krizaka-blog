@@ -1,0 +1,1388 @@
+{
+  "generatedBy": "scripts/gen-architecture.mjs",
+  "tool": { "name": "@krizaka/architecture", "likec4": "1.60.0" },
+  "source": {
+    "path": "content/diagrams/krizaka-agents-2-0.c4",
+    "sha256": "fa4ff406cde180c182a003467d9259d42aa4f48d2a38238d477737bb7cfd8bac"
+  },
+  "base": [
+    { "path": "org.c4", "sha256": "5878b493f49145ba575b0172b2b535530469a6acf9112949254ba8dd1d75b1a2" },
+    { "path": "specification.c4", "sha256": "3e02a37911f2dcd67a88304b5342e8fa7d1ff7e9d57cd204fe94365a9db01764" }
+  ],
+  "translations": {
+    "path": "content/diagrams/krizaka-agents-2-0.fr.json",
+    "sha256": "75b07be705e4b736155dbf109fe75fad4ce9f4df28f9e61e04996b8ed1afde3e"
+  },
+  "check": {
+    "status": "ok",
+    "system": null,
+    "errors": [],
+    "elements": [
+      "agents",
+      "agents.console",
+      "agents.door",
+      "agents.gate",
+      "agents.service",
+      "agents.stores",
+      "agents.teams",
+      "aiAgents",
+      "cdn",
+      "cloud",
+      "contributor",
+      "customer",
+      "founder",
+      "github",
+      "henri",
+      "models",
+      "mouloud",
+      "platform",
+      "platform.infra",
+      "platform.standards",
+      "platform.template",
+      "registries",
+      "visitor"
+    ]
+  },
+  "views": {
+    "en": [
+      {
+        "id": "factory_inside",
+        "title": "Krizaka Agents from inside",
+        "dynamic": false,
+        "bounds": { "x": 0, "y": 0, "width": 1044, "height": 1006 },
+        "nodes": [
+          {
+            "id": "mouloud",
+            "parent": null,
+            "kind": "app",
+            "shape": "browser",
+            "title": "Mouloud, the CTO",
+            "technology": "AI agent",
+            "description": "Cuts the work, delegates, settles the technique and proves it.",
+            "compound": false,
+            "x": 141,
+            "y": 0,
+            "width": 240,
+            "height": 135
+          },
+          {
+            "id": "founder",
+            "parent": null,
+            "kind": "person",
+            "shape": "person",
+            "title": "Founder",
+            "technology": null,
+            "description": "Decides the direction and the money.",
+            "compound": false,
+            "x": 414,
+            "y": 0,
+            "width": 240,
+            "height": 135
+          },
+          {
+            "id": "agents.door",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "kg, the one door",
+            "technology": "Python, Typer",
+            "description": "One command for people and for agents.",
+            "compound": false,
+            "x": 138,
+            "y": 217,
+            "width": 246,
+            "height": 135
+          },
+          {
+            "id": "agents.console",
+            "parent": null,
+            "kind": "app",
+            "shape": "browser",
+            "title": "Console",
+            "technology": "React, Krizaka UI",
+            "description": "The factory live in a web page. It only reads.",
+            "compound": false,
+            "x": 414,
+            "y": 217,
+            "width": 240,
+            "height": 135
+          },
+          {
+            "id": "agents.service",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Operations service",
+            "technology": "Python, DBOS",
+            "description": "The only part that runs workflows. After a stop, each one resumes at the last finished step.",
+            "compound": false,
+            "x": 269,
+            "y": 435,
+            "width": 256,
+            "height": 135
+          },
+          {
+            "id": "agents.stores",
+            "parent": null,
+            "kind": "datastore",
+            "shape": "storage",
+            "title": "State",
+            "technology": "SQLite",
+            "description": "The steps done, the waits, the events.",
+            "compound": false,
+            "x": 0,
+            "y": 653,
+            "width": 240,
+            "height": 135
+          },
+          {
+            "id": "agents.teams",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Agent teams",
+            "technology": "Krizaka Agents",
+            "description": "One ticket, one separate copy of the code, one pull request. A team never merges.",
+            "compound": false,
+            "x": 270,
+            "y": 653,
+            "width": 253,
+            "height": 135
+          },
+          {
+            "id": "agents.gate",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Review",
+            "technology": "Krizaka Agents",
+            "description": "An agent that did not write the code. One verdict for each version.",
+            "compound": false,
+            "x": 554,
+            "y": 653,
+            "width": 246,
+            "height": 135
+          },
+          {
+            "id": "github",
+            "parent": null,
+            "kind": "external",
+            "shape": "rectangle",
+            "title": "GitHub",
+            "technology": null,
+            "description": "Holds the tickets and the code, runs the checks, merges.",
+            "compound": false,
+            "x": 648,
+            "y": 871,
+            "width": 240,
+            "height": 135
+          }
+        ],
+        "edges": [
+          {
+            "id": "1xnmwu9",
+            "source": "agents.door",
+            "target": "agents.service",
+            "label": "starts, stops, reads",
+            "points": [
+              [303, 353],
+              [318, 376],
+              [334, 403],
+              [350, 427]
+            ],
+            "labelBBox": { "x": 334, "y": 384, "width": 122, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "q2w4ez",
+            "source": "agents.service",
+            "target": "agents.stores",
+            "label": "writes each step",
+            "points": [
+              [312, 570],
+              [280, 595],
+              [244, 623],
+              [212, 648]
+            ],
+            "labelBBox": { "x": 268, "y": 602, "width": 105, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "ss4uyh",
+            "source": "agents.service",
+            "target": "agents.teams",
+            "label": "launches, waits",
+            "points": [
+              [397, 570],
+              [397, 593],
+              [397, 619],
+              [397, 643]
+            ],
+            "labelBBox": { "x": 398, "y": 602, "width": 100, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1rasmm8",
+            "source": "agents.service",
+            "target": "agents.gate",
+            "label": "asks a verdict",
+            "points": [
+              [483, 570],
+              [515, 595],
+              [550, 622],
+              [583, 647]
+            ],
+            "labelBBox": { "x": 546, "y": 602, "width": 90, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "3fef8g",
+            "source": "agents.console",
+            "target": "agents.service",
+            "label": "reads",
+            "points": [
+              [496, 353],
+              [486, 370],
+              [475, 389],
+              [464, 406],
+              [459, 413],
+              [455, 420],
+              [450, 427]
+            ],
+            "labelBBox": { "x": 479, "y": 384, "width": 39, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1y4ya4d",
+            "source": "mouloud",
+            "target": "agents.door",
+            "label": "acts through",
+            "points": [
+              [261, 135],
+              [261, 158],
+              [261, 184],
+              [261, 207]
+            ],
+            "labelBBox": { "x": 262, "y": 166, "width": 81, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1tjftaw",
+            "source": "founder",
+            "target": "agents.console",
+            "label": "watches",
+            "points": [
+              [534, 135],
+              [534, 158],
+              [534, 184],
+              [534, 207]
+            ],
+            "labelBBox": { "x": 535, "y": 166, "width": 55, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "wklmly",
+            "source": "agents.service",
+            "target": "github",
+            "label": "opens the pull request, follows it",
+            "points": [
+              [525, 512],
+              [622, 525],
+              [750, 561],
+              [815, 653],
+              [858, 714],
+              [835, 800],
+              [808, 862]
+            ],
+            "labelBBox": { "x": 840, "y": 711, "width": 203, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "xqbou4",
+            "source": "agents.gate",
+            "target": "github",
+            "label": "approves",
+            "points": [
+              [705, 788],
+              [715, 811],
+              [726, 838],
+              [736, 862]
+            ],
+            "labelBBox": { "x": 726, "y": 819, "width": 62, "height": 18 },
+            "step": null,
+            "back": false
+          }
+        ]
+      },
+      {
+        "id": "ticket_life",
+        "title": "The life of a ticket, one workflow from start to end",
+        "dynamic": true,
+        "bounds": { "x": 0, "y": 0, "width": 1065, "height": 836 },
+        "nodes": [
+          {
+            "id": "agents.door",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "kg, the one door",
+            "technology": "Python, Typer",
+            "description": "One command for people and for agents.",
+            "compound": false,
+            "x": 399,
+            "y": 0,
+            "width": 246,
+            "height": 135
+          },
+          {
+            "id": "agents.service",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Operations service",
+            "technology": "Python, DBOS",
+            "description": "The only part that runs workflows. After a stop, each one resumes at the last finished step.",
+            "compound": false,
+            "x": 394,
+            "y": 233,
+            "width": 256,
+            "height": 135
+          },
+          {
+            "id": "agents.teams",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Agent teams",
+            "technology": "Krizaka Agents",
+            "description": "One ticket, one separate copy of the code, one pull request. A team never merges.",
+            "compound": false,
+            "x": 0,
+            "y": 467,
+            "width": 253,
+            "height": 135
+          },
+          {
+            "id": "github",
+            "parent": null,
+            "kind": "external",
+            "shape": "rectangle",
+            "title": "GitHub",
+            "technology": null,
+            "description": "Code, issues, pull requests, CI, the merge queue and the tags.",
+            "compound": false,
+            "x": 813,
+            "y": 467,
+            "width": 251,
+            "height": 135
+          },
+          {
+            "id": "agents.gate",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Review",
+            "technology": "Krizaka Agents",
+            "description": "An agent that did not write the code. One verdict for each version.",
+            "compound": false,
+            "x": 517,
+            "y": 701,
+            "width": 246,
+            "height": 135
+          }
+        ],
+        "edges": [
+          {
+            "id": "step-01",
+            "source": "agents.door",
+            "target": "agents.service",
+            "label": "starts the workflow",
+            "points": [
+              [522, 135],
+              [522, 163],
+              [522, 195],
+              [522, 223]
+            ],
+            "labelBBox": { "x": 531, "y": 172, "width": 142, "height": 20 },
+            "step": 1,
+            "back": false
+          },
+          {
+            "id": "step-02",
+            "source": "agents.service",
+            "target": "agents.teams",
+            "label": "launches a session",
+            "points": [
+              [394, 311],
+              [270, 322],
+              [94, 347],
+              [52, 399],
+              [37, 417],
+              [41, 439],
+              [53, 459]
+            ],
+            "labelBBox": { "x": 61, "y": 405, "width": 145, "height": 21 },
+            "step": 2,
+            "back": false
+          },
+          {
+            "id": "step-03",
+            "source": "agents.teams",
+            "target": "agents.service",
+            "label": "session over",
+            "points": [
+              [384, 339],
+              [341, 353],
+              [294, 373],
+              [255, 399],
+              [251, 402],
+              [219, 435],
+              [188, 468]
+            ],
+            "labelBBox": { "x": 264, "y": 405, "width": 105, "height": 21 },
+            "step": 3,
+            "back": true
+          },
+          {
+            "id": "step-04",
+            "source": "agents.service",
+            "target": "github",
+            "label": "opens the pull request",
+            "points": [
+              [626, 369],
+              [640, 378],
+              [654, 389],
+              [667, 399],
+              [687, 415],
+              [687, 424],
+              [709, 438],
+              [739, 457],
+              [750, 454],
+              [783, 468],
+              [790, 470],
+              [797, 473],
+              [804, 476]
+            ],
+            "labelBBox": { "x": 718, "y": 405, "width": 164, "height": 21 },
+            "step": 4,
+            "back": false
+          },
+          {
+            "id": "step-05",
+            "source": "agents.service",
+            "target": "agents.gate",
+            "label": "asks for the review",
+            "points": [
+              [475, 369],
+              [438, 431],
+              [397, 526],
+              [434, 603],
+              [452, 639],
+              [482, 670],
+              [514, 695]
+            ],
+            "labelBBox": { "x": 443, "y": 522, "width": 143, "height": 21 },
+            "step": 5,
+            "back": false
+          },
+          {
+            "id": "step-06",
+            "source": "agents.gate",
+            "target": "agents.service",
+            "label": "changes asked",
+            "points": [
+              [561, 378],
+              [574, 405],
+              [587, 437],
+              [596, 468],
+              [619, 546],
+              [630, 640],
+              [635, 701]
+            ],
+            "labelBBox": { "x": 632, "y": 522, "width": 120, "height": 21 },
+            "step": 6,
+            "back": true
+          },
+          {
+            "id": "step-07",
+            "source": "agents.gate",
+            "target": "github",
+            "label": "pass: approved",
+            "points": [
+              [845, 609],
+              [807, 638],
+              [763, 672],
+              [725, 701]
+            ],
+            "labelBBox": { "x": 816, "y": 639, "width": 122, "height": 21 },
+            "step": 7,
+            "back": true
+          },
+          {
+            "id": "step-08",
+            "source": "github",
+            "target": "agents.service",
+            "label": "merged, done",
+            "points": [
+              [660, 324],
+              [750, 341],
+              [858, 367],
+              [892, 399],
+              [911, 417],
+              [922, 443],
+              [929, 468]
+            ],
+            "labelBBox": { "x": 927, "y": 405, "width": 112, "height": 21 },
+            "step": 8,
+            "back": true
+          }
+        ]
+      },
+      {
+        "id": "who_does_what",
+        "title": "Who does what",
+        "dynamic": false,
+        "bounds": { "x": 0, "y": 0, "width": 480, "height": 1006 },
+        "nodes": [
+          {
+            "id": "founder",
+            "parent": null,
+            "kind": "person",
+            "shape": "person",
+            "title": "Founder",
+            "technology": null,
+            "description": "The direction, the money, the legal side, what cannot be undone.",
+            "compound": false,
+            "x": 129,
+            "y": 0,
+            "width": 240,
+            "height": 135
+          },
+          {
+            "id": "henri",
+            "parent": null,
+            "kind": "app",
+            "shape": "browser",
+            "title": "Henri, the consultant",
+            "technology": "AI agent",
+            "description": "Listens to the raw ideas, compares, plans. Shows the way, does not decide.",
+            "compound": false,
+            "x": 0,
+            "y": 217,
+            "width": 260,
+            "height": 135
+          },
+          {
+            "id": "mouloud",
+            "parent": null,
+            "kind": "app",
+            "shape": "browser",
+            "title": "Mouloud, the CTO",
+            "technology": "AI agent",
+            "description": "Cuts the work, delegates, settles the technique and proves it.",
+            "compound": false,
+            "x": 36,
+            "y": 435,
+            "width": 240,
+            "height": 135
+          },
+          {
+            "id": "agents",
+            "parent": null,
+            "kind": "system",
+            "shape": "rectangle",
+            "title": "Krizaka Agents",
+            "technology": null,
+            "description": "The factory. Its agents write the code, its checks can refuse anyone.",
+            "compound": false,
+            "x": 135,
+            "y": 653,
+            "width": 243,
+            "height": 135
+          },
+          {
+            "id": "github",
+            "parent": null,
+            "kind": "external",
+            "shape": "rectangle",
+            "title": "GitHub",
+            "technology": null,
+            "description": "Holds the tickets and the code, runs the checks, merges.",
+            "compound": false,
+            "x": 137,
+            "y": 871,
+            "width": 240,
+            "height": 135
+          }
+        ],
+        "edges": [
+          {
+            "id": "ta0qsz",
+            "source": "founder",
+            "target": "henri",
+            "label": "raw ideas, then a plan back",
+            "points": [
+              [179, 135],
+              [171, 144],
+              [164, 155],
+              [159, 165],
+              [152, 178],
+              [146, 193],
+              [142, 208]
+            ],
+            "labelBBox": { "x": 160, "y": 166, "width": 174, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "13gk92v",
+            "source": "henri",
+            "target": "mouloud",
+            "label": "a work order, then a report back",
+            "points": [
+              [115, 353],
+              [114, 370],
+              [113, 389],
+              [117, 406],
+              [118, 412],
+              [120, 419],
+              [122, 426]
+            ],
+            "labelBBox": { "x": 118, "y": 384, "width": 202, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1ckcfsx",
+            "source": "founder",
+            "target": "agents",
+            "label": "watches",
+            "points": [
+              [321, 135],
+              [328, 144],
+              [334, 154],
+              [338, 165],
+              [412, 355],
+              [408, 432],
+              [338, 623],
+              [335, 631],
+              [332, 638],
+              [328, 645]
+            ],
+            "labelBBox": { "x": 393, "y": 384, "width": 55, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "hpddhh",
+            "source": "mouloud",
+            "target": "agents",
+            "label": "entrusts the tickets",
+            "points": [
+              [187, 570],
+              [198, 594],
+              [210, 620],
+              [222, 644]
+            ],
+            "labelBBox": { "x": 211, "y": 602, "width": 121, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1j43c91",
+            "source": "agents",
+            "target": "github",
+            "label": "issues, pull requests, merge queue",
+            "points": [
+              [257, 788],
+              [257, 811],
+              [257, 837],
+              [257, 861]
+            ],
+            "labelBBox": { "x": 258, "y": 819, "width": 221, "height": 18 },
+            "step": null,
+            "back": false
+          }
+        ]
+      }
+    ],
+    "fr": [
+      {
+        "id": "factory_inside",
+        "title": "Krizaka Agents, vu de l'intérieur",
+        "dynamic": false,
+        "bounds": { "x": 0, "y": 0, "width": 1044, "height": 1006 },
+        "nodes": [
+          {
+            "id": "mouloud",
+            "parent": null,
+            "kind": "app",
+            "shape": "browser",
+            "title": "Mouloud, le CTO",
+            "technology": "Agent d'IA",
+            "description": "Découpe le travail, délègue, tranche la technique et prouve.",
+            "compound": false,
+            "x": 141,
+            "y": 0,
+            "width": 240,
+            "height": 135
+          },
+          {
+            "id": "founder",
+            "parent": null,
+            "kind": "person",
+            "shape": "person",
+            "title": "Fondateur",
+            "technology": null,
+            "description": "Décide de la direction et de l'argent.",
+            "compound": false,
+            "x": 414,
+            "y": 0,
+            "width": 240,
+            "height": 135
+          },
+          {
+            "id": "agents.door",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "kg, la seule porte",
+            "technology": "Python, Typer",
+            "description": "Une commande pour les personnes et pour les agents.",
+            "compound": false,
+            "x": 138,
+            "y": 217,
+            "width": 246,
+            "height": 135
+          },
+          {
+            "id": "agents.console",
+            "parent": null,
+            "kind": "app",
+            "shape": "browser",
+            "title": "Console",
+            "technology": "React, Krizaka UI",
+            "description": "L'usine en direct dans une page web. Elle ne fait que lire.",
+            "compound": false,
+            "x": 414,
+            "y": 217,
+            "width": 240,
+            "height": 135
+          },
+          {
+            "id": "agents.service",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Service d'exploitation",
+            "technology": "Python, DBOS",
+            "description": "La seule pièce qui exécute des workflows. Après un arrêt, chacun reprend à la dernière étape finie.",
+            "compound": false,
+            "x": 269,
+            "y": 435,
+            "width": 256,
+            "height": 135
+          },
+          {
+            "id": "agents.stores",
+            "parent": null,
+            "kind": "datastore",
+            "shape": "storage",
+            "title": "État",
+            "technology": "SQLite",
+            "description": "Les étapes faites, les attentes, les événements.",
+            "compound": false,
+            "x": 0,
+            "y": 653,
+            "width": 240,
+            "height": 135
+          },
+          {
+            "id": "agents.teams",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Équipes d'agents",
+            "technology": "Krizaka Agents",
+            "description": "Un ticket, une copie séparée du code, une pull request. Une équipe ne fusionne jamais.",
+            "compound": false,
+            "x": 270,
+            "y": 653,
+            "width": 253,
+            "height": 135
+          },
+          {
+            "id": "agents.gate",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Relecture",
+            "technology": "Krizaka Agents",
+            "description": "Un agent qui n'a pas écrit le code. Un verdict pour chaque version.",
+            "compound": false,
+            "x": 554,
+            "y": 653,
+            "width": 246,
+            "height": 135
+          },
+          {
+            "id": "github",
+            "parent": null,
+            "kind": "external",
+            "shape": "rectangle",
+            "title": "GitHub",
+            "technology": null,
+            "description": "Garde les tickets et le code, lance les contrôles, fusionne.",
+            "compound": false,
+            "x": 648,
+            "y": 871,
+            "width": 240,
+            "height": 135
+          }
+        ],
+        "edges": [
+          {
+            "id": "1xnmwu9",
+            "source": "agents.door",
+            "target": "agents.service",
+            "label": "démarre, arrête, lit",
+            "points": [
+              [303, 353],
+              [318, 376],
+              [334, 403],
+              [350, 427]
+            ],
+            "labelBBox": { "x": 334, "y": 384, "width": 122, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "q2w4ez",
+            "source": "agents.service",
+            "target": "agents.stores",
+            "label": "écrit chaque étape",
+            "points": [
+              [312, 570],
+              [280, 595],
+              [244, 623],
+              [212, 648]
+            ],
+            "labelBBox": { "x": 268, "y": 602, "width": 105, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "ss4uyh",
+            "source": "agents.service",
+            "target": "agents.teams",
+            "label": "lance, attend",
+            "points": [
+              [397, 570],
+              [397, 593],
+              [397, 619],
+              [397, 643]
+            ],
+            "labelBBox": { "x": 398, "y": 602, "width": 100, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1rasmm8",
+            "source": "agents.service",
+            "target": "agents.gate",
+            "label": "demande un verdict",
+            "points": [
+              [483, 570],
+              [515, 595],
+              [550, 622],
+              [583, 647]
+            ],
+            "labelBBox": { "x": 546, "y": 602, "width": 90, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "3fef8g",
+            "source": "agents.console",
+            "target": "agents.service",
+            "label": "lit",
+            "points": [
+              [496, 353],
+              [486, 370],
+              [475, 389],
+              [464, 406],
+              [459, 413],
+              [455, 420],
+              [450, 427]
+            ],
+            "labelBBox": { "x": 479, "y": 384, "width": 39, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1y4ya4d",
+            "source": "mouloud",
+            "target": "agents.door",
+            "label": "agit par",
+            "points": [
+              [261, 135],
+              [261, 158],
+              [261, 184],
+              [261, 207]
+            ],
+            "labelBBox": { "x": 262, "y": 166, "width": 81, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1tjftaw",
+            "source": "founder",
+            "target": "agents.console",
+            "label": "regarde",
+            "points": [
+              [534, 135],
+              [534, 158],
+              [534, 184],
+              [534, 207]
+            ],
+            "labelBBox": { "x": 535, "y": 166, "width": 55, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "wklmly",
+            "source": "agents.service",
+            "target": "github",
+            "label": "ouvre la pull request, la suit",
+            "points": [
+              [525, 512],
+              [622, 525],
+              [750, 561],
+              [815, 653],
+              [858, 714],
+              [835, 800],
+              [808, 862]
+            ],
+            "labelBBox": { "x": 840, "y": 711, "width": 203, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "xqbou4",
+            "source": "agents.gate",
+            "target": "github",
+            "label": "approuve",
+            "points": [
+              [705, 788],
+              [715, 811],
+              [726, 838],
+              [736, 862]
+            ],
+            "labelBBox": { "x": 726, "y": 819, "width": 62, "height": 18 },
+            "step": null,
+            "back": false
+          }
+        ]
+      },
+      {
+        "id": "ticket_life",
+        "title": "La vie d'un ticket, un seul workflow du début à la fin",
+        "dynamic": true,
+        "bounds": { "x": 0, "y": 0, "width": 1065, "height": 836 },
+        "nodes": [
+          {
+            "id": "agents.door",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "kg, la seule porte",
+            "technology": "Python, Typer",
+            "description": "Une commande pour les personnes et pour les agents.",
+            "compound": false,
+            "x": 399,
+            "y": 0,
+            "width": 246,
+            "height": 135
+          },
+          {
+            "id": "agents.service",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Service d'exploitation",
+            "technology": "Python, DBOS",
+            "description": "La seule pièce qui exécute des workflows. Après un arrêt, chacun reprend à la dernière étape finie.",
+            "compound": false,
+            "x": 394,
+            "y": 233,
+            "width": 256,
+            "height": 135
+          },
+          {
+            "id": "agents.teams",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Équipes d'agents",
+            "technology": "Krizaka Agents",
+            "description": "Un ticket, une copie séparée du code, une pull request. Une équipe ne fusionne jamais.",
+            "compound": false,
+            "x": 0,
+            "y": 467,
+            "width": 253,
+            "height": 135
+          },
+          {
+            "id": "github",
+            "parent": null,
+            "kind": "external",
+            "shape": "rectangle",
+            "title": "GitHub",
+            "technology": null,
+            "description": "Le code, les tickets, les pull requests, la CI et la merge queue.",
+            "compound": false,
+            "x": 813,
+            "y": 467,
+            "width": 251,
+            "height": 135
+          },
+          {
+            "id": "agents.gate",
+            "parent": null,
+            "kind": "container",
+            "shape": "rectangle",
+            "title": "Relecture",
+            "technology": "Krizaka Agents",
+            "description": "Un agent qui n'a pas écrit le code. Un verdict pour chaque version.",
+            "compound": false,
+            "x": 517,
+            "y": 701,
+            "width": 246,
+            "height": 135
+          }
+        ],
+        "edges": [
+          {
+            "id": "step-01",
+            "source": "agents.door",
+            "target": "agents.service",
+            "label": "démarre le workflow",
+            "points": [
+              [522, 135],
+              [522, 163],
+              [522, 195],
+              [522, 223]
+            ],
+            "labelBBox": { "x": 531, "y": 172, "width": 142, "height": 20 },
+            "step": 1,
+            "back": false
+          },
+          {
+            "id": "step-02",
+            "source": "agents.service",
+            "target": "agents.teams",
+            "label": "lance une session",
+            "points": [
+              [394, 311],
+              [270, 322],
+              [94, 347],
+              [52, 399],
+              [37, 417],
+              [41, 439],
+              [53, 459]
+            ],
+            "labelBBox": { "x": 61, "y": 405, "width": 145, "height": 21 },
+            "step": 2,
+            "back": false
+          },
+          {
+            "id": "step-03",
+            "source": "agents.teams",
+            "target": "agents.service",
+            "label": "session finie",
+            "points": [
+              [384, 339],
+              [341, 353],
+              [294, 373],
+              [255, 399],
+              [251, 402],
+              [219, 435],
+              [188, 468]
+            ],
+            "labelBBox": { "x": 264, "y": 405, "width": 105, "height": 21 },
+            "step": 3,
+            "back": true
+          },
+          {
+            "id": "step-04",
+            "source": "agents.service",
+            "target": "github",
+            "label": "ouvre la pull request",
+            "points": [
+              [626, 369],
+              [640, 378],
+              [654, 389],
+              [667, 399],
+              [687, 415],
+              [687, 424],
+              [709, 438],
+              [739, 457],
+              [750, 454],
+              [783, 468],
+              [790, 470],
+              [797, 473],
+              [804, 476]
+            ],
+            "labelBBox": { "x": 718, "y": 405, "width": 164, "height": 21 },
+            "step": 4,
+            "back": false
+          },
+          {
+            "id": "step-05",
+            "source": "agents.service",
+            "target": "agents.gate",
+            "label": "demande la relecture",
+            "points": [
+              [475, 369],
+              [438, 431],
+              [397, 526],
+              [434, 603],
+              [452, 639],
+              [482, 670],
+              [514, 695]
+            ],
+            "labelBBox": { "x": 443, "y": 522, "width": 143, "height": 21 },
+            "step": 5,
+            "back": false
+          },
+          {
+            "id": "step-06",
+            "source": "agents.gate",
+            "target": "agents.service",
+            "label": "à reprendre",
+            "points": [
+              [561, 378],
+              [574, 405],
+              [587, 437],
+              [596, 468],
+              [619, 546],
+              [630, 640],
+              [635, 701]
+            ],
+            "labelBBox": { "x": 632, "y": 522, "width": 120, "height": 21 },
+            "step": 6,
+            "back": true
+          },
+          {
+            "id": "step-07",
+            "source": "agents.gate",
+            "target": "github",
+            "label": "favorable : approuvée",
+            "points": [
+              [845, 609],
+              [807, 638],
+              [763, 672],
+              [725, 701]
+            ],
+            "labelBBox": { "x": 816, "y": 639, "width": 122, "height": 21 },
+            "step": 7,
+            "back": true
+          },
+          {
+            "id": "step-08",
+            "source": "github",
+            "target": "agents.service",
+            "label": "fusionnée, fini",
+            "points": [
+              [660, 324],
+              [750, 341],
+              [858, 367],
+              [892, 399],
+              [911, 417],
+              [922, 443],
+              [929, 468]
+            ],
+            "labelBBox": { "x": 927, "y": 405, "width": 112, "height": 21 },
+            "step": 8,
+            "back": true
+          }
+        ]
+      },
+      {
+        "id": "who_does_what",
+        "title": "Qui fait quoi",
+        "dynamic": false,
+        "bounds": { "x": 0, "y": 0, "width": 480, "height": 1006 },
+        "nodes": [
+          {
+            "id": "founder",
+            "parent": null,
+            "kind": "person",
+            "shape": "person",
+            "title": "Fondateur",
+            "technology": null,
+            "description": "La direction, l'argent, le juridique, ce qui ne se défait pas.",
+            "compound": false,
+            "x": 129,
+            "y": 0,
+            "width": 240,
+            "height": 135
+          },
+          {
+            "id": "henri",
+            "parent": null,
+            "kind": "app",
+            "shape": "browser",
+            "title": "Henri, le consultant",
+            "technology": "Agent d'IA",
+            "description": "Écoute les idées en vrac, compare, planifie. Montre le chemin, ne décide pas.",
+            "compound": false,
+            "x": 0,
+            "y": 217,
+            "width": 260,
+            "height": 135
+          },
+          {
+            "id": "mouloud",
+            "parent": null,
+            "kind": "app",
+            "shape": "browser",
+            "title": "Mouloud, le CTO",
+            "technology": "Agent d'IA",
+            "description": "Découpe le travail, délègue, tranche la technique et prouve.",
+            "compound": false,
+            "x": 36,
+            "y": 435,
+            "width": 240,
+            "height": 135
+          },
+          {
+            "id": "agents",
+            "parent": null,
+            "kind": "system",
+            "shape": "rectangle",
+            "title": "Krizaka Agents",
+            "technology": null,
+            "description": "L'usine. Ses agents écrivent le code, ses contrôles peuvent refuser tout le monde.",
+            "compound": false,
+            "x": 135,
+            "y": 653,
+            "width": 243,
+            "height": 135
+          },
+          {
+            "id": "github",
+            "parent": null,
+            "kind": "external",
+            "shape": "rectangle",
+            "title": "GitHub",
+            "technology": null,
+            "description": "Garde les tickets et le code, lance les contrôles, fusionne.",
+            "compound": false,
+            "x": 137,
+            "y": 871,
+            "width": 240,
+            "height": 135
+          }
+        ],
+        "edges": [
+          {
+            "id": "ta0qsz",
+            "source": "founder",
+            "target": "henri",
+            "label": "idées en vrac, puis un plan en retour",
+            "points": [
+              [179, 135],
+              [171, 144],
+              [164, 155],
+              [159, 165],
+              [152, 178],
+              [146, 193],
+              [142, 208]
+            ],
+            "labelBBox": { "x": 160, "y": 166, "width": 174, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "13gk92v",
+            "source": "henri",
+            "target": "mouloud",
+            "label": "une consigne, puis un bilan en retour",
+            "points": [
+              [115, 353],
+              [114, 370],
+              [113, 389],
+              [117, 406],
+              [118, 412],
+              [120, 419],
+              [122, 426]
+            ],
+            "labelBBox": { "x": 118, "y": 384, "width": 202, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1ckcfsx",
+            "source": "founder",
+            "target": "agents",
+            "label": "regarde",
+            "points": [
+              [321, 135],
+              [328, 144],
+              [334, 154],
+              [338, 165],
+              [412, 355],
+              [408, 432],
+              [338, 623],
+              [335, 631],
+              [332, 638],
+              [328, 645]
+            ],
+            "labelBBox": { "x": 393, "y": 384, "width": 55, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "hpddhh",
+            "source": "mouloud",
+            "target": "agents",
+            "label": "confie les tickets",
+            "points": [
+              [187, 570],
+              [198, 594],
+              [210, 620],
+              [222, 644]
+            ],
+            "labelBBox": { "x": 211, "y": 602, "width": 121, "height": 18 },
+            "step": null,
+            "back": false
+          },
+          {
+            "id": "1j43c91",
+            "source": "agents",
+            "target": "github",
+            "label": "tickets, pull requests",
+            "points": [
+              [257, 788],
+              [257, 811],
+              [257, 837],
+              [257, 861]
+            ],
+            "labelBBox": { "x": 258, "y": 819, "width": 221, "height": 18 },
+            "step": null,
+            "back": false
+          }
+        ]
+      }
+    ]
+  }
+}

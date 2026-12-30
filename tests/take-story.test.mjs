@@ -43,8 +43,19 @@ const RUNWAY_TASK = new Set([
   "series-26-the-big-clean-up-and-our-real-names",
   "series-27-every-agent-starts-in-the-same-world",
 ]);
+/* The covers drawn with GPT Image 2.5 Sunburst through ElevenLabs, each with the id of its generation, which its note repeats. */
+const ELEVENLABS = {
+  "series-41-we-moved-the-factory-in-three-days": "GRGqqjEvdWlPcbpdGIFl",
+};
 export function coverProvenance(id, made) {
   if (!made || typeof made.note !== "string") return false;
+  if (
+    ELEVENLABS[id] &&
+    made.via === "ElevenLabs" &&
+    made.model === "GPT Image 2.5 Sunburst" &&
+    made.note.includes(`ElevenLabs generation ${ELEVENLABS[id]}`)
+  )
+    return true;
   if (
     RUNWAY_TASK.has(id) &&
     made.via === "Runway" &&
@@ -103,6 +114,17 @@ test("a cover without a Studio run id passes only as a listed local-free excepti
   assert.ok(
     !coverProvenance("series-25-why-we-slowed-down-and-how-we-work-now", { ...runway, note: "made on Runway" }),
     "no task",
+  );
+  const eleven = {
+    model: "GPT Image 2.5 Sunburst",
+    via: "ElevenLabs",
+    note: "ElevenLabs generation GRGqqjEvdWlPcbpdGIFl.",
+  };
+  assert.ok(coverProvenance("series-41-we-moved-the-factory-in-three-days", eleven));
+  assert.ok(!coverProvenance("series-42-unlisted", eleven), "an ElevenLabs cover not listed");
+  assert.ok(
+    !coverProvenance("series-41-we-moved-the-factory-in-three-days", { ...eleven, note: "made on ElevenLabs" }),
+    "no generation",
   );
   const run = "75cdc9c8-5d06-497d-bd54-9dcdad9ca7e7";
   const klein = {
@@ -263,4 +285,23 @@ test("the card's words exist in both languages, and no colour is hard-coded in i
   const css = read("app/globals.css");
   const block = css.slice(css.indexOf(".bl-take {"), css.indexOf(".bl-offline {"));
   assert.ok(!/#[0-9a-fA-F]{3,8}\b|rgb\(/.test(block.replace(/var\(--kz-fg, #000\)/, "")), "tokens only");
+});
+
+test("the latest chapter is out in both languages with its cover and its words, last in date, and its files and the story's are recorded", () => {
+  const chapters = readdirSync(new URL("../content/chapters/", import.meta.url))
+    .filter((f) => f.endsWith(".mdx"))
+    .map((f) => ({ file: f, ...matter(read(`content/chapters/${f}`)).data }))
+    .filter((c) => c.draft === false);
+  const last = Math.max(...chapters.map((c) => c.chapter));
+  const latest = chapters.filter((c) => c.chapter === last);
+  assert.deepEqual(latest.map((c) => c.file.split(".")[1]).sort(), ["en", "fr"]);
+  const newest = Math.max(...chapters.map((c) => Date.parse(c.publishedAt)));
+  for (const c of latest) {
+    assert.ok(media[c.cover], c.file);
+    assert.ok(c.coverAlt, c.file);
+    assert.equal(Date.parse(c.publishedAt), newest, "the featured chapter is the latest published");
+    const [slug, locale] = c.file.split(".");
+    for (const key of [slug, "story"])
+      assert.deepEqual(Object.keys(downloads[`${locale}/${key}`].files).sort(), ["epub", "pdf"], `${locale}/${key}`);
+  }
 });

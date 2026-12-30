@@ -263,6 +263,12 @@
       "seed": 4063,
       "birds": ["falcon", "owl", "duck", "flamingo", "pigeon"],
       "beat": "Not rendered by the series' renderer: drawn as its own text-to-image picture with the media worker's engine (mflux, FLUX.2 [klein] 4B) in the series' ink-and-watercolor look (prompt and seed in lib/media.json). The signal box of the station of chapters 23 to 39 at dusk: a frame of five brass levers under the window, a train waiting in the yard, a track still being laid with piles of sleepers beside it; the falcon on the window sill, looking at the unfinished track."
+    },
+    {
+      "post": "we-moved-the-factory-in-three-days",
+      "seed": 4101,
+      "birds": ["falcon", "owl", "duck", "flamingo", "pigeon"],
+      "beat": "Not rendered by the series' renderer: drawn with GPT Image 2.5 Sunburst through ElevenLabs in the series' ink-and-watercolor look (prompt in lib/media.json; the model takes no seed, the number only keeps the list unique). A small station under snow: Henri, a hoopoe, on the wooden platform, looks up at Mouloud, a grey parrot, at the window of the signal box."
     }
   ],
   "sprites": {

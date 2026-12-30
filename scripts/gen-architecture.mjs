@@ -55,6 +55,13 @@ export const MODELS = [
     system: "agents",
     views: ["factory_target", "event_wake"],
   },
+  {
+    model: "content/diagrams/krizaka-agents-2-0.c4",
+    translations: "content/diagrams/krizaka-agents-2-0.fr.json",
+    out: "lib/architecture-agents-2-0.json",
+    system: null,
+    views: ["factory_inside", "ticket_life", "who_does_what"],
+  },
 ];
 export const BASE_FILES = ["specification.c4", "org.c4"];
 
