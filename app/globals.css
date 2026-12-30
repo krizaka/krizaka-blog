@@ -516,7 +516,7 @@ picture {
   }
 }
 
-.bl-prose figure {
+.bl-prose figure:not(.bl-table) {
   margin-block: 2.25rem;
 }
 
