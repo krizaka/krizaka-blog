@@ -179,7 +179,7 @@ test("the reading page passes axe in both themes", async () => {
 test("a table of a text is named by its columns", async () => {
   const page = await browser.newPage();
   try {
-    await page.goto(`${site.base}/en/story/we-moved-the-factory-in-three-days/`);
+    await page.goto(`${site.base}/en/story/how-the-interface-is-built/`);
     const named = await page
       .locator(".bl-prose > .bl-table")
       .evaluateAll((tables) =>
