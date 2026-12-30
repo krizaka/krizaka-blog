@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import matter from "gray-matter";
+import { DomUtils, parseDocument } from "htmlparser2";
 import { postsNewestFirst, storyOf } from "../lib/home.ts";
 import { linksOf, renderAt } from "./helpers/render.mjs";
 
@@ -64,7 +65,7 @@ test("the home links every chapter of the content once, with what was built and 
       assert.equal(links.filter((a) => a.href === path && a.words === title).length, 1, path);
     assert.equal(links.filter((a) => a.href === first.path).length, 2, "chapter 1 is also the way in of a new reader");
     const { startPre, startChapter, startMid, startBasics, startPost } = messages[locale].home;
-    const words = html.replaceAll(/<[^<>]*>/g, "");
+    const words = DomUtils.textContent(parseDocument(html));
     assert.ok(
       words.includes(startPre + startChapter + startMid + startBasics + startPost),
       `${locale}: the start line`,
