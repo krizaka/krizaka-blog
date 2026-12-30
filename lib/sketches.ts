@@ -1,9 +1,7 @@
-/* The chapters' pen drawings by id (krizaka-internal#3943): a chapter writes <Sketch id title><Callout n label>…</Callout></Sketch>,
-   the drawing is a typed spec in content/sketches/<id>.ts (no SVG by hand), the words are the chapter's own. The block that
-   draws them is @krizaka/ui/sketch (krizaka-internal#4006); its types are the only ones. Checked here and in
-   tests/sketches.test.mjs: an unknown id is refused, the numbers run 1 to n across a before / after pair, every shape stays
+/* The chapters' drawn screens by id (krizaka-internal#3943): a chapter writes <Sketch id title><Callout n label>…</Callout></Sketch>,
+   the drawing is a typed spec in content/sketches/<id>.ts (no SVG by hand), the words are the chapter's own. They
+   are drawn by app/components/pages/SketchView.tsx (krizaka-internal#8124). Checked here and in tests/sketches.test.mjs: an unknown id is refused, the numbers run 1 to n across a before / after pair, every shape stays
    in its drawing, and every number has exactly one legend line and the reverse. */
-import type { SketchLegendItem, SketchShape, SketchSpec } from "@krizaka/ui/sketch";
 import cockpitToday from "../content/sketches/cockpit-today.ts";
 import cockpitRefresh from "../content/sketches/cockpit-refresh.ts";
 import cockpitMachine from "../content/sketches/cockpit-machine.ts";
@@ -24,6 +22,32 @@ import grafanaSeenFromOutside from "../content/sketches/grafana-seen-from-outsid
 import grafanaAlertFlow from "../content/sketches/grafana-alert-flow.ts";
 import grafanaCockpitBlock from "../content/sketches/grafana-cockpit-block.ts";
 import socialRow from "../content/sketches/social-row.ts";
+
+/** A point of a drawing, in its own units, from the screen's top left. */
+export type Pt = [number, number];
+type Box = { x: number; y: number; w: number; h: number };
+/** One thing drawn on the screen: a panel, a button, lines standing for text, a line, an arrow, a glyph of `@krizaka/icons`, a masked area. */
+export type SketchShape =
+  | ({ kind: "box"; fill?: "none" | "soft" | "accent"; dashed?: boolean } & Box)
+  | ({ kind: "button"; variant: "primary" | "secondary" } & Box)
+  | { kind: "lines"; x: number; y: number; w: number; count: number }
+  | { kind: "line" | "arrow"; from: Pt; to: Pt }
+  | { kind: "icon"; x: number; y: number; name: string; size?: number }
+  | ({ kind: "hatch" } & Box);
+/** A number of the legend: it stands at `from`, a line leading to `at`, or at `at` itself. */
+export type SketchCallout = { n: number; at: Pt; from?: Pt };
+export type SketchSpec = {
+  width: number;
+  height: number;
+  /** A screen's outline (the default), a phone's, or nothing. */
+  frame?: "desktop" | "phone" | "none";
+  /** Kept in the drawings made for the pen; a straight stroke has no use for it. */
+  seed?: number;
+  shapes: SketchShape[];
+  callouts?: SketchCallout[];
+};
+/** One line of the legend: the number, the name of the part, what it is for. */
+export type SketchLegendItem = { n: number; label: string; text: string };
 
 /** One drawing of a chapter: one screen, or a before / after pair whose callouts are numbered 1 to n across both. */
 export type SketchEntry = { spec: SketchSpec } | { before: SketchSpec; after: SketchSpec };
@@ -73,6 +97,17 @@ const pointsOf = (shape: SketchShape): [number, number][] => {
   return [corner];
 };
 
+/** What a drawing may hold: no words, the legend carries them. */
+const KINDS = new Set<string>([
+  "box",
+  "button",
+  "lines",
+  "line",
+  "arrow",
+  "icon",
+  "hatch",
+] satisfies SketchShape["kind"][]);
+
 const inside = (spec: SketchSpec, [x, y]: [number, number]) => x >= 0 && y >= 0 && x <= spec.width && y <= spec.height;
 
 /** Every problem of a drawing: numbers 1..n each once, shapes and callouts inside their drawing. */
@@ -89,7 +124,8 @@ export function drawingProblems(id: string, entry: SketchEntry): string[] {
   specsOf(entry).forEach((spec, k) => {
     spec.shapes.forEach((shape, i) => {
       if (!pointsOf(shape).every((p) => inside(spec, p))) out.push(`${id}: drawing ${k + 1}, shape ${i + 1} leaves it`);
-      if (shape.kind === "text") out.push(`${id}: no words inside a drawing, the legend carries them (shape ${i + 1})`);
+      if (!KINDS.has(shape.kind))
+        out.push(`${id}: no words inside a drawing, the legend carries them (shape ${i + 1})`);
     });
     for (const c of spec.callouts ?? []) {
       if (!inside(spec, c.at) || (c.from && !inside(spec, c.from)))

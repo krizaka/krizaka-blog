@@ -1,8 +1,7 @@
 /* Chapter 35: the Health tab of « La machine » (MachineView of cockpit-next, read on 16 November 2026): six tabs, one
    verdict card, the strip of sources to watch, then six rows (Teams, Trains, Scheduled tasks, Alerts, Locks, Cockpit
    refreshes), each with its verdict in words, the date of its source and a fold. Not to scale, no data. */
-import type { SketchShape } from "@krizaka/ui/sketch";
-import type { SketchEntry } from "../../lib/sketches.ts";
+import type { SketchEntry, SketchShape } from "../../lib/sketches.ts";
 
 const row = (y: number, open = false): SketchShape[] => [
   { kind: "box", x: 16, y, w: 368, h: open ? 40 : 22, fill: open ? "soft" : "none" },

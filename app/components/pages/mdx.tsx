@@ -12,21 +12,20 @@ import { Pairs } from "./Pairs";
 import { Pipeline } from "./Pipeline";
 import { ProseTable } from "./ProseTable";
 import { Rails } from "./Rails";
+import { SketchFigure } from "./SketchView";
 import { Split } from "./Split";
 import { Layers } from "./Layers";
 import { Bars } from "./Bars";
 import { Utilization } from "./Utilization";
 import { Train } from "./Train";
 import { TeamBoard } from "./TeamBoard";
-import { MouloudPlate } from "./MouloudPlate";
 import { CockpitTour } from "./CockpitTour";
 import { C4Zoom } from "./C4Zoom";
 import { ArchitectureView } from "./ArchitectureView";
 import { RunCases, RunConsole } from "./RunProof";
 import { trainFrames } from "@/lib/train-sim";
 import { BOARD } from "@/lib/team-board";
-import { Sketch, SketchPair, type SketchLegendItem } from "@krizaka/ui/sketch";
-import { drawingProblems, legendFor, legendProblems, sketchOf } from "@/lib/sketches";
+import { drawingProblems, legendProblems, type SketchLegendItem, sketchOf } from "@/lib/sketches";
 
 type RailProps = { name: string; state?: string; station?: string; wagons: string };
 
@@ -69,8 +68,8 @@ export function mdxComponentsFor(locale: Locale) {
     Train: ({ label }: { label?: string }) => <Train frames={trainFrames()} labels={d.train} label={label} />,
     /* The « équipe » board of the cockpit on simulated data (lib/team-board.ts): <TeamBoard label?/>. A fact lifts « non prouvé ». */
     TeamBoard: ({ label }: { label?: string }) => <TeamBoard board={[...BOARD]} labels={d.board} label={label} />,
-    /* Mouloud's specimen portrait, the grey parrot that pilots: <Mouloud label?/>. */
-    Mouloud: ({ label }: { label?: string }) => <MouloudPlate labels={d.mouloud} label={label} />,
+    /* It drew a bird on a plate; the tag leaves its chapter with krizaka-internal#8126. */
+    Mouloud: () => null,
     /* The cockpit's screens grouped and clickable (lib/cockpit-tour.ts): <CockpitTour label?/>. Click a screen to see its mock. */
     CockpitTour: ({ label }: { label?: string }) => <CockpitTour labels={d.cockpitTour} label={label} />,
     /* C4 architecture zoom on a fictional system (lib/c4-zoom.ts): <C4Zoom label?/>. Click to drill from C1 to C4. */
@@ -187,6 +186,8 @@ export function mdxComponentsFor(locale: Locale) {
       );
     },
     Tab: ({ children }: { children: ReactNode }) => <>{children}</>,
+    /* The empty corner of a table is a cell, not a heading with nothing to say. */
+    th: ({ children, ...cell }: ComponentProps<"th">) => (children ? <th {...cell}>{children}</th> : <td />),
     table: ({ children }: ComponentProps<"table">) => <ProseTable label={t.table}>{children}</ProseTable>,
     Note: ({ children }: { children: ReactNode }) => <div className="bl-note">{children}</div>,
     Figure: (props: { id: string; alt: string; caption?: React.ReactNode }) => <Figure {...props} locale={locale} />,
@@ -239,12 +240,11 @@ export function mdxComponentsFor(locale: Locale) {
       <Split label={label} sides={childProps<{ title: string; items?: string }>(children)} />
     ),
     Side: () => null,
-    /* <Plate label>…</Plate>: a framed figure around blocks that are not a figure themselves (CodeTabs of real excerpts). */
+    /* <Plate label>…</Plate>: one caption for blocks that are not a figure themselves (CodeTabs of real excerpts). */
     Plate: ({ label, children }: { label: string; children: ReactNode }) => (
-      <figure className="bl-plate" data-reveal="soft">
-        <div className="bl-plate-paper">{children}</div>
-        <figcaption>{label}</figcaption>
-      </figure>
+      <FigureFrame caption={label} bare>
+        {children}
+      </FigureFrame>
     ),
     Layers: ({ label, children }: { label: string; children: ReactNode }) => (
       <Layers
@@ -262,10 +262,9 @@ export function mdxComponentsFor(locale: Locale) {
       data: string;
     }) => <Bars {...props} locale={locale} />,
     Row: ({ children }: { children: React.ReactNode }) => <div className="bl-row">{children}</div>,
-    /* <Sketch id title><Callout n label>what it is for</Callout></Sketch>: a screen drawn as with a pen in a notebook by
-       @krizaka/ui/sketch, its spec in content/sketches/<id>.ts (lib/sketches.ts), its legend the chapter's words, one line
-       per circled number. A before / after pair is a SketchPair, each side with its own lines. A bad id, a number without
-       its line or a line without its number fails the build. The SVG is named by aria-label only (no <title>). */
+    /* <Sketch id title><Callout n label>what it is for</Callout></Sketch>: a screen drawn from its spec in content/sketches/<id>.ts
+       (lib/sketches.ts), its legend the chapter's words, one line per number. A before / after pair has two drawings, each with its own
+       lines. A bad id, a number without its line or a line without its number fails the build. */
     Sketch: ({ id, title, children }: { id: string; title: string; children?: ReactNode }) => {
       const entry = sketchOf(id);
       const legend: SketchLegendItem[] = childProps<{ n: string; label: string; children?: ReactNode }>(children).map(
@@ -284,36 +283,7 @@ export function mdxComponentsFor(locale: Locale) {
         ),
       ];
       if (problems.length > 0) throw new Error(problems.join("\n"));
-      if ("spec" in entry)
-        return (
-          <Sketch
-            className="bl-sketch"
-            data-sketch={id}
-            title={title}
-            spec={entry.spec}
-            legend={legend}
-            caption={title}
-          />
-        );
-      return (
-        <figure className="bl-sketch" data-sketch={id}>
-          <SketchPair
-            beforeLabel={d.sketch.before}
-            afterLabel={d.sketch.after}
-            before={{
-              title: `${d.sketch.before}${d.sketch.separator}${title}`,
-              spec: entry.before,
-              legend: legendFor(entry.before, legend),
-            }}
-            after={{
-              title: `${d.sketch.after}${d.sketch.separator}${title}`,
-              spec: entry.after,
-              legend: legendFor(entry.after, legend),
-            }}
-          />
-          <figcaption className="kz-sketch-caption">{title}</figcaption>
-        </figure>
-      );
+      return <SketchFigure title={title} entry={entry} legend={legend} words={d.sketch} />;
     },
     Callout: () => null,
     /* A model named in a post, linked to its official page (lib/models.ts) — the first mention; the lint checks it. */

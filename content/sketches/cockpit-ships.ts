@@ -1,8 +1,7 @@
 /* Chapter 35: « Ce qui sort », By product tab (DeliveriesView of cockpit-next, read on 16 November 2026): three tabs, one card
    per product with the board's counts, the train and its red pull requests, the last release and deploy, the date of its
    oldest source and a link to GitHub. Not to scale, no data. */
-import type { SketchShape } from "@krizaka/ui/sketch";
-import type { SketchEntry } from "../../lib/sketches.ts";
+import type { SketchEntry, SketchShape } from "../../lib/sketches.ts";
 
 const card = (x: number): SketchShape[] => [
   { kind: "box", x, y: 44, w: 110, h: 186 },

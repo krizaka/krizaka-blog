@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { INITIAL_STATE, LEVELS, c4Problems, nodesAt, zoomIn, zoomOut } from "../lib/c4-zoom.ts";
+import { readFileSync } from "node:fs";
+import { renderText } from "./helpers/render.mjs";
+import { INITIAL_STATE, LEVELS, NODE_IDS, c4Problems, nodesAt, zoomIn, zoomOut } from "../lib/c4-zoom.ts";
 
 test("INITIAL_STATE is C1 with an empty path", () => {
   assert.equal(INITIAL_STATE.level, "c1");
@@ -62,4 +64,25 @@ test("LEVELS has four entries in order", () => {
 
 test("c4Problems returns empty on the current data", () => {
   assert.deepEqual(c4Problems(), []);
+});
+
+test("its labels are in the language of the page", async () => {
+  const words = (locale) => JSON.parse(readFileSync(`messages/${locale}.json`, "utf8")).c4Zoom;
+  const [en, fr] = [words("en"), words("fr")];
+  for (const { nodes } of [en, fr]) assert.deepEqual(Object.keys(nodes), [...NODE_IDS]);
+  const said = ({ nodes, ...rest }) => [
+    ...Object.values(nodes).flatMap(Object.values),
+    rest.back,
+    rest.zoomIn,
+    rest.note,
+  ];
+  const shared = new Set(said(en));
+  const onlyFrench = said(fr).filter((word) => !shared.has(word));
+  assert.ok(onlyFrench.length > 5);
+  const [english, french] = [await renderText("<C4Zoom />", "en"), await renderText("<C4Zoom />", "fr")];
+  assert.deepEqual(
+    onlyFrench.filter((word) => english.includes(word)),
+    [],
+  );
+  for (const { name } of Object.values(fr.nodes)) assert.ok(french.includes(name), name);
 });

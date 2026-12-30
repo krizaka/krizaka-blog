@@ -1,28 +1,30 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@krizaka/ui/button";
 import { format } from "@/lib/locale";
-import type { Beat, Frame, Lane, Reason } from "@/lib/train-sim";
+import type { Beat, Check, Frame, Lane, PlacedCar, Reason } from "@/lib/train-sim";
+import { FigureFrame } from "./FigureFrame";
 
 /* The chapter's merge train, played from a pure simulation (lib/train-sim.ts): pull requests enter the queue, a check turns
-   green or red, a red one is set aside on the siding with its reason, the head merges and the line advances. Every car is in
-   the drawing from the start, off to the left until it enters, so each beat is only a CSS move between two still frames — no
-   library. It plays by itself, with controls to pause, step and restart. Under `prefers-reduced-motion` it does not move or
-   play: it shows the final frame and the beats are the ordered text list, which is also what a screen reader reads. */
+   green or red, a red one is set aside with its reason, the head merges and the line advances. It opens on its last frame and
+   nothing moves until the reader asks: play, or one beat at a time. The beat is said as it changes, and the ordered list under
+   the drawing is its text version. */
 
 type Labels = {
   caption: string;
   gate: string;
-  legend: Record<"queue" | "merged" | "siding" | "green" | "red" | "running", string>;
   beats: Record<Beat, string>;
   reasons: Record<Reason, string>;
   controls: Record<"play" | "pause" | "prev" | "next" | "restart" | "progress", string>;
   textTitle: string;
 };
 
+const BEAT_MS = 1700;
 const VIEW = { w: 680, h: 250 };
 const CAR = { w: 74, h: 34, gap: 12 };
 const GATE_X = 322;
 const TRACK_Y = 104;
+const MIDDLE = TRACK_Y + CAR.h / 2;
 
 /** The top-left of a car at (lane, index): the queue runs left of the gate head-first, the merged line climbs to the right,
     the siding sits below the gate. A car not yet entered waits off the left edge. */
@@ -34,171 +36,132 @@ function slot(lane: Lane | "staged", index: number): { x: number; y: number } {
   return { x: -CAR.w - 24, y: TRACK_Y };
 }
 
+const LANE_LOOK: Record<Lane | "staged", string> = {
+  staged: "opacity-0 stroke-border-strong",
+  queue: "stroke-border-strong",
+  merged: "stroke-success",
+  siding: "stroke-danger",
+};
+const CHECK_LOOK: Partial<Record<Check, string>> = {
+  running: "fill-accent",
+  green: "fill-success",
+  red: "fill-danger",
+};
+
 const beatText = (l: Labels, f: Frame): string =>
   format(l.beats[f.beat], { pr: f.carLabel ?? "", reason: f.reason ? l.reasons[f.reason] : "" });
 
+function Car({ name, car, labels }: Readonly<{ name: string; car?: PlacedCar; labels: Labels }>) {
+  const lane = car?.lane ?? "staged";
+  const { x, y } = slot(lane, car?.index ?? 0);
+  return (
+    <g
+      className={`transition-transform duration-700 motion-reduce:transition-none ${LANE_LOOK[lane]}`}
+      style={{ transform: `translate(${x}px, ${y}px)` }}
+    >
+      <rect className="fill-surface-2" width={CAR.w} height={CAR.h} rx={4} />
+      <circle
+        className={(car && CHECK_LOOK[car.check]) ?? "fill-fg-muted"}
+        stroke="none"
+        cx={CAR.w - 11}
+        cy={11}
+        r={5}
+      />
+      <text className="fill-fg" stroke="none" fontSize={13} x={CAR.w / 2 - 6} y={CAR.h / 2 + 5} textAnchor="middle">
+        {name}
+      </text>
+      {lane === "siding" && car?.reason && (
+        <text className="fill-fg-danger" stroke="none" fontSize={12} y={CAR.h + 17}>
+          {labels.reasons[car.reason]}
+        </text>
+      )}
+    </g>
+  );
+}
+
 export function Train({ frames, labels, label }: Readonly<{ frames: Frame[]; labels: Labels; label?: string }>) {
-  const calm = useReducedMotion();
-  const [at, setAt] = useState(0);
+  const last = frames.length - 1;
+  const [at, setAt] = useState(last);
   const [playing, setPlaying] = useState(false);
-
-  // The reader who asked for no motion starts on the last frame (the finished yard) and never autoplays.
-  useEffect(() => {
-    if (calm) {
-      setPlaying(false);
-      setAt(frames.length - 1);
-    } else {
-      setPlaying(true);
-    }
-  }, [calm, frames.length]);
+  const running = playing && at < last;
 
   useEffect(() => {
-    if (!playing) return;
-    if (at >= frames.length - 1) {
-      setPlaying(false);
-      return;
-    }
-    const id = setTimeout(() => setAt((n) => Math.min(n + 1, frames.length - 1)), 1700);
+    if (!running) return;
+    const id = setTimeout(() => setAt((n) => Math.min(n + 1, last)), BEAT_MS);
     return () => clearTimeout(id);
-  }, [playing, at, frames.length]);
+  }, [running, at, last]);
 
   const frame = frames[at];
-  // Every car that ever appears, in order of first entry, so each keeps its place in the DOM across beats.
+  // Every car that ever appears, in order of first entry, so each keeps its place in the page across beats.
   const cars = useMemo(() => {
     const seen = new Map<string, string>();
     for (const f of frames) for (const c of f.cars) if (!seen.has(c.id)) seen.set(c.id, c.label);
-    return [...seen].map(([id, carLabel]) => ({ id, label: carLabel }));
+    return [...seen].map(([id, name]) => ({ id, name }));
   }, [frames]);
   const placed = new Map(frame.cars.map((c) => [c.id, c]));
 
   const go = (n: number) => {
     setPlaying(false);
-    setAt(Math.max(0, Math.min(n, frames.length - 1)));
+    setAt(Math.max(0, Math.min(n, last)));
   };
+  const toggle = () => {
+    if (at === last) setAt(0);
+    setPlaying(!running);
+  };
+  const caption = label ?? labels.caption;
 
   return (
-    <figure className="bl-train" data-reveal="soft">
-      <div className="bl-plate-paper">
+    <FigureFrame caption={caption}>
+      <div className="overflow-x-auto p-4" tabIndex={0} role="group" aria-label={caption}>
         <svg
-          className="bl-train-svg"
+          className="mx-auto block h-auto w-full min-w-136"
           viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
-          width={VIEW.w}
           aria-hidden="true"
           focusable="false"
+          fill="none"
+          strokeWidth={1.5}
         >
-          {/* the queue line, the climb of the merged line, the siding branch */}
-          <line className="bl-train-track" x1={10} y1={TRACK_Y + CAR.h / 2} x2={GATE_X} y2={TRACK_Y + CAR.h / 2} />
-          <line
-            className="bl-train-track bl-train-track-merged"
-            x1={GATE_X}
-            y1={TRACK_Y + CAR.h / 2}
-            x2={VIEW.w - 10}
-            y2={TRACK_Y - 60 + CAR.h / 2}
-          />
+          <path className="stroke-border-strong" d={`M10 ${MIDDLE}H${GATE_X}`} />
+          <path className="stroke-success" d={`M${GATE_X} ${MIDDLE}L${VIEW.w - 10} ${MIDDLE - 60}`} />
           <path
-            className="bl-train-track bl-train-track-siding"
-            d={`M ${GATE_X} ${TRACK_Y + CAR.h / 2} L ${GATE_X - 70} ${TRACK_Y + 74 + CAR.h / 2} L ${GATE_X - 150} ${TRACK_Y + 74 + CAR.h / 2}`}
-            fill="none"
+            className="stroke-danger"
+            strokeDasharray="6 4"
+            d={`M${GATE_X} ${MIDDLE}L${GATE_X - 70} ${MIDDLE + 74}H${GATE_X - 150}`}
           />
-          <line className="bl-train-gate" x1={GATE_X} y1={TRACK_Y - 66} x2={GATE_X} y2={TRACK_Y + CAR.h + 20} />
-          <text className="bl-train-gate-label" x={GATE_X + 6} y={TRACK_Y - 54}>
+          <path className="stroke-accent" d={`M${GATE_X} ${TRACK_Y - 66}V${TRACK_Y + CAR.h + 20}`} />
+          <text className="fill-fg-accent" stroke="none" fontSize={13} x={GATE_X + 8} y={TRACK_Y - 54}>
             {labels.gate}
           </text>
-
-          {cars.map((car) => {
-            const p = placed.get(car.id);
-            const pos = slot(p?.lane ?? "staged", p?.index ?? 0);
-            return (
-              <g
-                key={car.id}
-                className="bl-train-car"
-                data-lane={p?.lane ?? "staged"}
-                data-check={p?.check ?? "none"}
-                transform={`translate(${pos.x} ${pos.y})`}
-              >
-                <rect x={0} y={0} width={CAR.w} height={CAR.h} rx={2} />
-                <circle className="bl-train-check" cx={CAR.w - 11} cy={11} r={5} />
-                <text className="bl-train-car-label" x={CAR.w / 2} y={CAR.h / 2 + 4} textAnchor="middle">
-                  {car.label}
-                </text>
-                {p?.lane === "siding" && p.reason ? (
-                  <text className="bl-train-reason" x={0} y={CAR.h + 16}>
-                    {labels.reasons[p.reason]}
-                  </text>
-                ) : null}
-              </g>
-            );
-          })}
+          {cars.map((car) => (
+            <Car key={car.id} name={car.name} car={placed.get(car.id)} labels={labels} />
+          ))}
         </svg>
-
-        {/* a visual echo of the current beat; the ordered list below is what a screen reader reads */}
-        <p className="bl-train-beat" aria-hidden="true">
+      </div>
+      <div className="bl-inset p-4">
+        <output className="block min-h-12">
+          {format(labels.controls.progress, { k: String(at + 1), n: String(frames.length) })} ·{" "}
           {beatText(labels, frame)}
-        </p>
-
-        <div className="bl-train-controls">
-          <button type="button" className="bl-train-btn" onClick={() => go(0)} aria-label={labels.controls.restart}>
-            ⟲
-          </button>
-          <button
-            type="button"
-            className="bl-train-btn"
-            onClick={() => go(at - 1)}
-            disabled={at === 0}
-            aria-label={labels.controls.prev}
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            className="bl-train-btn bl-train-play"
-            onClick={() => (at >= frames.length - 1 ? go(0) : setPlaying((p) => !p))}
-            aria-label={playing ? labels.controls.pause : labels.controls.play}
-          >
-            {playing ? "❚❚" : "▶"}
-          </button>
-          <button
-            type="button"
-            className="bl-train-btn"
-            onClick={() => go(at + 1)}
-            disabled={at >= frames.length - 1}
-            aria-label={labels.controls.next}
-          >
-            ›
-          </button>
-          <span className="bl-train-progress">
-            {format(labels.controls.progress, { k: String(at + 1), n: String(frames.length) })}
-          </span>
+        </output>
+        <div className="flex flex-wrap gap-2">
+          <Button className="h-11" variant="primary" onClick={toggle}>
+            {running ? labels.controls.pause : labels.controls.play}
+          </Button>
+          <Button className="h-11" variant="outline" onClick={() => go(at - 1)} aria-disabled={at === 0}>
+            {labels.controls.prev}
+          </Button>
+          <Button className="h-11" variant="outline" onClick={() => go(at + 1)} aria-disabled={at === last}>
+            {labels.controls.next}
+          </Button>
+          <Button className="h-11" variant="outline" onClick={() => go(0)}>
+            {labels.controls.restart}
+          </Button>
         </div>
-
-        <ul className="bl-train-legend" aria-hidden="true">
-          <li data-check="green">{labels.legend.green}</li>
-          <li data-check="red">{labels.legend.red}</li>
-          <li data-lane="siding">{labels.legend.siding}</li>
-          <li data-lane="merged">{labels.legend.merged}</li>
-        </ul>
-
-        <ol className="bl-train-text" aria-label={labels.textTitle}>
+        <ol aria-label={labels.textTitle}>
           {frames.slice(1).map((f) => (
             <li key={f.step}>{beatText(labels, f)}</li>
           ))}
         </ol>
       </div>
-      <figcaption>{label ?? labels.caption}</figcaption>
-    </figure>
+    </FigureFrame>
   );
-}
-
-/** Whether the reader asked the system for no motion; recomputed if they change it. */
-function useReducedMotion(): boolean {
-  const [calm, setCalm] = useState(false);
-  const mql = useRef<MediaQueryList | null>(null);
-  useEffect(() => {
-    mql.current = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
-    const on = () => setCalm(mql.current?.matches ?? false);
-    on();
-    mql.current.addEventListener("change", on);
-    return () => mql.current?.removeEventListener("change", on);
-  }, []);
-  return calm;
 }

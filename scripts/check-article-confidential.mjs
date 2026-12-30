@@ -21,7 +21,6 @@ export const ARTICLE_FILES = [
   "content/chapters/let-me-show-you-the-machine.fr.mdx",
   "app/components/pages/Train.tsx",
   "app/components/pages/TeamBoard.tsx",
-  "app/components/pages/MouloudPlate.tsx",
   "app/components/pages/CockpitTour.tsx",
   "app/components/pages/C4Zoom.tsx",
   "lib/train-sim.ts",
@@ -47,7 +46,7 @@ export const ARTICLE_FILES = [
 ];
 
 /** The message subtrees the figures draw their words from (scanned as text). */
-export const FIGURE_MESSAGE_KEYS = ["train", "board", "mouloud", "cockpitTour", "c4Zoom", "architecture"];
+export const FIGURE_MESSAGE_KEYS = ["train", "board", "cockpitTour", "c4Zoom", "architecture"];
 
 const privateRepoLink = new RegExp(String.raw`github\.com/krizaka/(${PRIVATE_REPOS.join("|")})\b`);
 

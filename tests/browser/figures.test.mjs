@@ -1,6 +1,6 @@
-// The figures of the texts on the built site, in a real browser (krizaka-internal#8123). Reads out/, which `npm run build` writes.
+// The figures of the texts on the built site, in a real browser (krizaka-internal#8123, #8124). Reads out/, which `npm run build` writes.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
@@ -8,17 +8,7 @@ import { mapPool } from "../../lib/pool.mjs";
 import { serveBuiltSite } from "../helpers/built-site.mjs";
 
 const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const BLOCK = /<(?:Pipeline|Compare|Split|Numbers|Steps|Layers|Rails|Note|CodeTabs|RunConsole|RunCases)\b/g;
-/** The eight chapters that hold the most blocks made of words. */
-const FULLEST = readdirSync("content/chapters")
-  .filter((name) => name.endsWith(".fr.mdx"))
-  .map((name) => ({
-    slug: name.replace(".fr.mdx", ""),
-    blocks: readFileSync(`content/chapters/${name}`, "utf8").match(BLOCK)?.length ?? 0,
-  }))
-  .sort((a, b) => b.blocks - a.blocks)
-  .slice(0, 8)
-  .map(({ slug }) => slug);
+const MACHINE = "/en/story/let-me-show-you-the-machine/";
 
 let site;
 let browser;
@@ -33,7 +23,7 @@ after(async () => {
   site?.close();
 });
 
-/** What axe refuses on a page, and what makes the page or one of its figures scroll sideways, but code and a box the keyboard reaches. */
+/** What axe refuses on a page, and what makes the page or one of its figures scroll sideways, but code, a box the keyboard reaches and a chart (it holds its words for screen readers in one pixel). */
 async function problemsOf({ path, width, theme }) {
   const context = await browser.newContext({
     serviceWorkers: "block",
@@ -51,7 +41,7 @@ async function problemsOf({ path, width, theme }) {
       const wide = root.scrollWidth > root.clientWidth ? [`the page is ${root.scrollWidth} px wide`] : [];
       const cut = [...document.querySelectorAll(".bl-frame, .bl-frame :not(pre, pre *)")]
         .filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline")
-        .filter((el) => !el.querySelector("pre") && el.tabIndex < 0)
+        .filter((el) => !el.querySelector("pre") && el.tabIndex < 0 && !el.closest(".kzc"))
         .filter((el) => !el.closest('[tabindex="0"]'))
         .map((el) => `${el.tagName} « ${el.textContent.slice(0, 40)} » scrolls`);
       const { violations } = await globalThis.axe.run();
@@ -63,12 +53,26 @@ async function problemsOf({ path, width, theme }) {
   }
 }
 
-test("the word figures pass axe and hold in a phone", async () => {
-  const views = FULLEST.flatMap((slug) =>
-    [320, 1280].flatMap((width) => ["light", "dark"].map((theme) => ({ path: `/fr/story/${slug}/`, width, theme }))),
-  );
-  assert.equal(views.length, 32);
-  assert.deepEqual((await mapPool(views, 4, problemsOf)).flat(), []);
+/** Every text of the site, at its two widths and in its two themes: how many pages are open at once is bounded. */
+const VIEWS = ["en", "fr"].flatMap((locale) =>
+  Object.entries({ chapters: "story", posts: "basics" }).flatMap(([dir, section]) =>
+    readdirSync(`content/${dir}`)
+      .filter((name) => name.endsWith(`.${locale}.mdx`))
+      .flatMap((name) =>
+        [320, 1280].flatMap((width) =>
+          ["light", "dark"].map((theme) => ({
+            path: `/${locale}/${section}/${name.replace(`.${locale}.mdx`, "")}/`,
+            width,
+            theme,
+          })),
+        ),
+      ),
+  ),
+);
+
+test("every chapter passes axe with its figures", async () => {
+  assert.ok(VIEWS.length >= 352, `${VIEWS.length} views`);
+  assert.deepEqual((await mapPool(VIEWS, 4, problemsOf)).flat(), []);
 });
 
 test("a numbered list shows its numbers, and a table never cuts a word", async () => {
@@ -99,5 +103,86 @@ test("long tab names slide in their own row, never the page", async () => {
     assert.equal(wide, seen);
   } finally {
     await page.close();
+  }
+});
+
+test("the interactive figures work from the keyboard", async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const press = async (locator, key = "Enter") => {
+    await locator.focus();
+    await page.keyboard.press(key);
+  };
+  const frame = (text) => page.locator(".bl-frame", { has: page.locator("figcaption", { hasText: text }) });
+  const says = async (figure, words) => assert.match(await figure.locator("output:visible").first().innerText(), words);
+  try {
+    await page.goto(`${site.base}${MACHINE}`, { waitUntil: "networkidle" });
+    const buttons = await page
+      .locator(".bl-frame button.h-11, .bl-frame button.min-h-11")
+      .evaluateAll((all) => all.filter((button) => button.offsetParent).map((button) => button.offsetHeight));
+    assert.ok(buttons.length > 5 && buttons.every((height) => height >= 44), buttons.join(", "));
+
+    const train = page.locator(".bl-frame", { has: page.getByRole("button", { name: "Restart" }) });
+    await press(train.getByRole("button", { name: "Restart" }));
+    await says(train, /^1 \//);
+    await press(train.getByRole("button", { name: "Next beat" }));
+    await says(train, /^2 \//);
+    await press(train.getByRole("button", { name: "Previous beat" }));
+    await says(train, /^1 \//);
+
+    const board = page.locator(".bl-frame", { has: page.locator("button[aria-pressed].min-h-11") });
+    const facts = board.locator("button[aria-pressed]");
+    await press(facts);
+    assert.equal(await facts.getAttribute("aria-pressed"), "true");
+    assert.notEqual(await board.locator("output").innerText(), "");
+
+    const tour = page.locator(".bl-frame", { has: page.locator('.bl-codetabs [role="tab"]') }).last();
+    const seen = new Set();
+    for (const tab of await tour.getByRole("tab").all()) {
+      await press(tab);
+      for (const screen of await tour.locator("button[aria-pressed]:visible").all()) {
+        await press(screen, "Space");
+        seen.add(await tour.locator("output:visible").innerText());
+      }
+    }
+    assert.equal(seen.size, 17, "every screen of the cockpit is reached");
+
+    const zoom = page.locator(".bl-frame", { has: page.getByRole("button", { name: /Floricel$/ }) }).first();
+    const figure = await zoom.elementHandle();
+    const level = () => figure.$eval("output", (output) => output.innerText);
+    for (const deeper of ["Floricel", "API", "Bookings"]) {
+      const names = page.getByRole("button", { name: new RegExp(`${deeper}$`) });
+      await press(names.first());
+      assert.equal(
+        await figure.$eval("output", (output) => document.activeElement === output),
+        true,
+        "the focus follows",
+      );
+    }
+    assert.match(await level(), /^C4/);
+  } finally {
+    await page.close();
+  }
+});
+
+test("nothing moves under reduced motion", async () => {
+  const context = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(`${site.base}${MACHINE}`, { waitUntil: "networkidle" });
+    const train = page.locator(".bl-frame", { has: page.getByRole("button", { name: "Restart" }) });
+    await train.scrollIntoViewIfNeeded();
+    const said = () => train.locator("output").innerText();
+    const before = await said();
+    await page.waitForTimeout(2500); // longer than one beat: a figure that played by itself would have moved
+    assert.equal(await said(), before, "nothing plays before it is asked");
+    await train.getByRole("button", { name: "Restart" }).click();
+    await train.getByRole("button", { name: "Next beat" }).click();
+    // Under the setting a change is cut to a hundredth of a millisecond: what lasts longer would be seen.
+    const moving = await page.evaluate(
+      () => document.getAnimations().filter((a) => a.effect.getComputedTiming().activeDuration > 1).length,
+    );
+    assert.equal(moving, 0);
+  } finally {
+    await context.close();
   }
 });

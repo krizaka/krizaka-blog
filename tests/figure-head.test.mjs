@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
-// krizaka-internal#3880 part 2: a plate's head reads « fig. N — title » on one line, the description under it; an edge never
+// krizaka-internal#3880 part 2: the head of an architecture view has its title on one line, the description under it; an edge never
 // carries LikeC4's « [...] » (the mark of two relations of one pair with different titles).
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 const layout = readFileSync(new URL("../scripts/check-layout.mjs", import.meta.url), "utf8");
@@ -18,7 +18,7 @@ test("no drawn edge is labelled « [...] »", () => {
   assert.deepEqual(bad, []);
 });
 
-test("the plate head sets the figure number with the title, the description on its own line", () => {
+test("the head of a view sets the title on the left, the description on its own line", () => {
   assert.match(css, /\.bl-prose figure > figcaption\.kz-plate-head \{\s*justify-content: flex-start;/);
   assert.match(css, /figcaption\.kz-plate-head > \.kz-plate-sub \{\s*flex-basis: 100%;/);
 });

@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { itemsOf, rowsOf, seriesOf } from "../lib/figures.ts";
+import { readHtml } from "../scripts/html-tree.mjs";
+import { renderText } from "./helpers/render.mjs";
 import media from "../lib/media.json" with { type: "json" };
 
 // The chapters' figures (krizaka-internal#716, founder 2026-10-30: « 2–3 figures in every chapter, framed with a caption »).
@@ -105,11 +107,19 @@ for (const f of files) {
   });
 }
 
-test("a code block's bar is not numbered as a figure (only the chapter's figures are)", () => {
-  const css = readFileSync("app/globals.css", "utf8");
-  const rule = css.match(/([^{}]+)figcaption::before\s*\{[^}]*counter-increment: bl-fig/);
-  assert.ok(rule, "the figure counter");
-  assert.match(rule[1], /:not\(\.kz-code\b/);
+test("how a picture was made shows no internal identifier", async () => {
+  const run = Object.entries(media).find(([, m]) => m.kind === "image" && m.made?.runId)?.[0];
+  const studio = Object.entries(media).find(([, m]) => m.kind === "image" && m.made?.studio)?.[0];
+  assert.ok(run && studio);
+  for (const id of [run, studio])
+    for (const locale of ["en", "fr"]) {
+      const html = await renderText(`<Figure id="${id}" alt="What the picture shows, in words" />`, locale);
+      const { runId, studio: studioId, prompt, model } = media[id].made;
+      const how = readHtml(html).tags("details")[0];
+      assert.ok(how && !("open" in how.attribs), "closed until asked");
+      for (const secret of [runId, studioId].filter(Boolean)) assert.ok(!html.includes(secret), `${id}: ${secret}`);
+      assert.ok(html.includes("<dt>"), `${id} ${locale} ${model ?? prompt}`);
+    }
 });
 
 test("the articles carry no icons: steps are a numbered list, scopes and markers are plain text (founder 2026-10-31)", () => {

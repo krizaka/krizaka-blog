@@ -6,31 +6,49 @@
 export const LEVELS = ["c1", "c2", "c3", "c4"] as const;
 export type Level = (typeof LEVELS)[number];
 
+/** Every part of the fictional system; its name and what it is made with are words (messages c4Zoom.nodes). */
+export const NODE_IDS = [
+  "floricel",
+  "client",
+  "catalogue",
+  "web",
+  "api",
+  "worker",
+  "db",
+  "cache",
+  "auth",
+  "catalogue-svc",
+  "bookings",
+  "notifications",
+  "ctrl",
+  "svc",
+  "repo",
+  "pricing",
+] as const;
+export type NodeId = (typeof NODE_IDS)[number];
+
 export type C4Node = {
-  id: string;
-  label: string;
-  tech?: string;
+  id: NodeId;
   /** True when this node has children to zoom into. */
   zoomable: boolean;
 };
 
 /** The state of the zoom: which level we are on and the ids of the selected parent nodes at each prior level. */
-export type ZoomState = { level: Level; path: readonly string[] };
+export type ZoomState = { level: Level; path: readonly NodeId[] };
 
 export const INITIAL_STATE: ZoomState = { level: "c1", path: [] };
 
+/** The parts one level down inside a part; none when it does not open. */
+export const childrenOf = (id: NodeId): readonly C4Node[] => INSIDE[id] ?? [];
+
 /** The nodes visible at the current state. */
-export function nodesAt(state: ZoomState): readonly C4Node[] {
-  const { level, path } = state;
-  if (level === "c1") return C1_NODES;
-  if (level === "c2") return C2_NODES;
-  if (level === "c3") return C3_BY_CONTAINER[path[1]] ?? [];
-  if (level === "c4") return C4_BY_COMPONENT[path[2]] ?? [];
-  return [];
+export function nodesAt({ path }: ZoomState): readonly C4Node[] {
+  const parent = path.at(-1);
+  return parent ? childrenOf(parent) : ROOTS;
 }
 
 /** Zoom into a node (move to the next level, adding nodeId to the path). */
-export function zoomIn(state: ZoomState, nodeId: string): ZoomState {
+export function zoomIn(state: ZoomState, nodeId: NodeId): ZoomState {
   const idx = LEVELS.indexOf(state.level);
   if (idx >= LEVELS.length - 1) return state;
   return { level: LEVELS[idx + 1], path: [...state.path, nodeId] };
@@ -43,70 +61,43 @@ export function zoomOut(state: ZoomState): ZoomState {
   return { level: LEVELS[idx - 1], path: state.path.slice(0, -1) };
 }
 
-/** The label of the selected parent at a given path index, for breadcrumb display. */
-export function pathLabel(state: ZoomState, depth: number): string | undefined {
-  const id = state.path[depth];
-  if (!id) return undefined;
-  if (depth === 0) return C1_NODES.find((n) => n.id === id)?.label;
-  if (depth === 1) return C2_NODES.find((n) => n.id === id)?.label;
-  if (depth === 2) {
-    const parentId = state.path[1];
-    return C3_BY_CONTAINER[parentId]?.find((n) => n.id === id)?.label;
-  }
-  return undefined;
-}
-
 // ── Fictional data: Floricel, a local florist booking tool ───────────────────
 
-const C1_NODES: readonly C4Node[] = [
-  { id: "floricel", label: "Floricel", tech: "Système principal", zoomable: true },
-  { id: "client", label: "Client web", tech: "Navigateur", zoomable: false },
-  { id: "catalogue", label: "Fournisseur catalogue", tech: "API externe", zoomable: false },
+export const ROOTS: readonly C4Node[] = [
+  { id: "floricel", zoomable: true },
+  { id: "client", zoomable: false },
+  { id: "catalogue", zoomable: false },
 ];
 
-const C2_NODES: readonly C4Node[] = [
-  { id: "web", label: "Application web", tech: "Next.js", zoomable: false },
-  { id: "api", label: "API", tech: "Node.js", zoomable: true },
-  { id: "worker", label: "Worker", tech: "Node.js (tâches)", zoomable: false },
-  { id: "db", label: "Base de données", tech: "PostgreSQL", zoomable: false },
-  { id: "cache", label: "Cache", tech: "Redis", zoomable: false },
-];
-
-const C3_BY_CONTAINER: Record<string, readonly C4Node[]> = {
+const INSIDE: Partial<Record<NodeId, readonly C4Node[]>> = {
+  floricel: [
+    { id: "web", zoomable: false },
+    { id: "api", zoomable: true },
+    { id: "worker", zoomable: false },
+    { id: "db", zoomable: false },
+    { id: "cache", zoomable: false },
+  ],
   api: [
-    { id: "auth", label: "Auth", tech: "JWT + sessions", zoomable: false },
-    { id: "catalogue-svc", label: "Catalogue", tech: "REST interne", zoomable: false },
-    { id: "bookings", label: "Réservations", tech: "Domaine métier", zoomable: true },
-    { id: "notifications", label: "Notifications", tech: "E-mail + push", zoomable: false },
+    { id: "auth", zoomable: false },
+    { id: "catalogue-svc", zoomable: false },
+    { id: "bookings", zoomable: true },
+    { id: "notifications", zoomable: false },
   ],
-};
-
-const C4_BY_COMPONENT: Record<string, readonly C4Node[]> = {
   bookings: [
-    { id: "ctrl", label: "BookingController", tech: "Entrée HTTP", zoomable: false },
-    { id: "svc", label: "BookingService", tech: "Logique métier", zoomable: false },
-    { id: "repo", label: "BookingRepository", tech: "SQL (pg)", zoomable: false },
-    { id: "pricing", label: "PricingEngine", tech: "Règles tarifaires", zoomable: false },
+    { id: "ctrl", zoomable: false },
+    { id: "svc", zoomable: false },
+    { id: "repo", zoomable: false },
+    { id: "pricing", zoomable: false },
   ],
 };
 
-/** Problems in the C4 data: consistency checks. Empty when the data is sound. */
+/** Problems in the C4 data: every part is drawn once, and only a part that holds others opens. Empty when the data is sound. */
 export function c4Problems(): string[] {
-  const out: string[] = [];
-  if (C1_NODES.length === 0) out.push("C1 has no nodes");
-  if (C2_NODES.length === 0) out.push("C2 has no nodes");
-  for (const [id, nodes] of Object.entries(C3_BY_CONTAINER)) {
-    if (!C2_NODES.some((n) => n.id === id)) out.push(`C3 parent "${id}" not in C2`);
-    if (nodes.length === 0) out.push(`C3 container "${id}" has no components`);
-  }
-  for (const [id, nodes] of Object.entries(C4_BY_COMPONENT)) {
-    const allC3 = Object.values(C3_BY_CONTAINER).flat();
-    if (!allC3.some((n) => n.id === id)) out.push(`C4 parent "${id}" not in any C3`);
-    if (nodes.length === 0) out.push(`C4 component "${id}" has no code elements`);
-  }
-  const zoomableC2 = C2_NODES.filter((n) => n.zoomable).map((n) => n.id);
-  for (const id of zoomableC2) {
-    if (!C3_BY_CONTAINER[id]) out.push(`C2 node "${id}" is zoomable but has no C3 children`);
-  }
-  return out;
+  const drawn = [...ROOTS, ...Object.values(INSIDE).flat()];
+  return NODE_IDS.flatMap((id) => {
+    const found = drawn.filter((node) => node.id === id);
+    if (found.length !== 1) return [`"${id}" is drawn ${found.length} times`];
+    const holds = childrenOf(id).length > 0;
+    return found[0].zoomable === holds ? [] : [`"${id}" opens: ${found[0].zoomable}, holds parts: ${holds}`];
+  });
 }

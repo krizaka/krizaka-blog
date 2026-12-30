@@ -2,6 +2,8 @@ import { LineChart } from "@krizaka/charts/line";
 import { format, getDictionary, type Locale } from "@/lib/i18n";
 import { cumulate, rowsAt, type IssueCurveFile } from "@/lib/issue-curve";
 import data from "@/lib/issue-curve.json";
+import { FigureFrame } from "./FigureFrame";
+import { ProseTable } from "./ProseTable";
 
 /* <IssueCurve dates="2026-10-09,2026-10-17,…"/> in a chapter: the running totals of the krizaka organisation's public issues
    (lib/issue-curve.json, written by scripts/gen-issue-curve.mjs — never typed), drawn with @krizaka/charts' LineChart, then its
@@ -30,53 +32,66 @@ export function IssueCurve({ dates, locale }: Readonly<{ dates?: string; locale:
   const num = new Intl.NumberFormat(intl);
   const day = new Intl.DateTimeFormat(intl, { timeZone: "UTC", day: "numeric", month: "short" });
   return (
-    <div className="bl-curve">
-      <LineChart
-        title={t.title}
-        description={description}
-        data={rows}
-        x="date"
-        xFormat="day"
-        xLabel={t.day}
-        series={[
-          { key: "created", label: t.opened, color: "neutral", dashed: true },
-          { key: "open", label: t.open, color: "accent" },
-          { key: "completed", label: t.completed, color: "success" },
-          { key: "notPlanned", label: t.notPlanned, color: "warning" },
-        ]}
-        format="integer"
-        zero
-        endLabels={false}
-        locale={intl}
-        labels={{ ...labels, kinds: { line } }}
-      />
+    <>
+      <FigureFrame>
+        <div className="p-3">
+          <LineChart
+            title={t.title}
+            description={description}
+            data={rows}
+            x="date"
+            xFormat="day"
+            xLabel={t.day}
+            series={[
+              { key: "created", label: t.opened, color: "neutral", dashed: true },
+              { key: "open", label: t.open, color: "accent" },
+              { key: "completed", label: t.completed, color: "success" },
+              { key: "notPlanned", label: t.notPlanned, color: "warning" },
+            ]}
+            format="integer"
+            zero
+            endLabels={false}
+            locale={intl}
+            labels={{ ...labels, kinds: { line } }}
+          />
+        </div>
+      </FigureFrame>
       {picked.length > 0 && (
-        <section className="bl-table" tabIndex={0} aria-label={t.tableCaption}>
-          <table>
-            <caption>{t.tableCaption}</caption>
+        <FigureFrame caption={t.tableCaption} bare>
+          <ProseTable label={t.tableCaption}>
             <thead>
               <tr>
                 <th scope="col">{t.day}</th>
-                <th scope="col">{t.opened}</th>
-                <th scope="col">{t.open}</th>
-                <th scope="col">{t.completed}</th>
-                <th scope="col">{t.notPlanned}</th>
+                <th scope="col" className="bl-amount">
+                  {t.opened}
+                </th>
+                <th scope="col" className="bl-amount">
+                  {t.open}
+                </th>
+                <th scope="col" className="bl-amount">
+                  {t.completed}
+                </th>
+                <th scope="col" className="bl-amount">
+                  {t.notPlanned}
+                </th>
               </tr>
             </thead>
             <tbody>
               {picked.map((r) => (
                 <tr key={r.date}>
-                  <th scope="row">{day.format(new Date(`${r.date}T12:00:00Z`))}</th>
-                  <td>{num.format(r.created)}</td>
-                  <td>{num.format(r.open)}</td>
-                  <td>{num.format(r.completed)}</td>
-                  <td>{num.format(r.notPlanned)}</td>
+                  <th scope="row" className="whitespace-nowrap">
+                    {day.format(new Date(`${r.date}T12:00:00Z`))}
+                  </th>
+                  <td className="bl-amount">{num.format(r.created)}</td>
+                  <td className="bl-amount">{num.format(r.open)}</td>
+                  <td className="bl-amount">{num.format(r.completed)}</td>
+                  <td className="bl-amount">{num.format(r.notPlanned)}</td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </section>
+          </ProseTable>
+        </FigureFrame>
       )}
-    </div>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { format, getDictionary, type Locale } from "@/lib/i18n";
 import { mediaOf } from "@/lib/media";
+import { FigureFrame } from "./FigureFrame";
 import { ClipPlayer } from "./ClipPlayer";
 import { Provenance } from "./Provenance";
 import { megabytes } from "@/lib/file-weight.mjs";
@@ -21,7 +22,15 @@ export function Clip({
   if (m.kind !== "video") throw new Error(`media "${id}" is an image, use <Figure>`);
   const t = getDictionary(locale).media;
   return (
-    <figure className="bl-figure">
+    <FigureFrame
+      caption={
+        <>
+          {caption ?? alt}
+          {m.bytes && ` · ${format(t.fileSize, { mb: megabytes(m.bytes.mp4) })}`}
+        </>
+      }
+      more={m.made && <Provenance made={m.made} locale={locale} />}
+    >
       <ClipPlayer
         poster={m.poster}
         mp4={m.mp4}
@@ -31,11 +40,6 @@ export function Clip({
         blur={m.blur}
         label={format(t.videoLabel, { alt })}
       />
-      <figcaption>
-        {caption ?? alt}
-        {m.bytes && <span className="bl-weight"> · {format(t.fileSize, { mb: megabytes(m.bytes.mp4) })}</span>}
-      </figcaption>
-      {m.made && <Provenance made={m.made} locale={locale} />}
-    </figure>
+    </FigureFrame>
   );
 }
