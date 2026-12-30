@@ -107,9 +107,13 @@ function stripTrailingSlashes(value) {
   return value.slice(0, end);
 }
 
+/** Whether a page asks the search engines to leave it out. */
+export const isNoindex = (html) => /\bnoindex\b/i.test(metaNamed(readHtml(html), "robots")?.attribs.content ?? "");
+
 /* The file at an old address (scripts/write-stubs.mjs): no description or h1, but a 0-second refresh, a canonical to
-   the same address, noindex and a visible link to it. The problems; an empty list when it is fine. */
-export function stubProblems(html) {
+   the same address and a visible link to it. With `pageAt` (the HTML of an address of the build): noindex exactly when the page it
+   leads to is, else a search engine drops the address before it reads where it leads (krizaka-internal#8118). */
+export function stubProblems(html, pageAt) {
   const out = [];
   const page = readHtml(html);
   const refreshTag = meta(page, (el) => el.attribs["http-equiv"]?.toLowerCase() === "refresh");
@@ -119,8 +123,8 @@ export function stubProblems(html) {
   if (!canonical) out.push("a stub needs a canonical");
   else if (refresh && !stripTrailingSlashes(canonical).endsWith(stripTrailingSlashes(refresh)))
     out.push(`the stub's canonical (${canonical}) is not its refresh target (${refresh})`);
-  const robots = metaNamed(page, "robots")?.attribs.content ?? "";
-  if (!robots.toLowerCase().includes("noindex")) out.push("a stub is not noindex");
+  if (refresh && pageAt && isNoindex(html) !== isNoindex(pageAt(refresh)))
+    out.push(`the stub and its target (${refresh}) do not agree on noindex`);
   if (refresh && !html.includes(`<a href="${refresh}"`)) out.push(`a stub has no visible link to ${refresh}`);
   if (visibleText(html, { prose: true }).some((t) => BROKEN_FIGURE.test(t)))
     out.push("the page shows NaN or undefined");
@@ -207,9 +211,9 @@ export function removedLinkProblems(html) {
 }
 
 /** The problems of one built page: a stub is checked as a stub, a live page as an article (its meta, its links, the home's story,
-    and its cover on a chapter or a published shelf post). */
-export function pageProblems(html, rel) {
-  if (/http-equiv="refresh"/i.test(html)) return stubProblems(html);
+    and its cover on a chapter or a published shelf post). `pageAt` reads another page of the build, by its address. */
+export function pageProblems(html, rel, pageAt) {
+  if (/http-equiv="refresh"/i.test(html)) return stubProblems(html, pageAt);
   const out = [...metaProblems(html), ...removedLinkProblems(html)];
   if (rel === "en/" || rel === "fr/") out.push(...homeProblems(html));
   if (rel && CHAPTER.test(rel)) out.push(...coverProblems(html));
@@ -238,12 +242,13 @@ function* pages(dir, root = dir) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = process.argv[2] ?? "out";
   const problems = [];
+  const pageAt = (address) => readFileSync(join(dir, address.split("#")[0], "index.html"), "utf8");
   let n = 0;
   for (const file of pages(dir)) {
     n++;
     const html = readFileSync(file, "utf8");
     const rel = `/${relative(dir, file).replace(/index\.html$/, "")}`;
-    for (const p of pageProblems(html, rel.slice(1))) problems.push(`${rel}: ${p}`);
+    for (const p of pageProblems(html, rel.slice(1), pageAt)) problems.push(`${rel}: ${p}`);
   }
   if (problems.length) {
     console.error(problems.join("\n"));

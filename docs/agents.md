@@ -24,7 +24,7 @@
   `identifier` stay the old address, so nothing shows as new twice. A link written without a language in the content is English.
 - **Removed pages answer a permanent move**: `/story/`, `/series/` (and each series), `/tags/` (and each topic), `/search/`,
   `/saved/`, `/feed/`, `/posts/` are keys of `lib/redirects.json` (`page:<path>`, `series:<id>`), written by the same script as stubs (0-second refresh +
-  canonical + noindex + a visible link — the 308 a static host can give) to the story, or to the chapter or shelf post that absorbed
+  canonical + a visible link, noindex only when its target is — the 308 a static host can give) to the story, or to the chapter or shelf post that absorbed
   them. Never link to one (`npm run lint` and `scripts/check-meta.mjs` refuse it); never bring one back as a page.
 - The bar is the family's (`@krizaka/ui/nav-bar`): the mark (the way home), the language (`NavBar.Language`) and the theme —
   nothing else (no sections, no tag menu, no search, no second bar). The footer is **data, the same as krizaka.com's** (`lib/footer.ts`, the `FooterSettings` shape of `@krizaka/ui/site-footer`,

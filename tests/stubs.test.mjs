@@ -40,7 +40,7 @@ test("every English page gets a file at its old address", () => {
   writeStubs(out, { redirects: REDIRECTS });
   const stub = read("story/x/index.html");
   assert.ok(stub.includes('<link rel="canonical" href="https://blog.krizaka.com/en/story/x/">'));
-  assert.ok(stub.includes('<meta name="robots" content="noindex, follow">'));
+  assert.doesNotMatch(stub, /noindex/, "a search engine follows it to the page of today");
   assert.ok(stub.includes('<meta http-equiv="refresh" content="0; url=/en/story/x/">'));
   assert.ok(stub.includes('<a href="/en/story/x/">'), "a visible link");
   assert.match(stub, /Chapter &amp; X/, "the link says the title of the page it leads to");
@@ -55,6 +55,15 @@ test("the root links both languages and refreshes to English without a script", 
   assert.match(door, /navigator\.languages/);
   assert.ok(door.includes('<a href="/en/"') && door.includes('<a href="/fr/"'));
   assert.ok(door.includes('<noscript><meta http-equiv="refresh" content="0; url=/en/"></noscript>'));
+});
+
+test("an old address is closed to search engines only when its page is", () => {
+  const closed = '<html><head><title>Expired</title><meta name="robots" content="noindex, follow"/></head></html>';
+  const { out, read } = exported({ "en/newsletter/expired/index.html": closed });
+  writeStubs(out, { redirects: REDIRECTS });
+  assert.ok(read("newsletter/expired/index.html").includes('<meta name="robots" content="noindex, follow">'));
+  for (const path of ["index.html", "story/x/index.html", "posts/absorbed/index.html", "fr/series/one/index.html"])
+    assert.doesNotMatch(read(path), /noindex/, path);
 });
 
 test("a real file is never overwritten", () => {

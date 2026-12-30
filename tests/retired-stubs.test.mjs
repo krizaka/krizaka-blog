@@ -134,7 +134,7 @@ test("the CI smoke checks read a live post; the retired address is only checked 
   assert.match(read("scripts/ci-after-build.sh"), /out\/en\/basics\/understanding-ai-before-you-start\/index\.html/);
 });
 
-/* krizaka-blog#123: each removed page answers a permanent move (a stub: 0-second refresh + canonical, noindex — what a static host
+/* krizaka-blog#123: each removed page answers a permanent move (a stub: 0-second refresh + canonical — what a static host
    gives as a 308) to the story, or to the chapter / shelf post that absorbed it. */
 const REMOVED = ["/story/", "/series/", "/tags/", "/search/", "/saved/", "/feed/", "/posts/"];
 

@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { siteUrl } from "../lib/links.ts";
 import { isRedirectStub, retiredAddresses } from "../lib/retired-core.mjs";
+import { isNoindex } from "./check-meta.mjs";
 
 const SITE = siteUrl("blog");
 const LOCALES = ["en", "fr"];
@@ -18,15 +19,15 @@ const attribute = (value) => value.replaceAll("&", "&amp;").replaceAll('"', "&qu
 /** A string inside a <script>: no `<`, so nothing closes the element. */
 const scriptString = (value) => JSON.stringify(value).replaceAll("<", String.raw`\u003c`);
 
-/** One small page: where it leads (`target`), the script that goes there, and what a reader without a script sees. */
-const page = ({ locale, title, target, script, body }) => `<!DOCTYPE html>
+/** One small page: where it leads (`target`), the script that goes there, and what a reader without a script sees. It is noindex only
+    when its target is (`isClosed`): a search engine may skip the script of a noindex page, and would not learn where the page went. */
+const page = ({ locale, title, isClosed, target, script, body }) => `<!DOCTYPE html>
 <html lang="${locale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>${title}</title>
-<meta name="robots" content="noindex, follow">
+<title>${title}</title>${isClosed ? '\n<meta name="robots" content="noindex, follow">' : ""}
 <link rel="canonical" href="${SITE}${attribute(target)}">
 <script>${script}</script>
 <noscript><meta http-equiv="refresh" content="0; url=${attribute(target)}"></noscript>
@@ -38,12 +39,13 @@ ${body}
 `;
 
 /** The file at an old address. `title` is the HTML of the target's own <title>. */
-function stubPage({ locale, target, title }) {
+function stubPage({ locale, target, title, isClosed }) {
   const [path, section] = target.split("#");
   const anchor = section ? scriptString("#" + section) : '""';
   return page({
     locale,
     title,
+    isClosed,
     target,
     script: `location.replace(${scriptString(path)}+location.search+(location.hash||${anchor}))`,
     body: `<p>${WORDS[locale].lead} <a href="${attribute(target)}">${title}</a></p>`,
@@ -54,10 +56,11 @@ const homeLink = (locale) =>
   `<a href="/${locale}/" hreflang="${locale}" lang="${locale}">${WORDS[locale].language}</a>`;
 
 /** The file at `/`: a French browser opens the French home, any other the English one. */
-const rootPage = (title) =>
+const rootPage = ({ title, isClosed }) =>
   page({
     locale: "en",
     title,
+    isClosed,
     target: "/en/",
     script: String.raw`location.replace((/^fr\b/i.test((navigator.languages||[navigator.language])[0])?"/fr/":"/en/")+location.search+location.hash)`,
     body: `<p>${LOCALES.map(homeLink).join(" · ")}</p>`,
@@ -69,11 +72,13 @@ const englishPaths = (out) =>
     .filter((file) => file === "index.html" || file.endsWith("/index.html"))
     .map((file) => `/${file.slice(0, -"index.html".length)}`);
 
-/** The HTML of a page's title, read in the export. An old address that leads to no page stops the build. */
-function titleOf(out, target) {
+/** What an old address says of its target, read in the export: the HTML of its title, and whether it is noindex. An old address
+    that leads to no page stops the build. */
+function targetOf(out, target) {
   const file = join(out, target.split("#")[0], "index.html");
   if (!existsSync(file)) throw new Error(`write-stubs: ${target} is not a page of the build`);
-  return /<title>([^<]*)<\/title>/.exec(readFileSync(file, "utf8"))?.[1] ?? "";
+  const html = readFileSync(file, "utf8");
+  return { title: /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "", isClosed: isNoindex(html) };
 }
 
 /** Writes the file of every old address into an export and returns how many. A file Next wrote is never overwritten. The private preview
@@ -86,9 +91,9 @@ export function writeStubs(out, { redirects = readJson("../lib/redirects.json"),
     const file = join(out, path, "index.html");
     const isReal = existsSync(file) && !isRedirectStub(readFileSync(file, "utf8"));
     if (isReal || written.has(path)) continue;
-    const title = titleOf(out, target);
+    const said = targetOf(out, target);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, path === "/" ? rootPage(title) : stubPage({ locale, target, title }));
+    writeFileSync(file, path === "/" ? rootPage(said) : stubPage({ locale, target, ...said }));
     written.add(path);
   }
   return written.size;
