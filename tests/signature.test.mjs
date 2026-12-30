@@ -118,7 +118,7 @@ test("the About header is a compact banner, in the size range of the other page 
 test("the home closes the story with the signature once, after the chapters and before the basics, no quote of its own", () => {
   const home = read("app/components/pages/HomePage.tsx");
   assert.equal(count(home, /<Signature\b/g), 1);
-  assert.ok(home.indexOf("<Signature") > home.indexOf('id="chapters"'), "after the chapters list");
-  assert.ok(home.indexOf("<Signature") < home.indexOf('id="basics"'), "before the basics");
+  assert.ok(home.indexOf("<Signature") > home.indexOf("id={HOME_SECTIONS.chapters}"), "after the chapters list");
+  assert.ok(home.indexOf("<Signature") < home.indexOf("id={HOME_SECTIONS.basics}"), "before the basics");
   assert.doesNotMatch(home, /chapter\.signature|On pose nos briques/, "the line is read inside Signature");
 });

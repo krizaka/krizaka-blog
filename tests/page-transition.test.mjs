@@ -34,7 +34,7 @@ test("an inside link changes the page through one transition, around the content
     root,
     /<main id="main" className="flex-1">\s*<RoutePageTransition>\{children\}<\/RoutePageTransition>\s*<\/main>/,
   );
-  // Keyed by the address: a section of the same page (#basics) never fades the page.
+  // Keyed by the address: a section of the same page (#bases) never fades the page.
   const wrapper = component("RoutePageTransition");
   assert.match(wrapper, /import \{ PageTransition \} from "@krizaka\/ui\/motion"/);
   assert.match(wrapper, /<PageTransition routeKey=\{usePathname\(\)\}>/);
@@ -98,7 +98,7 @@ test("only the title that was clicked wears its name: a page full of names would
 });
 
 test("nothing runs for ever: every mark of the blog is drawn at rest", () => {
-  const marks = ["TopBar", "pages/Byline", "../global-not-found"].flatMap(
+  const marks = ["TopBar", "FamilyStrip", "pages/Byline"].flatMap(
     (name) => component(name).match(/<(?:Krizaka|Product)Logo[^>]*>/g) ?? [],
   );
   assert.equal(marks.length, 3);

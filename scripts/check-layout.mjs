@@ -236,7 +236,7 @@ const startLinksInFirstScreen = ({ height }) => {
   if (links.length !== 2) return [`the start line has ${links.length} links (chapter 1 and the basics)`];
   if (!/\/story\/[^/]+\/$/.test(new URL(links[0].href).pathname))
     out.push("the first start link is not a chapter page");
-  if (new URL(links[1].href).hash !== "#basics") out.push("the second start link is not #basics");
+  if (new URL(links[1].href).hash !== "#bases") out.push("the second start link is not #bases");
   for (const a of links) {
     const r = a.getBoundingClientRect();
     if (r.width === 0 || r.top < 0 || r.bottom > height)

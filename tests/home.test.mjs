@@ -221,7 +221,7 @@ test("latestFeatured: no chapters and no posts → undefined; no posts → chapt
 test("the start line: chapter 1 and the basics in both languages, and the download row's label is a note, not a heading (krizaka-internal#3600)", () => {
   assert.match(home, /className="bl-home-start"/);
   assert.match(home, /href=\{href\(first\.slug\)\}/);
-  assert.match(home, /href="#basics"/);
+  assert.match(home, /href=\{`#\$\{HOME_SECTIONS\.basics\}`\}/);
   assert.match(home, /chapters\.find\(\(c\) => c\.chapter === 1\)/);
   assert.equal(
     messages.en.home.startPre +

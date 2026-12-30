@@ -7,14 +7,23 @@
   },
   "bar": {
     "aria": "Main navigation",
-    "toLight": "Switch to the light theme",
-    "toDark": "Switch to the dark theme",
-    "skip": "Skip to the content",
-    "language": "Language"
+    "name": "Blog",
+    "home": "Krizaka Blog, home",
+    "chapters": "The chapters",
+    "basics": "The basics",
+    "newsletter": "Newsletter",
+    "theme": "Theme",
+    "language": "Language",
+    "open": "Open the menu",
+    "close": "Close the menu",
+    "preferences": "Preferences",
+    "skip": "Skip to the content"
   },
   "footer": {
+    "label": "Footer",
+    "wearers": "Also under the Krizaka mark",
     "blogColumn": "The blog",
-    "readStory": "The story",
+    "chapters": "The chapters",
     "basics": "The basics",
     "newsletter": "Newsletter",
     "rss": "RSS",

@@ -4,6 +4,7 @@ import { PageHero } from "@krizaka/ui/page-hero";
 import { ChapterIndex } from "@krizaka/ui/chapter";
 import { format, getDictionary, localizedPath, type Locale } from "@/lib/i18n";
 import { chapterNumber, chaptersOf } from "@/lib/chapters";
+import { HOME_SECTIONS } from "@/lib/home-sections";
 import { latestFeatured, postsNewestFirst, storyRows } from "@/lib/home";
 import { postsOf } from "@/lib/posts";
 import { formatDate } from "./PostList";
@@ -71,7 +72,7 @@ export default function HomePage({ locale }: Readonly<{ locale: Locale }>) {
               {h.startChapter}
             </Link>
             {h.startMid}
-            <a href="#basics" className="bl-home-story">
+            <a href={`#${HOME_SECTIONS.basics}`} className="bl-home-story">
               {h.startBasics}
             </a>
             {h.startPost}
@@ -108,7 +109,7 @@ export default function HomePage({ locale }: Readonly<{ locale: Locale }>) {
       )}
       {rows.length > 0 && (
         <Section
-          id="chapters"
+          id={HOME_SECTIONS.chapters}
           title={h.chaptersTitle}
           lead={h.chaptersLead}
           reveal={false}
@@ -145,7 +146,7 @@ export default function HomePage({ locale }: Readonly<{ locale: Locale }>) {
         </Section>
       )}
       {basics.length > 0 && (
-        <Section id="basics" title={h.basicsTitle} lead={h.basicsLead} divider number={no()} margin>
+        <Section id={HOME_SECTIONS.basics} title={h.basicsTitle} lead={h.basicsLead} divider number={no()} margin>
           <p className="bl-path-for">{t.basics.for}</p>
           <BasicsPath posts={basics} locale={locale} label={h.basicsTitle} />
           {newestFirst.length > 0 && (

@@ -120,8 +120,8 @@ const homeHtml = ({
   sentence = "These are my notes from building Krizaka.",
   featured = "/story/c3/",
   rows = [row(2), row(1)],
-  start = '<p class="bl-home-start">New here? <a href="/story/c1/">chapter 1</a>, <a href="#basics">the basics</a></p>',
-  h2s = '<h2 id="chapters">The chapters</h2><h2 id="basics">The basics</h2>',
+  start = '<p class="bl-home-start">New here? <a href="/story/c1/">chapter 1</a>, <a href="#bases">the basics</a></p>',
+  h2s = '<h2 id="chapitres">The chapters</h2><h2 id="bases">The basics</h2>',
 } = {}) =>
   `<html><head><title>Krizaka Blog</title><meta name="description" content="d"/></head><body><h1>The Krizaka story</h1><p><span class="bl-home-sentence">${sentence}</span></p>${start}` +
   `<section aria-labelledby="featured" class="kz-section"><h2 id="featured">Featured</h2><div class="bl-card bl-card-feature"><h3><a class="bl-card-link" href="${featured}">C3</a></h3></div></section>` +

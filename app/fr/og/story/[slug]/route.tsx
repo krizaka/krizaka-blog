@@ -9,5 +9,5 @@ export const generateStaticParams = () =>
 /* A chapter's card: its title and its cover, as a post's. */
 export async function GET(_: Request, { params }: { params: Promise<{ slug: string }> }) {
   const chapter = chapterOf("fr", (await params).slug.replace(/\.png$/, ""));
-  return ogImage("fr", chapter?.title, chapter ? chapter.tags : [], chapter?.cover);
+  return ogImage("fr", chapter?.title, chapter?.cover);
 }

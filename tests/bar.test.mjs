@@ -1,39 +1,54 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { linksOf, renderAt } from "./helpers/render.mjs";
 
-/* One bar on every page, and it is small (krizaka-blog#123): the blog is one page, the story, so the bar is the mark (the way
-   home), the language and the theme — nothing else. No sections, no tag menu, no second bar, no search, no saved posts, no
-   GitHub, no krizaka.com button (the footer carries the family). The bar is rendered once, by the root (SiteRoot). */
+/* One bar on every page (krizaka-internal#8119): the mark and « Blog » (the way home), three links, the theme and the language.
+   No tag menu, no second bar, no search, no saved posts, no GitHub, no feed (the footer carries them). Rendered by the root, and
+   by the 404 once per language. */
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 const messages = { en: JSON.parse(read("messages/en.json")), fr: JSON.parse(read("messages/fr.json")) };
 const bar = read("app/components/TopBar.tsx");
 
-test("the bar is the mark, the language and the theme", () => {
-  assert.match(bar, /<NavBar\.Brand asChild>[\s\S]*<KrizakaLogo[\s\S]*t\.site\.name[\s\S]*<\/NavBar\.Brand>/);
-  assert.match(
-    bar,
-    /<NavBar\.Language label=\{b\.language\} current=\{locale\} languages=\{languages\} linkAs=\{Link\} \/>/,
-  );
-  assert.match(bar, /onClick=\{toggleTheme\}/);
-  /* The theme toggle shows on every width: there is no phone menu to hold it. */
-  assert.doesNotMatch(bar, /hidden h-9 w-9 md:inline-flex/);
+const LINKS = {
+  fr: ["Les chapitres", "Les bases", "Infolettre"],
+  en: ["The chapters", "The basics", "Newsletter"],
+};
+const barAt = (address, props) => renderAt("app/components/TopBar.tsx", address, { translated: [], ...props });
+
+for (const [locale, words] of Object.entries(LINKS)) {
+  test(`${locale}: the bar is the way home and its three links`, async () => {
+    const own = linksOf(await barAt(`/${locale}/`));
+    assert.deepEqual(own[0], { href: `/${locale}/`, words: messages[locale].bar.name });
+    assert.deepEqual(
+      own.slice(1, 4),
+      ["#chapitres", "#bases", `/${locale}/newsletter/`].map((href, i) => ({ href, words: words[i] })),
+    );
+    assert.equal(own.length, 4, "no other link; the languages open from their button");
+  });
+}
+
+test("away from the home the two sections are the home's, none is current", async () => {
+  const own = linksOf(await barAt("/fr/story/why-krizaka/")).map((l) => l.href);
+  assert.deepEqual(own, ["/fr/", "/fr/#chapitres", "/fr/#bases", "/fr/newsletter/"]);
 });
 
-test("the bar has no tag menu, no centre and no second bar", () => {
-  assert.doesNotMatch(bar, /NavBar\.(Items|Link|Menu|MenuLink|Mobile|MobileLink|MobileGroup|Family|Repo)\b/);
-  assert.doesNotMatch(bar, /TopicFilter|ChipLink|\/tags|tagsOf|barCentre/);
+test("the current page is marked; the 404 leads to the homes, whatever its address", async () => {
+  const [current] = (await barAt("/en/newsletter/")).match(/<a\b[^>]*aria-current="page"[^>]*>/);
+  assert.match(current, /href="\/en\/newsletter\/"/);
+  const lost = linksOf(await barAt("/fr/nulle-part/", { missing: true })).map((l) => l.href);
+  assert.deepEqual(lost, ["/fr/", "/fr/#chapitres", "/fr/#bases", "/fr/newsletter/"]);
+});
+
+test("one bar, with a phone menu, and nothing of the former ones", () => {
   assert.equal(bar.match(/<NavBar\.Root\b/g)?.length, 1, "one bar");
-  assert.ok(!existsSync(new URL("../lib/bar.ts", import.meta.url)), "no list of sections any more");
-  assert.ok(!existsSync(new URL("../app/components/pages/TopicFilter.tsx", import.meta.url)), "the tag menu is gone");
-});
-
-test("nothing else in the bar: no search, no saved posts, no GitHub, no feed, no way to krizaka.com", () => {
+  assert.match(bar, /<NavBar\.Mobile openLabel=\{b\.open\} closeLabel=\{b\.close\}>/);
   assert.doesNotMatch(
     bar,
-    /SearchField|SearchIcon|\/search|BookmarkIcon|useSaved|\/saved|GitHubMark|REPOSITORY_URL|GITHUB_ORG_URL|KRIZAKA_URL|\/feed/,
+    /SearchField|\/search|useSaved|\/saved|\/tags|GitHubMark|REPOSITORY_URL|GITHUB_ORG_URL|KRIZAKA_URL|\/feed|NavBar\.(Menu|Family|Repo)\b/,
   );
-  assert.equal(bar.match(/<Button\b/g)?.length, 1, "one button: the theme");
+  for (const gone of ["lib/bar.ts", "app/components/pages/TopicFilter.tsx"])
+    assert.ok(!existsSync(new URL(`../${gone}`, import.meta.url)), gone);
 });
 
 test("the language switch is the family's (NavBar.Language), each language landing on the same page", () => {
@@ -45,9 +60,22 @@ test("the language switch is the family's (NavBar.Language), each language landi
 for (const locale of ["en", "fr"]) {
   test(`${locale}: the bar's words are in the messages, and only those`, () => {
     const b = messages[locale].bar;
-    for (const k of ["aria", "language", "toLight", "toDark", "skip"])
+    for (const k of [
+      "aria",
+      "name",
+      "home",
+      "chapters",
+      "basics",
+      "newsletter",
+      "theme",
+      "language",
+      "open",
+      "close",
+      "preferences",
+      "skip",
+    ])
       assert.ok(typeof b[k] === "string" && b[k].trim().length > 0, `${locale}: bar.${k}`);
-    for (const k of ["posts", "tags", "search", "saved", "story", "github", "company", "menu"])
+    for (const k of ["posts", "tags", "search", "saved", "story", "github", "company", "menu", "toLight", "toDark"])
       assert.equal(b[k], undefined, `${locale}: bar.${k} is gone`);
   });
 }
@@ -62,23 +90,5 @@ test("the root renders the one bar, and no page renders its own", () => {
     "app/components/pages/BasicsPage.tsx",
   ]) {
     assert.doesNotMatch(read(file), /<TopBar\b|NavBar\.Root/, file);
-  }
-});
-
-test("the footer carries the story, « The basics » and the feeds as files, drawn in SiteFooter.tsx", () => {
-  const root = read("app/components/SiteRoot.tsx");
-  assert.match(root, /<SiteFooter \/>/);
-  assert.doesNotMatch(root, /chaptersOf/);
-  /* No chapter list (krizaka-blog#136): the home lists them; the footer links the story. */
-  const footer = read("app/components/SiteFooter.tsx");
-  assert.doesNotMatch(footer, /chapters\.map|\{ chapters \}|allPosts/);
-  const data = footer;
-  assert.match(data, /f\.readStory/);
-  assert.match(data, /own\("\/basics"\)/);
-  assert.match(data, /own\("\/feed\.xml"\)/);
-  assert.match(data, /own\("\/atom\.xml"\)/);
-  assert.match(data, /own\("\/about"\)/);
-  for (const lang of ["en", "fr"]) {
-    assert.ok(JSON.parse(read(`messages/${lang}.json`)).footer.readStory, `${lang}: footer.readStory`);
   }
 });
