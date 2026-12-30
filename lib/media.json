@@ -7670,5 +7670,73 @@
         "url": "https://krizaka-assets.b-cdn.net/sites/blog/posts/before-krizaka-agents-1-3-0/console-chain-of-command-1600.cf1615f6cd.webp"
       }
     ]
+  },
+  "series-41-we-moved-the-factory-in-three-days": {
+    "kind": "image",
+    "width": 1280,
+    "height": 725,
+    "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACwAQCdASoQAAkABABoJZwAAp0RFXKAAP7gqRnbcSKOtogkR+SsEzjZvL5mvF/YlNOWguGU3n1K9DjXYOS34rgAAAA=",
+    "srcs": [
+      {
+        "w": 480,
+        "url": "https://krizaka-assets.b-cdn.net/sites/blog/posts/series/series-41-we-moved-the-factory-in-three-days-480.e67c0f05eb.webp"
+      },
+      {
+        "w": 960,
+        "url": "https://krizaka-assets.b-cdn.net/sites/blog/posts/series/series-41-we-moved-the-factory-in-three-days-960.63f1add3bb.webp"
+      },
+      {
+        "w": 1280,
+        "url": "https://krizaka-assets.b-cdn.net/sites/blog/posts/series/series-41-we-moved-the-factory-in-three-days-1280.340facdfc9.webp"
+      }
+    ],
+    "made": {
+      "model": "GPT Image 2.5 Sunburst",
+      "licence": "ElevenLabs terms of use (output owned by the customer)",
+      "engine": "ElevenLabs (gpt-image-2.5-sunburst), text to image with 2 reference pictures (the covers of chapters 19 and 40, for the style); quality medium, 1920×1088; 1 take",
+      "machine": "ElevenLabs cloud",
+      "via": "ElevenLabs",
+      "prompt": "Editorial illustration for the top of a blog article. Use the two reference images only for their drawing technique, paper and palette; make a new scene, do not copy their composition or their birds.\n\nScene: a small railway station on a pale winter morning, light snow. In the left foreground, on the edge of the wooden station platform, stands a Eurasian hoopoe (Upupa epops), the main character: fan crest of cinnamon feathers with black tips half raised, long thin slightly curved black bill, soft cinnamon-peach head and breast, wings and tail boldly barred black and white, short grey legs. It is seen in three-quarter profile, upright and attentive, looking up to the right. It is the largest and most finished element, about a third of the image height. In the middle distance on the right, a small raised wooden signal box with wide panes stands above two railway tracks; through its open window an African grey parrot (soft light-grey scalloped plumage, black beak, pale yellow eye, bright red tail) perches beside a row of signal levers and a small lit brass lantern, looking down towards the hoopoe. The rails run between them; far away, the faint outline of a small train. The two birds clearly look at each other across the tracks.\n\nStyle: a light, airy hand-drawn illustration on white paper, lots of unpainted white paper left around and inside the scene, soft pale transparent watercolor washes (pale blue, pale indigo, peach, light orange, cream), delicate thin pen-and-ink linework of varying weight with some broken lines, gentle muted pastel colour, a few small touches of stronger colour only on the two birds and the lantern. The edges fade into white paper.\n\nConstraints: exactly two birds. No dark night, no heavy saturated shadows, no photographic detail, no digital smoothness. Not a cartoon: no big eyes, no cel shading, no flat vector fills, no clothes on the animals; birds drawn naturalistically with a few ink strokes. No people, no text, no letters, no numbers, no logos, no watermark.",
+      "size": "1920×1088",
+      "note": "Hand-drawn ink and watercolor on white paper: Henri, the hoopoe, on the station platform, and Mouloud, the grey parrot, in the signal box. No text, no logo; looked at in full size and accepted by the founder before use. ElevenLabs generation GRGqqjEvdWlPcbpdGIFl."
+    },
+    "renditions": {
+      "avif": [
+        {
+          "w": 480,
+          "url": "https://krizaka-assets.b-cdn.net/sites/blog/posts/series/series-41-we-moved-the-factory-in-three-days-480.dbf96e0a29.avif"
+        },
+        {
+          "w": 768,
+          "url": "https://krizaka-assets.b-cdn.net/sites/blog/posts/series/series-41-we-moved-the-factory-in-three-days-768.04fc329519.avif"
+        },
+        {
+          "w": 1200,
+          "url": "https://krizaka-assets.b-cdn.net/sites/blog/posts/series/series-41-we-moved-the-factory-in-three-days-1200.76046319cd.avif"
+        },
+        {
+          "w": 1280,
+          "url": "https://krizaka-assets.b-cdn.net/sites/blog/posts/series/series-41-we-moved-the-factory-in-three-days-1280.9b1fea44c0.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 480,
+          "url": "https://krizaka-assets.b-cdn.net/sites/blog/posts/series/series-41-we-moved-the-factory-in-three-days-480.f44424c42a.webp"
+        },
+        {
+          "w": 768,
+          "url": "https://krizaka-assets.b-cdn.net/sites/blog/posts/series/series-41-we-moved-the-factory-in-three-days-768.247ea6d71b.webp"
+        },
+        {
+          "w": 1200,
+          "url": "https://krizaka-assets.b-cdn.net/sites/blog/posts/series/series-41-we-moved-the-factory-in-three-days-1200.485d04d60e.webp"
+        },
+        {
+          "w": 1280,
+          "url": "https://krizaka-assets.b-cdn.net/sites/blog/posts/series/series-41-we-moved-the-factory-in-three-days-1280.850f70a21e.webp"
+        }
+      ]
+    }
   }
 }
