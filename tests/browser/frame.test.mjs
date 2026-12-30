@@ -43,9 +43,10 @@ async function open(path, options, read) {
   }
 }
 
-/** The page is light when its paper is. */
+/** The page is light when its paper is; a colour that is still changing is left to arrive. */
 const isLight = (page) =>
-  page.evaluate(() => {
+  page.evaluate(async () => {
+    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
     const [red] = getComputedStyle(document.body)
       .backgroundColor.match(/[\d.]+/g)
       .map(Number);
@@ -61,9 +62,10 @@ test("the first visit follows the system", async () => {
 
 test("a chosen theme is kept", async () => {
   await open("/fr/", { colorScheme: "light" }, async (page) => {
-    // The button goes through the system, light and dark: it is pressed until dark is chosen.
+    // From the system's light, the first press chooses dark.
     const button = page.getByRole("button", { name: "Thème" });
-    for (let press = 0; press < 3 && (await isLight(page)); press++) await button.click();
+    await button.click();
+    await page.locator('button[data-mode="dark"]').waitFor();
     assert.equal(await isLight(page), false, "dark was chosen");
     // The next page never paints the other theme: its root is dark before the body exists.
     await page.addInitScript(() => {
@@ -135,7 +137,7 @@ test("the 404 speaks the language of the address", async () => {
 test("the settings of the family stay on the server", () => {
   const scripts = readdirSync(join(OUT, "_next"), { recursive: true }).filter((f) => f.endsWith(".js"));
   assert.ok(scripts.length > 0);
-  const names = Object.values(CODE_NAMES).flat();
+  const names = Object.keys(CODE_NAMES);
   assert.ok(names.length > 0);
   for (const script of scripts) {
     const code = readFileSync(join(OUT, "_next", script), "utf8");
@@ -152,10 +154,10 @@ test("an anchor lands under the bar", async () => {
       const at = () =>
         page.evaluate(() => ({
           bar: document.querySelector(".kz-site-bar").getBoundingClientRect().bottom,
-          title: document.querySelector("#bases h2").getBoundingClientRect().top,
+          title: document.querySelector("#bases").getBoundingClientRect().top,
           window: innerHeight,
         }));
-      await page.waitForFunction(() => document.querySelector("#bases h2")?.getBoundingClientRect().top < innerHeight);
+      await page.waitForFunction(() => document.querySelector("#bases")?.getBoundingClientRect().top < innerHeight);
       const { bar, title, window } = await at();
       assert.ok(title >= bar && title < window, `title at ${title}, bar to ${bar}, window ${window}`);
     });

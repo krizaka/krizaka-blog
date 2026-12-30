@@ -14,17 +14,13 @@ const hasMark = (member: Member): member is Member & { id: MarkId } => (MARKS as
 const MARKED = family.filter(hasMark);
 const LIBRARIES = family.filter((member) => member.kind === "library");
 
-const ITEM = "inline-flex min-h-11 min-w-11 items-center gap-2 text-body-sm";
+const ITEM = "inline-flex min-h-11 items-center gap-2 text-body-sm";
 const LINK = `${ITEM} rounded-sm text-fg-secondary no-underline hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring`;
 
 export default function FamilyStrip({ locale }: Readonly<{ locale: Locale }>) {
   const { bar, footer } = getDictionary(locale);
   return (
-    <nav
-      aria-label={familyLabels[locale].family}
-      className="w-full min-w-0 border-b border-border-default pb-2 lg:col-span-full"
-      data-family-strip
-    >
+    <nav aria-label={familyLabels[locale].family} className="w-full min-w-0 lg:col-span-full" data-family-strip>
       <ul className="m-0 flex list-none flex-wrap gap-x-7 gap-y-0 p-0">
         {MARKED.map((member) => (
           <li key={member.id}>

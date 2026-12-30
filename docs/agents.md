@@ -26,11 +26,13 @@
   `/saved/`, `/feed/`, `/posts/` are keys of `lib/redirects.json` (`page:<path>`, `series:<id>`), written by the same script as stubs (0-second refresh +
   canonical + a visible link, noindex only when its target is — the 308 a static host can give) to the story, or to the chapter or shelf post that absorbed
   them. Never link to one (`npm run lint` and `scripts/check-meta.mjs` refuse it); never bring one back as a page.
-- The bar is the family's (`@krizaka/ui/nav-bar`): the mark (the way home), the language (`NavBar.Language`) and the theme —
-  nothing else (no sections, no tag menu, no search, no second bar). The footer is **data, the same as krizaka.com's** (`lib/footer.ts`, the `FooterSettings` shape of `@krizaka/ui/site-footer`,
-  validated by `footerSettingsProblems`; `SiteFooter.tsx` only resolves words and locale; `tests/footer.test.mjs`): Products (commercial names),
-  Open source, Krizaka (absolute links to www.krizaka.com in the reader's language), the blog's own column (the story, « The basics »,
-  newsletter, the feeds as files, À propos), then one legal line that names the company once. Never a column typed in the component.
+- The frame (krizaka-internal#8119) is the product register of `@krizaka/ui`: `<html data-surface="product">`, no brand class, Plus Jakarta Sans
+  and Atkinson Hyperlegible Next, the system's theme until the reader chooses. The bar (`TopBar.tsx`) is the mark and « Blogue » / « Blog » (the way
+  home), three links (`#chapitres`, `#bases`, the newsletter), the theme and the language: no feed, no search, no repository, no second bar. The footer
+  (`SiteFooter.tsx`, a server component: `@krizaka/org` never reaches the browser) is the family's strip (`FamilyStrip.tsx`, until
+  krizaka-internal#8092), the blog's six links, then one line: the legal name and the city (no NEQ), the legal pages, the accounts. The 404
+  (`app/global-not-found.tsx`) is one file for both languages; a line of script shows the one of the address.
+- The share card (`lib/og-card.tsx`) is the page's cover on plain paper with no word on it, the title, the blog's name and the mark.
 
 ## 2. Content
 

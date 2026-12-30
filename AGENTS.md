@@ -27,7 +27,7 @@
 - Pages are `@krizaka/ui` blocks (`Page`, `PageHero`, `Section`, `CardGrid`, `LinkCard`…), tokens from `@krizaka/tailwind`, faces `@krizaka/fonts`. A missing block is an issue in krizaka-ui, not a local component. Dark and light are both first-class: check every view in both and at phone width.
 - No hard-coded colour (`var(--kz-*)`), no page-local button class. Every user-facing string is in `messages/{en,fr}.json`; no `locale === "fr" ?`.
 - The blog is one page, the story: the home lists chapters (`content/chapters/`, `lib/chapters.ts`, `lib/home.ts`) from their front matter, nothing typed. Chapters live at `/<en|fr>/story/<slug>/`, basics at `/<en|fr>/basics/<slug>/`; the feeds, `og/`, `llms.txt` and the other files keep their address at the root.
-- The nav bar is the family's (mark, language, theme) and the footer is data (`lib/footer.ts`); never type a column in the component.
+- The nav bar is the family's (mark, three links, theme, language) and the footer reads `@krizaka/org` in a server component; never type an address in either.
 - A post is `content/posts/<slug>.<en|fr>.mdx`; front matter and every content rule are in [docs/agents.md](docs/agents.md) §2 and enforced by `npm run lint`.
 - Cross-links to the org go through `lib/links.ts` (`repo:…`, `site:…`), never a written address.
 - Environment variables follow `<CONTEXT>_<THING>` and are declared once.

@@ -58,7 +58,7 @@ export default function SiteFooter({ locale }: Readonly<{ locale: Locale }>) {
             key={href}
             href={href}
             prefetch={false}
-            className="inline-flex min-h-11 min-w-11 items-center rounded-sm text-body-sm text-fg-secondary no-underline hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring"
+            className="inline-flex min-h-11 items-center rounded-sm text-body-sm text-fg-secondary no-underline hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring"
           >
             {label}
           </Link>
