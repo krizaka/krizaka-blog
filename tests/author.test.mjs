@@ -86,41 +86,6 @@ test("a post that tells the author's path names only sourced places and links to
   }
 });
 
-test("the author is shown by his own picture, the Wu-sama mark, never a default avatar: the byline (founder 2026-10-31, reverting krizaka-blog#244)", () => {
-  assert.match(read("app/components/pages/Byline.tsx"), /<WuSamaMark\b/, "the byline draws the Wu-sama mark");
-  const pic = read("lib/author-picture.ts");
-  assert.match(pic, /CUSTOM_PICTURES = \["oussama"\]/, "Oussama has his own picture");
-  assert.match(pic, /defaultFor\("person"/, "the default pictures are for the authors without one");
-  assert.doesNotMatch(pic, /https?:\/\//, "no picture URL typed in the code");
-  // Every author of a published post or chapter who is a person wears his own picture: the default never reaches Oussama.
-  const authors = new Set();
-  for (const dir of ["content/posts", "content/chapters"])
-    for (const f of readdirSync(new URL(`../${dir}`, import.meta.url)).filter((x) => x.endsWith(".mdx")))
-      authors.add(String(matter(read(`${dir}/${f}`)).data.author ?? "oussama"));
-  assert.ok(authors.has("oussama"));
-});
-
-test("the link to Oussama's story (/about/) is there: every byline of his (founder 2026-10-31, lost in krizaka-blog#126)", () => {
-  const byline = read("app/components/pages/Byline.tsx");
-  assert.match(
-    byline,
-    /hasStory\(post\.author\)[\s\S]{0,120}<Link href=\{localizedPath\(post\.locale, "\/about\/"\)\}/,
-  );
-  assert.match(read("lib/author-picture.ts"), /STORY_AUTHORS = \["oussama"\]/);
-  for (const l of ["en", "fr"]) assert.ok(messages(l).post.authorStory, `${l}: the link's title`);
-  assert.match(
-    read("app/components/SiteFooter.tsx"),
-    /localizedPath\(locale, "\/about"\)/,
-    "the footer keeps « About »",
-  );
-});
-
-test("the author's GitHub profile is data, and his signature links it", () => {
-  const g = facts.github;
-  assert.equal(g.url, `https://github.com/${g.login}`);
-  assert.match(read("app/components/pages/Signature.tsx"), /AUTHOR_GITHUB(\.url|;)/);
-});
-
 test("About presents no person by name", async () => {
   for (const locale of ["en", "fr"]) {
     const html = await renderAt("app/components/about/AboutPage.tsx", `/${locale}/about/`, { locale }, "AboutPage");
@@ -146,6 +111,5 @@ const CODE_NAMES = /\b(Yomizaka|Akinaza|Orazaka|Kachizaka)\b/i;
 test("the About page names no product code name, in its messages, alt texts or code", () => {
   for (const l of ["en", "fr"])
     assert.doesNotMatch(JSON.stringify(messages(l).about), CODE_NAMES, `${l}: a code name in the About messages`);
-  for (const f of ["app/components/about/AboutPage.tsx", "app/components/about/WuSamaMark.tsx"])
-    assert.doesNotMatch(read(f), CODE_NAMES, `${f}: a code name`);
+  assert.doesNotMatch(read("app/components/about/AboutPage.tsx"), CODE_NAMES, "a code name in the page");
 });

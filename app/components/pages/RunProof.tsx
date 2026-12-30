@@ -16,7 +16,6 @@ import {
 } from "@krizaka/icons";
 import { Badge } from "@krizaka/ui/badge";
 import { TerminalReplay } from "@krizaka/ui/terminal-replay";
-import { repoUrl } from "@/lib/links";
 import {
   consoleSteps,
   kindCounts,
@@ -155,7 +154,6 @@ export function RunCases({ proof, labels }: Readonly<{ proof: string; labels: Ru
       </p>
     );
   const cases = parseRunCases(text);
-  const pr = (n: number) => `${repoUrl("verikora")}/pull/${n}`;
   return (
     <div className="bl-run-cases">
       <table>
@@ -173,7 +171,7 @@ export function RunCases({ proof, labels }: Readonly<{ proof: string; labels: Ru
           {cases.map((r) => (
             <tr key={r.pr}>
               <th scope="row">
-                <a href={pr(r.pr)}>#{r.pr}</a>
+                #{r.pr}
                 {r.stacked_on ? (
                   <span className="bl-run-stack">{c.stackedOn.replace("{pr}", `#${r.stacked_on}`)}</span>
                 ) : null}

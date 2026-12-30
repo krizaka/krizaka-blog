@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { chapterOf, chaptersOf, chapterTranslationOf } from "@/lib/chapters";
 import type { Locale } from "@/lib/i18n";
 import { chapterOgUrl, chapterPath, postMetadata } from "@/lib/seo";
-import ChapterPage from "./ChapterPage";
+import { ReadingPage } from "./ReadingPage";
 
 type RouteProps = Readonly<{ params: Promise<{ chapter: string }> }>;
 
@@ -26,7 +26,7 @@ export function chapterRoute(locale: Locale) {
     async Page({ params }: RouteProps) {
       const chapter = chapterOf(locale, (await params).chapter);
       if (!chapter) notFound();
-      return <ChapterPage chapter={chapter} />;
+      return <ReadingPage text={chapter} />;
     },
   };
 }

@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
-import { publicRepoUrl, resolveLinks, siteUrl } from "../lib/links.ts";
+import { resolveLinks, siteUrl } from "../lib/links.ts";
 import { writeOffline } from "./offline.mjs";
 import { buildInfo } from "./build-info.mjs";
 import { writeStubs } from "./write-stubs.mjs";
@@ -54,7 +54,7 @@ export function llmsText({ chapters, posts }) {
       .join("\n") || "- (no post published yet)";
   return `# Krizaka Blog
 
-> The building notes of Krizaka (${siteUrl("www")}), told by its founder in Montréal: one page, the story, in chapters you read in order, and a few basics to understand them. English at ${SITE}/en/, French at ${SITE}/fr/. Feeds: ${SITE}/feed.xml, ${SITE}/atom.xml.
+> The building notes of Krizaka (${siteUrl("www")}): one page, the story, in chapters you read in order, and a few basics to understand them. English at ${SITE}/en/, French at ${SITE}/fr/. Feeds: ${SITE}/feed.xml, ${SITE}/atom.xml.
 
 ## The story (English), in reading order
 
@@ -76,8 +76,9 @@ ${basics("fr")}
 
 - [Krizaka](${siteUrl("www")})
 - [Krizaka UI](${siteUrl("ui")})
+- [Krizaka TS](${siteUrl("ts")})
 - [Krizaka Java](${siteUrl("java")})
-- [Source](${publicRepoUrl("krizaka-blog")})
+- [Krizaka Rust](${siteUrl("rust")})
 `;
 }
 

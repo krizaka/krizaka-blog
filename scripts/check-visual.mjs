@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Visual baselines of a post's top (the byline row) and end (the engage block and the signature), in a real browser, light and dark,
+/* Visual baselines of a text's head (the way back, the title, the facts) and of its pager (the texts around it, the way back), in a real browser, light and dark,
    at 390 and 1440 px (krizaka-internal#3643, founder 2026-11-15: a regression of the end block and of the other-language link went
    to production because no check looked at them). A change to these templates changes the pictures: the baseline is then remade and
    approved in the same pull request (`--update`), so a reviewer sees it.
@@ -19,7 +19,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-/** A post of the founder's, new and old, and the shots taken of each. */
+/** Two of the basics, and the shots taken of each. */
 export const POSTS = ["anatomy-of-an-ai-prompt", "understanding-ai-before-you-start"];
 export const THEMES = ["light", "dark"];
 export const WIDTHS = [390, 1440];
@@ -86,36 +86,7 @@ async function take(browser, base, { slug, part, theme, width }) {
   page.setDefaultTimeout(8000);
   await page.goto(`${base}/en/basics/${slug}/`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
-  const box = async (sel) => {
-    const el = page.locator(sel).first();
-    await el.scrollIntoViewIfNeeded();
-    return el.boundingBox();
-  };
-  let png;
-  if (part === "top") {
-    png = await page.locator(".bl-byline").first().screenshot();
-  } else {
-    await box(".bl-sign");
-    await page.waitForTimeout(400);
-    /* From the engage block to the signature, in the article's own columns: the sticky contents column beside them depends on the
-       text of the post, so it is left out. The block is brought to the middle of the window and taken there: a full-page picture makes
-       the browser resize the page to its whole height, the `vh` blocks above grow and shrink back, and the shot at times fell in
-       between, tens of pixels off (seen on the live site too). */
-    const span = await page.evaluate(() => {
-      const rect = (sel) => {
-        const r = document.querySelector(sel).getBoundingClientRect();
-        return { top: r.top + scrollY, bottom: r.bottom + scrollY, left: r.left, right: r.right };
-      };
-      const [engage, sign] = [rect(".bl-engage"), rect(".bl-sign")];
-      const left = Math.max(0, Math.min(engage.left, sign.left) - 16);
-      const right = Math.min(innerWidth, Math.max(engage.right, sign.right) + 16);
-      const top = Math.max(0, engage.top - 16);
-      const height = sign.bottom + 16 - top;
-      scrollTo({ top: Math.round(top - (innerHeight - height) / 2), behavior: "instant" });
-      return { x: left, y: top - scrollY, width: Math.round(right - left), height: Math.round(height) };
-    });
-    png = await page.screenshot({ clip: span });
-  }
+  const png = await page.locator({ top: ".bl-reading-head", end: "main nav:has(a[rel])" }[part]).screenshot();
   await context.close();
   return png;
 }

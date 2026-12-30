@@ -96,10 +96,9 @@ test("the CI smoke checks read the shelf at /basics/ (a live post)", () => {
   assert.doesNotMatch(ci, /out\/posts\/understanding-ai-before-you-start/);
 });
 
-test("the posts' newsletter address and the engage link use /basics/", () => {
+test("the posts' newsletter address uses /basics/", () => {
   assert.match(read("scripts/newsletter-send.mjs"), /\["posts", "\/basics\/"\]/);
   assert.doesNotMatch(read("scripts/newsletter-send.mjs"), /\/posts\/\$\{slug\}\//);
-  assert.doesNotMatch(read("app/components/engage/PostEngage.tsx"), /\/posts\//);
   assert.doesNotMatch(read("scripts/postbuild.mjs"), /\/posts\/\$\{p\.slug\}/);
 });
 

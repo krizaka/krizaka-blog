@@ -525,7 +525,7 @@ test("the form is at the end of every post, never on the home; it posts to the s
     /NewsletterSection|SubscribeForm/,
   );
   assert.match(
-    readFileSync(new URL("../app/components/pages/PostPage.tsx", import.meta.url), "utf8"),
+    readFileSync(new URL("../app/components/pages/ReadingPage.tsx", import.meta.url), "utf8"),
     /<NewsletterSection locale=\{locale\} \/>/,
   );
   assert.match(

@@ -1,5 +1,5 @@
 /* Where the site is, and where it points. Structure only — the words are messages; every address comes from lib/links.ts. */
-import { publicRepoUrl, siteUrl } from "./links.ts";
+import { siteUrl } from "./links.ts";
 
 export const SITE_URL = siteUrl("blog");
 export const KRIZAKA_URL = siteUrl("www");
@@ -9,7 +9,6 @@ export const COMPANY = {
   neq: "1182652231",
   city: "Montréal (Québec)",
 } as const;
-export const REPOSITORY_URL = publicRepoUrl("krizaka-blog");
 export const ORGANIZATION_ID = `${KRIZAKA_URL}/#organization`;
 /** The media CDN: post images live here (Bunny `krizaka-assets`, prefix `blog/`), never in this repository. */
 export const MEDIA_CDN_URL = "https://krizaka-assets.b-cdn.net";

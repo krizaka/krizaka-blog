@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { articleTitleName } from "../lib/article-title.ts";
+import { articleTitleName, unbrokenTitle } from "../lib/article-title.ts";
 
 /* From page to page and from one language to the other without a blank flash, and an article's title that goes from the list to its
    page (krizaka-internal#8359). The motion is @krizaka/ui's; the blog says where it applies and keeps it to opacity. */
@@ -80,14 +80,18 @@ test("the two languages of one article never share a name: the title would fly f
   assert.match(component("pages/ArticleTitle"), /sharedElementStyle\(articleTitleName\(usePathname\(\)\)\)/);
 });
 
+test("a title never starts a line with its colon or its question mark", () => {
+  assert.equal(
+    unbrokenTitle("Un prompt d'IA : ce que « ça » change ?"),
+    "Un prompt d'IA\u00a0: ce que «\u00a0ça\u00a0» change\u00a0?",
+  );
+  assert.equal(unbrokenTitle("An AI prompt: what changes?"), "An AI prompt: what changes?");
+});
+
 test("every list opens an article through ArticleLink, and both kinds of article wear ArticleTitle", () => {
   assert.match(component("PostRow"), /linkAs: LinkTag = ArticleLink/);
   assert.match(component("pages/HomePage"), /<ArticleLink\s/, "the latest chapter");
-  for (const [page, name] of [
-    ["pages/ChapterPage", "chapter"],
-    ["pages/PostPage", "post"],
-  ])
-    assert.ok(component(page).includes(`title={<ArticleTitle>{${name}.title}</ArticleTitle>}`), page);
+  assert.ok(component("pages/ReadingPage").includes("title={<ArticleTitle>{text.title}</ArticleTitle>}"));
 });
 
 test("only the title that was clicked wears its name: a page full of names would fly apart at every change", () => {
@@ -97,9 +101,9 @@ test("only the title that was clicked wears its name: a page full of names would
 });
 
 test("nothing runs for ever: every mark of the blog is drawn at rest", () => {
-  const marks = ["TopBar", "FamilyStrip", "pages/Byline"].flatMap(
+  const marks = ["TopBar", "FamilyStrip"].flatMap(
     (name) => component(name).match(/<(?:Krizaka|Product)Logo[^>]*>/g) ?? [],
   );
-  assert.equal(marks.length, 3);
+  assert.equal(marks.length, 2);
   for (const mark of marks) assert.match(mark, /animated=\{false\}/);
 });

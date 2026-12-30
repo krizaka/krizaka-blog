@@ -7,7 +7,7 @@ import { publishedTime } from "./reading";
 import redirects from "./redirects.json";
 import { firstSlug } from "./retired-core.mjs";
 import { plainText, postsOf, type Post } from "./posts";
-import { absoluteUrl, chapterPath, postPath } from "./seo";
+import { absoluteUrl, chapterPath, postPath, publisher } from "./seo";
 import { SITE_URL } from "./site";
 
 /* One entry of a feed: a post (/basics/<slug>/) or a chapter of the story (/story/<slug>/), with its own address. The posts merged
@@ -57,12 +57,11 @@ export function atom(locale: Locale, feed: FeedEntry[]): string {
   const entries = feed
     .map(({ item: p, path }) => {
       const url = absoluteUrl(locale, path);
-      const author = (t.authors as Record<string, string>)[p.author] ?? p.author;
       const enclosures = filesOf(locale, p)
         .map((f) => `    <link rel="enclosure" type="${MIME[f.format]}" href="${f.url}" length="${f.bytes}"/>\n`)
         .join("");
       const categories = p.tags.map((c) => `    <category term="${esc(c)}"/>`).join("\n");
-      return `  <entry>\n    <title>${esc(p.title)}</title>\n    <link href="${url}"/>\n    <id>${identifier(locale, path)}</id>\n    <published>${published(p)}</published>\n    <updated>${iso(p.updated ?? p.date)}</updated>\n    <author><name>${esc(author)}</name></author>\n    <summary>${esc(p.description)}</summary>\n${enclosures}    <content type="text">${esc(plainText(p.body).slice(0, 600))}</content>\n${categories}\n  </entry>`;
+      return `  <entry>\n    <title>${esc(p.title)}</title>\n    <link href="${url}"/>\n    <id>${identifier(locale, path)}</id>\n    <published>${published(p)}</published>\n    <updated>${iso(p.updated ?? p.date)}</updated>\n    <author><name>${esc(publisher.name)}</name></author>\n    <summary>${esc(p.description)}</summary>\n${enclosures}    <content type="text">${esc(plainText(p.body).slice(0, 600))}</content>\n${categories}\n  </entry>`;
     })
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${locale}">\n  <title>${esc(t.site.name)}</title>\n  <link href="${absoluteUrl(locale, "/")}"/>\n  <link rel="self" href="${SITE_URL}${filePrefix(locale)}/atom.xml"/>\n  <id>${identifier(locale, "/")}</id>\n  <updated>${updated}</updated>\n  <subtitle>${esc(t.site.description)}</subtitle>\n${entries}\n</feed>\n`;

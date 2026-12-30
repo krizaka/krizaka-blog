@@ -198,7 +198,7 @@ export function mdxComponentsFor(locale: Locale) {
     },
     Tab: ({ children }: { children: ReactNode }) => <>{children}</>,
     table: (props: ComponentProps<"table">) => (
-      <div className="bl-table" tabIndex={0} role="region" aria-label="table">
+      <div className="bl-table" tabIndex={0} role="group" aria-label={getDictionary(locale).post.table}>
         <table {...props} />
       </div>
     ),

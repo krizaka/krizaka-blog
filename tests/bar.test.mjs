@@ -84,9 +84,8 @@ test("the root renders the one bar, and no page renders its own", () => {
   const root = read("app/components/SiteRoot.tsx");
   assert.equal(root.match(/<TopBar /g)?.length, 1);
   for (const file of [
-    "app/components/pages/ChapterPage.tsx",
     "app/components/pages/HomePage.tsx",
-    "app/components/pages/PostPage.tsx",
+    "app/components/pages/ReadingPage.tsx",
     "app/components/pages/BasicsPage.tsx",
   ]) {
     assert.doesNotMatch(read(file), /<TopBar\b|NavBar\.Root/, file);

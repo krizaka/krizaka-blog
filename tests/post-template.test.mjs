@@ -1,53 +1,121 @@
-// The post template's end and top (krizaka-internal#3643, founder 2026-11-15): the founder's signature ends every post he wrote, like
-// a chapter, and the other language is a discreet text link, not a button. The page contract runs on the built site too
-// (scripts/check-post-pages.mjs, scripts/ci-after-build.sh).
+// The template of a chapter and of a basic (krizaka-internal#8122): what stands at the head and what comes after the text. The contract of
+// the end runs on the built site too (scripts/check-post-pages.mjs, scripts/ci-after-build.sh).
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { bookProblems, postPageProblems } from "../scripts/check-post-pages.mjs";
+import { endProblems } from "../scripts/check-post-pages.mjs";
+import { readHtml } from "../scripts/html-tree.mjs";
+import { renderAt } from "./helpers/render.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-const page = read("app/components/pages/PostPage.tsx");
-const byline = read("app/components/pages/Byline.tsx");
-const css = read("app/globals.css");
+const messages = (locale) => JSON.parse(read(`messages/${locale}.json`));
+const PAGE = "app/components/pages/ReadingPage.tsx";
+const LOCALES = ["en", "fr"];
+const { chaptersOf } = await import("../lib/chapters.ts");
+const { postsOf } = await import("../lib/posts.ts");
+const { basicsInOrder } = await import("../lib/basics.ts");
 
-test("a post page ends with the signature of a founder's post, after the article and before the newsletter, in a Section like a chapter's", () => {
-  assert.equal((page.match(/<Signature\b/g) ?? []).length, 1);
-  assert.match(page, /\{signs\(post\.author\) && \(\s*<Section[^>]*>\s*<Signature locale=\{locale\} \/>/);
-  assert.ok(page.indexOf("<Signature") > page.indexOf("bl-post-body"));
-  assert.ok(page.indexOf("<Signature") < page.indexOf("<NewsletterSection"));
+const part = (name, text, section) => renderAt(PAGE, `/${text.locale}/${section}/${text.slug}/`, { text }, name);
+const hrefs = (html, rel) =>
+  readHtml(html)
+    .tags("a", (a) => a.attribs.rel === rel)
+    .map((a) => a.attribs.href);
+
+test("the end of a chapter is the pager, the books and the form", async () => {
+  for (const locale of LOCALES) {
+    const chapters = chaptersOf(locale);
+    const d = messages(locale).downloads;
+    const chapter = chapters[1];
+    const html = await part("ReadingEnd", chapter, "story");
+    assert.deepEqual(hrefs(html, "prev"), [`/${locale}/story/${chapters[0].slug}/`]);
+    assert.deepEqual(hrefs(html, "next"), [`/${locale}/story/${chapters[2].slug}/`]);
+    assert.deepEqual(
+      endProblems(`<article class="bl-article"></article>${html}`, { locale, section: "story" }),
+      [],
+      locale,
+    );
+    const page = readHtml(html);
+    const files = page.tags("a", (a) => "download" in a.attribs).map((a) => page.text(a));
+    assert.deepEqual(
+      files,
+      [d.takeChapter, d.takeStory].flatMap((book) => [`${book}, EPUB`, `${book}, PDF`]),
+    );
+    assert.equal(page.tags("form").length, 1);
+    assert.equal(page.tags("aside").length, 0, "no signature");
+    assert.doesNotMatch(html, /linkedin|reddit|ycombinator|mailto:/i, "no share row");
+  }
 });
 
-test("the other language is a discreet text link (globe, muted, underline on hover, focus ring), not a Button", () => {
-  assert.doesNotMatch(byline, /<Button\b/);
-  assert.match(byline, /className="bl-byline-other"/);
-  assert.match(byline, /hrefLang=\{otherLang\}/);
-  assert.match(byline, /lang=\{otherLang\}/);
-  assert.match(byline, /<GlobeIcon/);
-  assert.match(css, /\.bl-byline-other \{[^}]*color: var\(--kz-text-secondary\)/);
-  assert.match(css, /\.bl-byline-other:hover \{[^}]*text-decoration: underline/);
-  assert.match(css, /\.bl-byline-other:focus-visible \{[^}]*outline/);
+test("a basic is read in the same template", async () => {
+  for (const locale of LOCALES) {
+    const t = messages(locale);
+    const path = basicsInOrder(postsOf(locale));
+    assert.equal(path.length, 4);
+    for (const [i, basic] of path.entries()) {
+      const step = t.basics.step.replace("{n}", String(i + 1)).replace("{total}", "4");
+      assert.ok((await part("ReadingHead", basic, "basics")).includes(step), step);
+      const html = await part("ReadingEnd", basic, "basics");
+      const at = (n) => (path[n] ? [`/${locale}/basics/${path[n].slug}/`] : []);
+      assert.deepEqual(hrefs(html, "prev"), at(i - 1));
+      assert.deepEqual(hrefs(html, "next"), at(i + 1));
+      assert.deepEqual(
+        endProblems(`<article class="bl-article"></article>${html}`, { locale, section: "basics" }),
+        [],
+        basic.slug,
+      );
+      const page = readHtml(html);
+      assert.deepEqual(
+        page.tags("a", (a) => "download" in a.attribs).map((a) => page.text(a)),
+        ["EPUB", "PDF"],
+        "the story's books: a basic has none of its own",
+      );
+    }
+  }
 });
 
-const sign = '<aside class="bl-sign"></aside>';
-const post = (inner, after = sign) =>
-  `<div class="bl-byline-actions">${inner}</div><article class="bl-article"></article>${after}`;
-const link = '<a class="bl-byline-other" href="/fr/basics/x/" hreflang="fr" lang="fr">Lire en français</a>';
-
-test("the page contract passes a founder's post with the signature and the link", () => {
-  assert.deepEqual(postPageProblems(post(link), { signs: true, hasOther: true }), []);
+test("the head of a chapter says its number, its period, its minutes, what was faced then what was built", async () => {
+  for (const locale of LOCALES) {
+    const t = messages(locale);
+    const chapter = chaptersOf(locale)[0];
+    const page = readHtml(await part("ReadingHead", chapter, "story"));
+    const all = page.text(page.tags("body")[0] ?? page.tags("header")[0]).replaceAll("&#x27;", "'");
+    for (const words of [chapter.title, chapter.description, t.chapter.label.replace("{n}", "1"), "2026"])
+      assert.ok(all.includes(words), `${locale}: ${words}`);
+    assert.deepEqual(
+      page.tags("dt").map((dt) => page.text(dt).replaceAll("&#x27;", "'")),
+      [t.chapter.faced, t.chapter.built],
+    );
+    assert.equal(page.tags("a")[0].attribs.href, `/${locale}/`, "the way back");
+  }
 });
 
-test("the page contract refuses a missing signature, a button for the other language, a signature before the article", () => {
-  assert.match(postPageProblems(post(link, ""), { signs: true, hasOther: true }).join(), /signature block shows 0/);
-  const button = '<a class="kz-button bl-byline-other" href="/fr/x/" hreflang="fr">Lire</a>';
-  assert.match(postPageProblems(post(button), { signs: true, hasOther: true }).join(), /button/);
-  const before = `${sign}<div class="bl-byline-actions">${link}</div><article class="bl-article"></article>`;
-  assert.match(postPageProblems(before, { signs: true, hasOther: true }).join(), /not after the article/);
-  assert.match(postPageProblems(post(link), { signs: false, hasOther: true }).join(), /does not sign/);
+const pager = (links) =>
+  `<nav>${links.map(([rel, href]) => `<a ${rel && `rel="${rel}"`} href="${href}">x</a>`).join("")}</nav>`;
+const page = (...end) => `<article class="bl-article"></article>${end.join("")}`;
+const nav = pager([
+  ["prev", "/en/story/a/"],
+  ["", "/en/"],
+]);
+const books = '<section aria-labelledby="emporter"></section>';
+const form = '<section aria-labelledby="subscribe"></section>';
+const story = { locale: "en", section: "story" };
+
+test("the contract of the end refuses a missing part, another order, a pager that leads elsewhere", () => {
+  assert.deepEqual(endProblems(page(nav, books, form), story), []);
+  assert.match(endProblems("<p>no text</p>", story).join(), /no text/);
+  assert.match(endProblems(page(books, form), story).join(), /the pager is missing/);
+  assert.match(endProblems(page(nav, form), story).join(), /the books is missing/);
+  assert.match(endProblems(page(nav, books), story).join(), /form is missing/);
+  assert.match(endProblems(page(books, nav, form), story).join(), /not in order/);
+  assert.match(endProblems(page(pager([["next", "/en/story/a/"]]), books, form), story).join(), /back to the story/);
+  const out = pager([
+    ["next", "/fr/story/a/"],
+    ["", "/en/"],
+  ]);
+  assert.match(endProblems(page(out, books, form), story).join(), /leads out of \/story\//);
 });
 
-test("the visual baselines cover the top and the end of two posts, light and dark, at 390 and 1440, and each one exists", async () => {
+test("the visual baselines cover the head and the pager of two texts, light and dark, at 390 and 1440, and each one exists", async () => {
   const { shots, nameOf, visualProblem, TOLERANCE } = await import("../scripts/check-visual.mjs");
   const all = shots();
   assert.equal(all.length, 2 * 2 * 2 * 2);
@@ -69,37 +137,4 @@ test("the visual baselines cover the top and the end of two posts, light and dar
 
 test("a visual baseline is taken inside the window: a full-page picture resizes the page, and the shot falls in between", () => {
   assert.doesNotMatch(read("scripts/check-visual.mjs"), /fullPage/);
-});
-
-test("the book contract: one navigation links a chapter and the story index, in each language", () => {
-  const nav = (en, fr) => `<nav><a href="${en}">a</a><a href="${fr}">b</a></nav>`;
-  assert.deepEqual(bookProblems(nav("/en/story/x/", "/en/"), { locale: "en" }), []);
-  assert.deepEqual(bookProblems(nav("/fr/story/x/", "/fr/"), { locale: "fr" }), []);
-  assert.match(bookProblems("<p>Related</p>", { locale: "en" }).join(), /no chapter.*no story index/);
-  assert.match(bookProblems(nav("/en/", "/en/"), { locale: "en" }).join(), /no chapter/);
-  assert.match(bookProblems(nav("/en/story/x/", "/en/story/y/"), { locale: "en" }).join(), /no story index/);
-  assert.match(bookProblems(nav("/en/story/x/", "/fr/"), { locale: "fr" }).join(), /no chapter/);
-  assert.match(
-    bookProblems(`<nav><a href="/en/story/x/">a</a></nav><nav><a href="/en/">b</a></nav>`, { locale: "en" }).join(),
-    /one navigation/,
-  );
-});
-
-test("a post page ends with the book's foot, before the related posts", () => {
-  assert.equal((page.match(/<BookNav\b/g) ?? []).length, 1);
-  assert.ok(page.indexOf("<BookNav") < page.indexOf("t.post.related"));
-  assert.ok(page.indexOf("<BookNav") > page.indexOf("<NewsletterSection"));
-});
-
-test("chaptersAround: the chapter just before and the one just after a post, by when they went out", async () => {
-  const { chaptersAround } = await import("../lib/book.ts");
-  const c = (chapter, publishedAt) => ({ chapter, publishedAt, date: publishedAt.slice(0, 10) });
-  const chapters = [c(1, "2026-10-01T10:00:00Z"), c(2, "2026-10-10T10:00:00Z"), c(3, "2026-10-20T10:00:00Z")];
-  const mid = chaptersAround({ publishedAt: "2026-10-15T09:00:00Z" }, chapters);
-  assert.equal(mid.before?.chapter, 2);
-  assert.equal(mid.after?.chapter, 3);
-  const last = chaptersAround({ publishedAt: "2026-11-01T09:00:00Z" }, chapters);
-  assert.equal(last.before?.chapter, 3);
-  assert.equal(last.after, undefined);
-  assert.equal(chaptersAround({ publishedAt: "2026-09-01T09:00:00Z" }, chapters).before, undefined);
 });

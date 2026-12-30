@@ -88,21 +88,6 @@ const contentPastEdge = () => {
     : [];
 };
 
-/* A post's actions (other language, read later): the same height and the same centre line, within 1 px. */
-const bylineActions = () => {
-  const acts = [...document.querySelectorAll(".bl-byline-actions > :is(a, button)")]
-    .map((e) => e.getBoundingClientRect())
-    .filter((r) => r.width);
-  const out = [];
-  for (const r of acts.slice(1)) {
-    if (Math.abs(r.height - acts[0].height) > 1)
-      out.push(`the post's actions differ in height (${Math.round(acts[0].height)} and ${Math.round(r.height)} px)`);
-    if (Math.abs(r.top + r.height / 2 - (acts[0].top + acts[0].height / 2)) > 1)
-      out.push("the post's actions are not on one centre line");
-  }
-  return out;
-};
-
 const titleOverflow = () => {
   const h1 = document.querySelector("h1");
   return h1 && h1.scrollWidth > h1.clientWidth + 1
@@ -127,83 +112,16 @@ const figureHead = () => {
   return out;
 };
 
-/* The byline: the avatar sits beside the name (on a phone too), never alone above it. */
-const bylineBeside = () => {
-  const mark = document.querySelector(".bl-byline-mark")?.getBoundingClientRect();
-  const name = document.querySelector(".bl-byline-name")?.getBoundingClientRect();
-  return mark?.width && name?.width && name.top >= mark.bottom - 1
-    ? ["the avatar sits alone above the author's name"]
-    : [];
+/* A chapter and a basic hang on one line (krizaka-internal#8122): the title, the cover and the text start at the same left edge. */
+const readingEdge = () => {
+  const left = (s) => document.querySelector(s)?.getBoundingClientRect().left;
+  const title = left("h1");
+  return [".bl-cover", ".bl-article"]
+    .filter((s) => Math.abs((left(s) ?? title) - title) > 2)
+    .map((s) => `${s} starts at ${Math.round(left(s))} px, the title at ${Math.round(title)} px`);
 };
 
-/* The other language's link (krizaka-internal#3907): on a desktop it sits flush with the right edge of the text column (the lead's
-   right edge, ±2 px) and on the name's line (centre-y ±2 px); on a phone it wraps under the author lines, aligned left with the
-   avatar. Measured, so a later CSS change cannot move it silently. */
-const BYLINE_LINK_WIDTHS = [1280, 360];
-const BYLINE_THEMES = ["dark", "light"];
-const IS_POST = /\/(basics|story)\/[^/]+\/$/;
-/* Every post is measured at every width (LAYOUT_CHECKS); the two themes on the first post of each language and section only: the layout
-   does not depend on the theme, and a full second pass over every post took the CI past its 30 minutes. */
-const themedSeen = new Set();
-const themedSample = (path) => {
-  if (!IS_POST.test(path)) return false;
-  const key = path.slice(0, path.lastIndexOf("/", path.length - 2) + 1);
-  if (themedSeen.has(key)) return false;
-  themedSeen.add(key);
-  return true;
-};
-const bylineLanguageLink = () => {
-  const q = (s) => document.querySelector(s)?.getBoundingClientRect();
-  const link = q(".bl-byline-other");
-  const name = q(".bl-byline-name");
-  const lead = q(".kz-hero-lead");
-  const mark = q(".bl-byline-mark");
-  if (!link?.width || !name?.width) return [];
-  const out = [];
-  if (document.documentElement.clientWidth > 640) {
-    if (lead?.width && Math.abs(link.right - lead.right) > 2)
-      out.push(
-        `the language link's right edge (${Math.round(link.right)}) is not the text column's (${Math.round(lead.right)})`,
-      );
-    const dy = link.top + link.height / 2 - (name.top + name.height / 2);
-    if (Math.abs(dy) > 2) out.push(`the language link is ${Math.round(dy)} px off the name's line`);
-  } else {
-    if (link.top < name.bottom - 1) out.push("the language link is not under the author lines on a phone");
-    if (mark?.width && Math.abs(link.left - mark.left) > 2)
-      out.push("the language link is not aligned left on a phone");
-  }
-  return out;
-};
-
-/* The share row (krizaka-internal#3907): every item is a discreet link — no border, no background — so « Partager… » and
-   « Copier le lien » read like the networks' links. */
-const shareRowQuiet = () => {
-  const out = [];
-  for (const e of document.querySelectorAll(".bl-share > :is(a, button)")) {
-    const cs = getComputedStyle(e);
-    if (!e.getBoundingClientRect().width) continue;
-    const name = (e.textContent || "").trim();
-    const border = ["Top", "Right", "Bottom", "Left"].some(
-      (side) => cs[`border${side}Style`] !== "none" && parseFloat(cs[`border${side}Width`]) > 0,
-    );
-    if (border) out.push(`the share row's « ${name} » has a border`);
-    if (!/^(transparent|rgba\(\d+, \d+, \d+, 0\))$/.test(cs.backgroundColor) || cs.backgroundImage !== "none")
-      out.push(`the share row's « ${name} » has a background`);
-  }
-  return out;
-};
-
-const LAYOUT_CHECKS = [
-  sidewaysScroll,
-  chromePastEdge,
-  contentPastEdge,
-  bylineActions,
-  titleOverflow,
-  figureHead,
-  bylineBeside,
-  bylineLanguageLink,
-  shareRowQuiet,
-];
+const LAYOUT_CHECKS = [sidewaysScroll, chromePastEdge, contentPastEdge, titleOverflow, figureHead, readingEdge];
 
 /* A newcomer finds where to start (krizaka-internal#3600): in the first screen (1440×900 and 360×780) the start line's two links,
    chapter 1 and the basics, are on screen. */
@@ -264,20 +182,6 @@ try {
     }
     return found;
   };
-  const bylineProblems = async (path) => {
-    const found = [];
-    for (const colorScheme of themedSample(path) ? BYLINE_THEMES : [])
-      for (const width of BYLINE_LINK_WIDTHS) {
-        const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme });
-        await context.addInitScript((t) => localStorage.setItem("kz-theme", t), colorScheme);
-        const themed = await context.newPage();
-        await themed.goto(base + path, { waitUntil: "load" });
-        await themed.evaluate(() => document.fonts.ready);
-        for (const p of await themed.evaluate(bylineLanguageLink)) found.push(`${path} @${width} ${colorScheme}: ${p}`);
-        await context.close();
-      }
-    return found;
-  };
   const focusProblems = async (path) => {
     const found = [];
     const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
@@ -302,11 +206,7 @@ try {
     await page.close();
     return found;
   };
-  const checkPath = async (path) => [
-    ...(await widthProblems(path)),
-    ...(await bylineProblems(path)),
-    ...(await focusProblems(path)),
-  ];
+  const checkPath = async (path) => [...(await widthProblems(path)), ...(await focusProblems(path))];
   const started = Date.now();
   const total = paths.length;
   const perPath = await mapPool(paths, concurrency, checkPath, (n) => {

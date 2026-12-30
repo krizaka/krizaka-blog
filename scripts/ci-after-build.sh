@@ -39,7 +39,7 @@ echo "::group::Every published post is linked from the home page, in each langua
 node scripts/check-home-posts.mjs --out out
 echo "$ENDGROUP"
 
-echo "::group::The page contract of a post: the founder's signature at its end, the other language a link (krizaka-internal#3643)"
+echo "::group::The page contract of a chapter and of a basic: the pager, the books, the form (krizaka-internal#8122)"
 node scripts/check-post-pages.mjs --out out
 echo "$ENDGROUP"
 
@@ -98,7 +98,6 @@ for f in out/feed.xml out/fr/feed.xml out/atom.xml out/fr/atom.xml; do python3 -
 grep -q 'http-equiv="refresh" content="0; url=/en/"' out/feed/index.html
 grep -q 'http-equiv="refresh" content="0; url=/fr/"' out/fr/feed/index.html
 for p in out/en/index.html out/fr/index.html; do grep -q 'id="subscribe"' "$p"; done
-grep -q 'href="#subscribe"' out/en/basics/understanding-ai-before-you-start/index.html
 grep -q 'id="subscribe"' out/en/basics/understanding-ai-before-you-start/index.html
 echo "$ENDGROUP"
 

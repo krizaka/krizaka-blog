@@ -35,6 +35,14 @@ test("llms.txt lists the basics at /basics/, never a removed address, and passes
   assert.deepEqual(auditLlms(text, { host: "https://blog.krizaka.com" }), []);
 });
 
+test("llms.txt presents Krizaka and its four libraries", () => {
+  assert.match(text, /The building notes of Krizaka \(https:\/\/www\.krizaka\.com\):/);
+  assert.doesNotMatch(text, /github\.com/);
+  assert.doesNotMatch(text.split("\n## ")[0], /founder|oussama/i);
+  for (const name of ["ui", "ts", "java", "rust"])
+    assert.ok(text.includes(`](https://${name}.krizaka.com)`), `${name}.krizaka.com`);
+});
+
 import { llmsFullText } from "../scripts/postbuild.mjs";
 
 test("llms-full.txt gives each chapter its sections and figures, in reading order per language", () => {

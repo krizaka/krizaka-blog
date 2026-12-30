@@ -34,6 +34,11 @@
   (`SiteFooter.tsx`, a server component: `@krizaka/org` never reaches the browser) is the family's strip (`FamilyStrip.tsx`, until
   krizaka-internal#8092), the blog's six links, then one line: the legal name and the city (no NEQ), the legal pages, the accounts. The 404
   (`app/global-not-found.tsx`) is one file for both languages; a line of script shows the one of the address.
+- A chapter and a basic are one page (krizaka-internal#8122), `app/components/pages/ReadingPage.tsx`: the way back, the title, the sentence, one line
+  of facts, what a chapter faced and built; the cover, once, at most 60rem wide; the text (`article.bl-article`, which the books are cut from) with
+  its contents on the right, chips above it under 64rem; then the texts around it, the books and the newsletter
+  (`scripts/check-post-pages.mjs` holds the order). No byline, no signature, no share row. The author of a page, in its metadata, its JSON-LD
+  and the feeds, is the Organization, whatever the front matter says.
 - The share card (`lib/og-card.tsx`) is the page's cover on plain paper with no word on it, the title, the blog's name and the mark.
 
 ## 2. Content
@@ -115,7 +120,7 @@ caption?/>` (a light native player: muted loop while on screen, poster first, co
   (seed and beat in `content/image-series/series.json`, `docs/image-series.md`), `scripts/prepare-series-covers.mjs`, upload, then
   `cover` and `coverAlt`. The build's meta check renders drafts, so `npm run lint` refuses a chapter without a cover, draft or not
   (krizaka-blog#280 was red in CI for it). The renderer runs mflux through `<worker>/.venv/bin/python`, never the entry point's shebang.
-- **Links to the org are asked for by name** (`lib/links.ts`, krizaka-internal#2961): `[the PR](repo:krizaka-ui/pull/12)`, `[the site](site:ui/docs)`, or `{{site:github}}` inside a code block. A written `github.com/krizaka` or owned-site address fails `npm run lint` and `tests/links-provider.test.mjs`. A repository going private or being renamed is one line in `lib/links.ts`: a private one renders as its words without a link, a typo fails the build. Third-party citations stay written out.
+- **Links to the org are asked for by name** (`lib/links.ts`, krizaka-internal#2961): `[the PR](repo:krizaka-ui/pull/12)`, `[the site](site:ui/docs)`, or `{{site:github}}` inside a code block. A written `github.com/krizaka` or owned-site address fails `npm run lint` and `tests/links-provider.test.mjs`. A repository going private or being renamed is one line in `lib/links.ts`: a private one, or a public one marked `unlinked`, renders as its words without a link (only krizaka-ui, krizaka-ts, krizaka-java and krizaka-rust are linked), a typo fails the build. Third-party citations stay written out.
 - **Questions sections answer search engines too**: a post's h2 « Questions fréquentes » / « Frequently asked questions »
   (or « FAQ ») turns its h3s and their text into FAQPage JSON-LD (`faqOf` in `lib/reading.ts`).
 - Every user-facing string of the site is in `messages/{en,fr}.json` (`krizaka-i18n check`). No `locale === "fr" ?`.

@@ -10,7 +10,7 @@ import {
   internalLinkProblems,
   readContext,
 } from "../scripts/content-rules.mjs";
-import { headingsOf, rehypeRounds } from "../lib/reading.ts";
+import { headingsOf } from "../lib/reading.ts";
 
 const root = new URL("..", import.meta.url).pathname;
 const CHAPTERS = join(root, "content/chapters");
@@ -240,34 +240,6 @@ test("the story as a whole: each chapter in both languages, numbers from 1 witho
   assert.ok(problems.some((p) => /without a gap/.test(p)));
 });
 
-test("« Round n » numbers the h2s in order and leaves the heading and its id alone (the redirect anchors stay)", () => {
-  const h2 = (text, id) => ({
-    type: "element",
-    tagName: "h2",
-    properties: { id },
-    children: [{ type: "text", value: text }],
-  });
-  const tree = {
-    type: "root",
-    children: [
-      { type: "element", tagName: "p", properties: {}, children: [] },
-      h2("First", "first"),
-      { type: "element", tagName: "h3", properties: {}, children: [] },
-      h2("Second", "second"),
-    ],
-  };
-  rehypeRounds()(tree);
-  const heads = tree.children.filter((c) => c.tagName === "h2");
-  assert.deepEqual(
-    heads.map((h) => h.properties),
-    [
-      { id: "first", dataRound: "1" },
-      { id: "second", dataRound: "2" },
-    ],
-  );
-  assert.equal(tree.children[2].properties.dataRound, undefined);
-});
-
 test("the redirect anchors planned for the absorbed posts (refonte plan, #108 § 3) are h2 ids of chapter 2", () => {
   assert.ok(
     headingsOf(read("an-engine-on-a-laptop.en.mdx").content).some((h) => h.id === "from-a-monolith-to-services"),
@@ -275,43 +247,17 @@ test("the redirect anchors planned for the absorbed posts (refonte plan, #108 §
   assert.ok(headingsOf(read("an-engine-on-a-laptop.fr.mdx").content).some((h) => h.id === "du-monolithe-aux-services"));
 });
 
-test("a chapter page exists in both languages: its head and foot are @krizaka/ui's sober chapter blocks, its round markers and stats the arcade's", () => {
-  for (const f of ["app/(en)/en/story/[chapter]/page.tsx", "app/fr/story/[chapter]/page.tsx"])
-    assert.ok(existsSync(join(root, f)), f);
-  const page = readFileSync(join(root, "app/components/pages/ChapterPage.tsx"), "utf8");
-  for (const block of ["@krizaka/ui/chapter", "@krizaka/ui/stage-banner", "@krizaka/ui/story.css", "rehypeRounds"])
-    assert.ok(page.includes(block), block);
-  assert.match(
-    page,
-    /<ChapterHead[\s\S]*?period=\{period\}[\s\S]*?readingTime=[\s\S]*?faced=[\s\S]*?built=/,
-    "the head: the period, the reading time, faced → built once",
-  );
-  assert.match(
-    page,
-    /<ChapterFoot[\s\S]*?previous=\{previous && link\(previous\)\}[\s\S]*?next=\{next && link\(next\)\}[\s\S]*?back=\{\{ href: home/,
-    "the foot: previous, next, back to the story",
-  );
-  assert.doesNotMatch(page, /ContinuePrompt|PageHero|bl-versus/, "the arcade head and « Continuer ? » are gone");
-  for (const l of ["en", "fr"]) {
-    const m = JSON.parse(readFileSync(join(root, `messages/${l}.json`), "utf8")).chapter;
-    assert.equal(m.round, "Round {n}");
-    for (const k of ["previous", "nextLabel", "nav", "toStory", "faced", "built"])
-      assert.ok(m[k]?.trim(), `${l}: chapter.${k}`);
-    for (const k of ["continue", "start", "nextCaption", "storySoFar", "vs", "versus"])
-      assert.equal(m[k], undefined, `${l}: chapter.${k} is gone`);
-  }
-});
-
-test("the foot's previous and next are the neighbours in reading order, in the chapter's own language", () => {
-  const lib = readFileSync(join(root, "lib/chapters.ts"), "utf8");
-  assert.match(
-    lib,
-    /previousChapter = \(c: Chapter\)[^;]*chaptersOf\(c\.locale\)\s*\.findLast\(\(x\) => x\.chapter < c\.chapter\)/,
-  );
-  assert.match(
-    lib,
-    /nextChapter = \(c: Chapter\)[^;]*chaptersOf\(c\.locale\)\s*\.find\(\(x\) => x\.chapter > c\.chapter\)/,
-  );
+test("a published chapter needs a cover and its text", () => {
+  const p = (data) => chapterProblems("c.en.mdx", { ...good, draft: false, ...data }, body, undefined, slugs);
+  for (const [field, data] of [
+    ["cover", { cover: undefined }],
+    ["coverAlt", { coverAlt: undefined }],
+    ["coverAlt", { coverAlt: " " }],
+  ])
+    assert.ok(
+      p(data).some((line) => line.startsWith("c.en.mdx") && line.includes(`"${field}"`)),
+      `${field}: ${p(data).join("; ")}`,
+    );
 });
 
 test("a published chapter triggers the newsletter like a post (#177: the workflow watches content/chapters too)", () => {
