@@ -347,6 +347,35 @@ html::view-transition-new(.kz-page) {
 .bl-prose tbody tr:last-child > * {
   border-bottom: 0;
 }
+/* A table in a frame on a phone: the heading of a row has the line, its cells stand under it, two or three abreast, under the
+   column names set the same way. The words wrap, none is cut. */
+@media (max-width: 40rem) {
+  .bl-prose .bl-stacked :is(table, thead, tbody) {
+    display: block;
+  }
+  .bl-prose .bl-stacked tr {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    border-bottom: 1px solid var(--kz-border-subtle);
+  }
+  .bl-prose .bl-stacked thead tr {
+    background: var(--kz-surface-1);
+  }
+  .bl-prose .bl-stacked tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .bl-prose .bl-stacked :is(th, td) {
+    grid-column: span 2;
+    padding-block: 0.375rem;
+    border-bottom: 0;
+  }
+  .bl-prose .bl-stacked tr:has(> :nth-child(3):last-child) > :not(:first-child) {
+    grid-column: span 3;
+  }
+  .bl-prose .bl-stacked tr > :first-child {
+    grid-column: 1 / -1;
+  }
+}
 .bl-draft {
   margin-bottom: 1.5rem;
   padding: 0.625rem 1rem;

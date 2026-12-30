@@ -105,7 +105,7 @@ export function RunCases({ proof, locale }: Readonly<{ proof: string; locale: Lo
   if (!text) return <p>{labels.pending}</p>;
   return (
     <FigureFrame caption={labels.caption} bare>
-      <ProseTable label={labels.caption}>
+      <ProseTable label={labels.caption} stacked>
         <thead>
           <tr>
             {COLUMNS.map((column) => (
