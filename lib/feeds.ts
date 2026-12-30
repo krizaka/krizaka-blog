@@ -4,6 +4,8 @@ import { MIME, downloadsOf } from "./downloads";
 import { getDictionary, type Locale } from "./i18n";
 import { filePrefix } from "./locale";
 import { publishedTime } from "./reading";
+import redirects from "./redirects.json";
+import { firstSlug } from "./retired-core.mjs";
 import { plainText, postsOf, type Post } from "./posts";
 import { absoluteUrl, chapterPath, postPath } from "./seo";
 import { SITE_URL } from "./site";
@@ -24,9 +26,14 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const iso = (d: string) => `${d}T12:00:00Z`;
 /** When an entry went out: its `publishedAt`, the instant the feeds are ordered by (krizaka-internal#3906). */
 const published = (p: Post) => new Date(publishedTime(p)).toISOString();
-/** What a reader knows an entry by: its address of before /en, for good (krizaka-internal#8118). Another one would show every chapter
-    as unread to every subscriber. It still opens (scripts/write-stubs.mjs), but it is not the entry's link. */
-const identifier = (locale: Locale, path: string) => `${SITE_URL}${filePrefix(locale)}${path === "/" ? "" : path}/`;
+const STORY = "/story/";
+/** The path an entry was first published at: a renamed chapter's is its former one (krizaka-internal#8578). */
+const firstPath = (path: string) =>
+  path.startsWith(STORY) ? chapterPath(firstSlug(redirects, path.slice(STORY.length))) : path;
+/** What a reader knows an entry by: its first address, of before /en, for good (krizaka-internal#8118). Another one would show the
+    chapter as unread to every subscriber. It still opens (scripts/write-stubs.mjs), but it is not the entry's link. */
+const identifier = (locale: Locale, path: string) =>
+  `${SITE_URL}${filePrefix(locale)}${path === "/" ? "" : firstPath(path)}/`;
 
 export function rss(locale: Locale, entries: FeedEntry[]): string {
   const t = getDictionary(locale);

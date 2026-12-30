@@ -8,6 +8,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { isRedirectStub } from "../../lib/retired-core.mjs";
+import { RENAMED } from "../renamed-chapters.mjs";
 
 const OUT = fileURLToPath(new URL("../../out", import.meta.url));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
@@ -74,6 +75,20 @@ test("an old address keeps its query and its anchor", async () => {
   assert.equal(await landing("/story/what-a-gpu-costs/", { javaScriptEnabled: false }), "/en/story/what-a-gpu-costs/");
 });
 
+/** Where a path of the old sitemap is today: under its language, and under its new slug for the two renamed chapters. */
+function pageToday(path) {
+  const page = path.startsWith("/fr/") ? path : `/en${path}`;
+  const slug = page.split("/").at(-2);
+  return slug in RENAMED ? page.replace(slug, RENAMED[slug]) : page;
+}
+
+test("the two renamed chapters open from their old addresses, in one jump", async () => {
+  for (const [old, now] of Object.entries(RENAMED)) {
+    assert.equal(await landing(`/story/${old}/`), `/en/story/${now}/`);
+    assert.equal(await landing(`/fr/story/${old}/`), `/fr/story/${now}/`);
+  }
+});
+
 test("every address of the old sitemap leads to a page", async () => {
   assert.ok(OLD_PATHS.length > 90, "the sitemap of main before /en");
   for (const path of OLD_PATHS) {
@@ -82,7 +97,7 @@ test("every address of the old sitemap leads to a page", async () => {
     const html = await res.text();
     if (!isRedirectStub(html)) continue;
     const target = /url=([^"#]+)/.exec(html)[1];
-    assert.equal(target, `/en${path}`, `${path} leads to its English twin`);
+    assert.equal(target, pageToday(path), `${path} leads to its page of today`);
     const page = readFileSync(fileOf(target), "utf8");
     assert.ok(!isRedirectStub(page), `${path}: one jump, to a page`);
   }

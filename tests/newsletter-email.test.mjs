@@ -292,7 +292,7 @@ test("the workflow runs the sender after npm ci, with the bearer only, and a dra
   assert.match(wf, /MAIL_SEND_TOKEN: \$\{\{ secrets\.MAIL_SEND_TOKEN \}\}/);
   assert.match(
     readFileSync(new URL("../scripts/newsletter-send.mjs", import.meta.url), "utf8"),
-    /isPublished\(read\.after\(path\)\) && !isPublished\(read\.before\(path\)\)/,
+    /isPublished\(read\.after\(path\)\) && !wasPublished\(path, m\[1\], read\)/,
   );
 });
 

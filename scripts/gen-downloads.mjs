@@ -37,9 +37,11 @@ import {
   planBooks,
   recordBooks,
 } from "../lib/downloads-core.mjs";
+import { firstSlug } from "../lib/retired-core.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFEST = join(root, "lib/downloads.json");
+const REDIRECTS = JSON.parse(readFileSync(join(root, "lib/redirects.json"), "utf8"));
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
   return i === -1 ? fallback : process.argv[i + 1];
@@ -76,11 +78,11 @@ async function readChapters() {
 
 /** Where a chapter is read online: what a book links to. */
 export const chapterUrl = (c) => `${SITE}/${c.locale}/story/${c.slug}/`;
-/** What a reading app knows a book by: its address of before /en, for good (krizaka-internal#8118), so a book downloaded again replaces
-    the one on the shelf. `slug` is a chapter's; without one, the book is the whole story. */
+/** What a reading app knows a book by: its first address, of before /en, for good (krizaka-internal#8118, #8578), so a book downloaded again
+    replaces the one on the shelf. `slug` is a chapter's; without one, the book is the whole story. */
 export function bookIdentifier(locale, slug) {
   const home = `${SITE}${filePrefix(locale)}/`;
-  return slug ? `${home}story/${slug}/` : home;
+  return slug ? `${home}story/${firstSlug(REDIRECTS, slug)}/` : home;
 }
 
 function run(cmd, args, env = {}) {

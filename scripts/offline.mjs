@@ -9,8 +9,10 @@ import { tmpdir } from "node:os";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CDN_ORIGIN } from "../lib/offline-core.mjs";
+import { formerSlugs } from "../lib/retired-core.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const REDIRECTS = JSON.parse(readFileSync(join(root, "lib/redirects.json"), "utf8"));
 const sha = (s) => createHash("sha256").update(s).digest("hex");
 
 /* Files a page draws, by extension: scripts, styles, fonts and pictures. The videos are left out (large; their poster is kept). */
@@ -53,13 +55,22 @@ function withStyleAssets(out, assets) {
   return assets;
 }
 
-/** A chapter's entry: its URL, title and every file the reader needs to read it with no network. */
+/** A chapter's entry: its URL, title and every file the reader needs to read it with no network. `former`: its addresses under a slug it
+    had before. */
 export function chapterEntry(out, c) {
-  const url = `/${c.locale}/story/${c.slug}/`;
+  const address = (slug) => `/${c.locale}/story/${slug}/`;
+  const url = address(c.slug);
+  const former = formerSlugs(REDIRECTS, c.slug).map(address);
   const html = readFileSync(join(out, url, "index.html"), "utf8");
   const assets = withStyleAssets(out, new Set(pageAssets(html)));
   return {
-    entry: { slug: c.slug, title: c.title, url, assets: [...assets].sort((a, b) => a.localeCompare(b)) },
+    entry: {
+      slug: c.slug,
+      title: c.title,
+      url,
+      ...(former.length > 0 && { former }),
+      assets: [...assets].sort((a, b) => a.localeCompare(b)),
+    },
     hash: sha(html),
   };
 }

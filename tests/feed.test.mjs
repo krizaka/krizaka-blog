@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { RENAMED } from "./renamed-chapters.mjs";
 
 /* /feed.xml is pure RSS, for readers: no XSLT (Chrome is removing it). RSS and Atom stay as files, not as pages (krizaka-blog#123):
    the human page /feed/ is gone — its address is a stub to the story — and every « RSS » link of the site names the file itself. The
@@ -127,7 +128,8 @@ test("an English entry has its new address and its old identifier", async () => 
     const xml = rss(locale, entries);
     const feed = atom(locale, entries);
     const items = new Map(JSON.parse(jsonFeed(locale, entries)).items.map((i) => [i.id, i.url]));
-    for (const { path } of entries) {
+    for (const { item, path } of entries) {
+      if (Object.values(RENAMED).includes(item.slug)) continue; // the next test
       const url = `${site}/${locale}${path}/`;
       const id = `${site}${oldPrefix}${path}/`;
       assert.ok(xml.includes(`<link>${url}</link>\n      <guid isPermaLink="false">${id}</guid>`), `RSS ${path}`);
@@ -135,5 +137,23 @@ test("an English entry has its new address and its old identifier", async () => 
       assert.equal(items.get(id), url, `JSON Feed ${path}`);
     }
     assert.ok(feed.includes(`\n  <id>${site}${oldPrefix}/</id>`), "the feed itself keeps its identifier");
+  }
+});
+
+test("a renamed chapter keeps its identifier in the feeds", async () => {
+  const { atom, feedEntriesOf, jsonFeed, rss } = await loadFeeds();
+  const site = "https://blog.krizaka.com";
+  for (const locale of ["en", "fr"]) {
+    const entries = feedEntriesOf(locale);
+    const xml = rss(locale, entries);
+    const feed = atom(locale, entries);
+    const items = new Map(JSON.parse(jsonFeed(locale, entries)).items.map((i) => [i.id, i.url]));
+    for (const [old, now] of Object.entries(RENAMED)) {
+      const id = `${site}${locale === "fr" ? "/fr" : ""}/story/${old}/`;
+      const url = `${site}/${locale}/story/${now}/`;
+      assert.ok(xml.includes(`<link>${url}</link>\n      <guid isPermaLink="false">${id}</guid>`), `RSS ${url}`);
+      assert.ok(feed.includes(`<link href="${url}"/>\n    <id>${id}</id>`), `Atom ${url}`);
+      assert.equal(items.get(id), url, `JSON Feed ${url}`);
+    }
   }
 });

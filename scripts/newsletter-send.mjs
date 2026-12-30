@@ -20,6 +20,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import matter from "gray-matter";
 import { siteUrl } from "../lib/links.ts";
+import { formerSlugs } from "../lib/retired-core.mjs";
 import { coverOf, withRenderedEmails } from "./newsletter-email.mjs";
 
 const SITE = siteUrl("blog");
@@ -45,10 +46,15 @@ const show = (rev, path) => {
     return null;
   }
 };
+const REDIRECTS = JSON.parse(readFileSync(new URL("../lib/redirects.json", import.meta.url), "utf8"));
 const isPublished = (source) => source !== null && matter(source).data.draft !== true;
 /* `newsletter: hold` in the front matter: the post is published without the automatic e-mail; the founder sends it by hand
    (Actions → Newsletter → Run workflow) when he decides to (krizaka-internal#2071). */
 const isHeld = (source) => source !== null && matter(source).data.newsletter === "hold";
+
+/** Whether a file was published before, under its name or, for a renamed chapter, under a former one (krizaka-internal#8578). */
+const wasPublished = (path, slug, read) =>
+  [slug, ...formerSlugs(REDIRECTS, slug)].some((s) => isPublished(read.before(path.replace(slug, s))));
 
 /** The slugs published between two commits: a post or chapter file that is published after and was a draft (or absent) before,
     and is not on hold (`newsletter: hold`). */
@@ -58,7 +64,7 @@ export function publishedBetween(changed, read) {
     const m = path.match(FILE);
     if (!m) continue;
     if (isHeld(read.after(path))) continue;
-    if (isPublished(read.after(path)) && !isPublished(read.before(path))) slugs.add(m[1]);
+    if (isPublished(read.after(path)) && !wasPublished(path, m[1], read)) slugs.add(m[1]);
   }
   return [...slugs].sort((a, b) => (a < b ? -1 : 1)); /* a Set: never equal */
 }

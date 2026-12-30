@@ -17,6 +17,7 @@ import {
 } from "../lib/offline-core.mjs";
 import { buildManifest, cssAssets, pageAssets, shellEntries } from "../scripts/offline.mjs";
 import { offlineProblems } from "../scripts/check-offline.mjs";
+import { RENAMED } from "./renamed-chapters.mjs";
 
 /* A CacheStorage in memory: enough of the API for the core (open, keys, delete; match, put, keys, delete on a cache). */
 function fakeCaches() {
@@ -146,6 +147,33 @@ test("a chapter removed before the move leaves its old address too", async () =>
   await removeSaved(caches, ["/en/story/a/"]);
   assert.deepEqual([...caches.store.get(savedCacheName("old")).keys()], []);
 });
+
+test("a chapter saved at its former address is still saved", async () => {
+  const [[old, now]] = Object.entries(RENAMED);
+  for (const [locale, home] of [
+    ["en", ""],
+    ["fr", "/fr"],
+  ]) {
+    const { out } = renamedBuild(now, locale);
+    const next = buildManifest(out, [{ slug: now, title: "T", chapter: 1, locale }]);
+    const caches = fakeCaches();
+    await saveEntries(caches, "old", [{ ...entry(old), url: `${home}/story/${old}/` }], okFetch());
+    const fetchFn = async (url, init) =>
+      url === "/offline-manifest.json" ? { ok: true, json: async () => next } : okFetch()(url, init);
+    assert.deepEqual(await listSaved(caches, next), [`/${locale}/story/${now}/`]);
+    assert.equal(await migrate(caches, fetchFn), 1);
+    assert.deepEqual([...caches.store.get(savedCacheName(next.build)).keys()], [`/${locale}/story/${now}/`]);
+  }
+});
+
+/** A build that holds one chapter's page. */
+function renamedBuild(slug, locale) {
+  const out = mkdtempSync(join(tmpdir(), "offline-"));
+  const dir = join(out, locale, "story", slug);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "index.html"), "<html><body><p>T</p></body></html>");
+  return { out };
+}
 
 test("pageAssets reads the files a page draws, not its metadata, its videos or its JSON-LD", () => {
   const html = `<html><head><meta property="og:image" content="https://krizaka-assets.b-cdn.net/og.png"/>

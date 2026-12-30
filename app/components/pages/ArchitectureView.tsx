@@ -1,6 +1,7 @@
 import { ArchitectureDiagram, type ArchView } from "@krizaka/ui/architecture-diagram";
 import agents from "@/lib/architecture.json";
 import agents13 from "@/lib/architecture-agents-1-3.json";
+import agents20 from "@/lib/architecture-agents-2-0.json";
 import designChoices from "@/lib/architecture-design-choices.json";
 import observability from "@/lib/architecture-observability.json";
 import social from "@/lib/architecture-social.json";
@@ -19,7 +20,7 @@ type Labels = {
 };
 
 /** Every laid-out model (scripts/gen-architecture.mjs `MODELS`); a view id is unique across them. */
-const LAYOUTS = [agents, agents13, designChoices, observability, social].map(
+const LAYOUTS = [agents, agents13, agents20, designChoices, observability, social].map(
   (d) => d.views as unknown as Record<Locale, ArchView[]>,
 );
 const VIEWS: Record<Locale, ArchView[]> = {
