@@ -2,8 +2,7 @@
    row, dev and prod (prod « à créer » while it does not exist), one row per app with its headline numbers read live from the
    stack, and an unreachable stack shown as « indisponible », never as a made-up 100 %. Not built yet: drawn from the plan,
    not from a screen; not to scale, no data. */
-import type { SketchShape } from "@krizaka/ui/sketch";
-import type { SketchEntry } from "../../lib/sketches.ts";
+import type { SketchEntry, SketchShape } from "../../lib/sketches.ts";
 
 const row = (y: number): SketchShape[] => [
   { kind: "lines", x: 22, y: y + 9, w: 60, count: 1 },

@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { itemsOf, rowsOf, seriesOf } from "../lib/figures.ts";
+import { readHtml } from "../scripts/html-tree.mjs";
+import { renderText } from "./helpers/render.mjs";
 import media from "../lib/media.json" with { type: "json" };
 
 // The chapters' figures (krizaka-internal#716, founder 2026-10-30: « 2–3 figures in every chapter, framed with a caption »).
@@ -105,11 +107,35 @@ for (const f of files) {
   });
 }
 
-test("a code block's bar is not numbered as a figure (only the chapter's figures are)", () => {
-  const css = readFileSync("app/globals.css", "utf8");
-  const rule = css.match(/([^{}]+)figcaption::before\s*\{[^}]*counter-increment: bl-fig/);
-  assert.ok(rule, "the figure counter");
-  assert.match(rule[1], /:not\(\.kz-code\b/);
+/** What names one run, job, task or generation of a tool: no reader can open it. */
+const IDENTIFIERS = [
+  { name: "a UUID", is: /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/ },
+  { name: "the start of a UUID", is: /\b(?=[a-f]*\d)(?=\d*[a-f])[0-9a-f]{8}\b/ },
+  { name: "a CI run's number", is: /\b\d{11}\b/ },
+  { name: "a numbered run, job or task", is: /\b(?:run|job|task|generation) #?\w*\d\w{5,}/i },
+  { name: "a batch's name", is: /\b\d{4}-\d{2}-\d{2}-[a-z]/ },
+  { name: "a generation's key", is: /\b(?=\w*[a-z])(?=\w*[A-Z]{2})[A-Za-z0-9]{20}\b/ },
+];
+
+test("how a picture was made shows no internal identifier", async () => {
+  const made = Object.entries(media).filter(([, m]) => m.made);
+  assert.ok(made.some(([, m]) => m.made.runId) && made.some(([, m]) => m.made.studio));
+  const shown = [];
+  for (const [id, m] of made)
+    for (const locale of ["en", "fr"]) {
+      const tag = m.kind === "video" ? "Clip" : "Figure";
+      const page = readHtml(await renderText(`<${tag} id="${id}" alt="What the picture shows, in words" />`, locale));
+      const how = page.tags("details")[0];
+      assert.ok(how && !("open" in how.attribs), `${id}: closed until asked`);
+      const text = [...page.tags("dt"), ...page.tags("dd")].map((el) => page.text(el)).join("\n");
+      assert.ok(text.length > 0, `${id}: says something`);
+      for (const secret of [m.made.runId, m.made.studio].filter(Boolean))
+        if (text.includes(secret)) shown.push(`${id} ${locale}: ${secret}`);
+      for (const { name, is } of IDENTIFIERS)
+        if (is.test(text)) shown.push(`${id} ${locale}: ${name}, ${text.match(is)[0]}`);
+      if (/orazaka/i.test(m.made.note ?? "")) shown.push(`${id} ${locale}: the note says Orazaka`);
+    }
+  assert.deepEqual(shown, []);
 });
 
 test("the articles carry no icons: steps are a numbered list, scopes and markers are plain text (founder 2026-10-31)", () => {

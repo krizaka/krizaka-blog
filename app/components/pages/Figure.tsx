@@ -1,6 +1,7 @@
 import { blurUrl } from "@/lib/blur";
 import { mediaOf } from "@/lib/media";
 import type { Locale } from "@/lib/i18n";
+import { FigureFrame } from "./FigureFrame";
 import { Provenance } from "./Provenance";
 import { LazyImg } from "./LazyImg";
 
@@ -26,7 +27,7 @@ export function Figure({
   const best = srcs.at(-1);
   if (!best) throw new Error(`media "${id}" has no image size`);
   return (
-    <figure className="bl-figure">
+    <FigureFrame caption={caption} more={m.made && <Provenance made={m.made} locale={locale} />}>
       <LazyImg
         className="bl-img"
         src={(srcs.find((s) => s.w >= 960) ?? best).url}
@@ -39,8 +40,6 @@ export function Figure({
         fetchPriority={priority ? "high" : "low"}
         style={{ backgroundImage: blurUrl(m.blur) }}
       />
-      {caption && <figcaption>{caption}</figcaption>}
-      {m.made && <Provenance made={m.made} locale={locale} />}
-    </figure>
+    </FigureFrame>
   );
 }

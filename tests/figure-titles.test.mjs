@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { parseDocument, DomUtils } from "htmlparser2";
+import { renderText } from "./helpers/render.mjs";
 
 // krizaka-internal#3880: a figure's title is a title, not a paragraph. `<Architecture label>` is the plate's display title; the long
 // sentence goes in `description` (the plate's subtitle). Over 80 characters fails, naming the post and the figure.
@@ -36,4 +38,24 @@ test("no post or chapter has a figure title over 80 characters", () => {
       .flatMap((f) => longTitles(`${d}/${f}`, readFileSync(`${d}/${f}`, "utf8"))),
   );
   assert.deepEqual(problems, []);
+});
+
+test("a picture has a caption and no number", async () => {
+  const id = "gallery-tea-pour";
+  const source = `<Figure id="${id}" alt="A harbour at dusk, boats at rest" caption="The harbour, first try" />`;
+  for (const locale of ["en", "fr"]) {
+    const page = parseDocument(await renderText(source, locale));
+    const [figure] = DomUtils.getElementsByTagName("figure", page);
+    const [image] = DomUtils.getElementsByTagName("img", figure);
+    const [caption] = DomUtils.getElementsByTagName("figcaption", figure);
+    assert.equal(image.attribs.alt, "A harbour at dusk, boats at rest");
+    assert.equal(DomUtils.textContent(caption), "The harbour, first try");
+  }
+  assert.doesNotMatch(readFileSync("app/globals.css", "utf8"), /figcaption::before|counter\(/);
+  for (const locale of ["en", "fr"])
+    assert.doesNotMatch(
+      readFileSync(`messages/${locale}.json`, "utf8"),
+      /"fig\. /i,
+      `${locale}: a caption never opens with « Fig. »`,
+    );
 });

@@ -109,9 +109,7 @@
     "via": "Via",
     "time": "Durée",
     "cost": "Coût",
-    "run": "Run Sovkora",
     "sound": "Son",
-    "studio": "Studio",
     "notRecorded": "non enregistré",
     "timeValue": "{seconds} s, telles qu'enregistrées par le run",
     "timeInterrupted": "non enregistrée (le run a été interrompu, sa durée serait trompeuse)",
@@ -328,16 +326,8 @@
     "total": "Total"
   },
   "train": {
-    "caption": "Fig. — le train de fusion : une pull request passe à la fois",
+    "caption": "Le train de fusion : une pull request passe à la fois",
     "gate": "la file",
-    "legend": {
-      "queue": "en attente",
-      "merged": "fusionnée sur main",
-      "siding": "mise de côté",
-      "green": "contrôle au vert",
-      "red": "contrôle au rouge",
-      "running": "contrôle en cours"
-    },
     "beats": {
       "start": "La file est vide.",
       "enter": "{pr} entre dans la file.",
@@ -365,7 +355,7 @@
     "textTitle": "Ce qui se passe, dans l’ordre"
   },
   "board": {
-    "caption": "Fig. — le tableau de l’équipe : une affirmation sans fait affiche « non prouvé »",
+    "caption": "Le tableau de l’équipe : une affirmation sans fait affiche « non prouvé »",
     "columns": {
       "team": "équipe",
       "lane": "voie",
@@ -402,18 +392,6 @@
     "unproven": "non prouvé",
     "reveal": "Faire apparaître les faits en attente",
     "revealed": "Chaque affirmation a maintenant son fait"
-  },
-  "mouloud": {
-    "caption": "Fig. — Mouloud, le perroquet gris du Gabon qui pilote le travail",
-    "code": "KZ-27",
-    "species": "Psittacus erithacus",
-    "speciesLabel": "espèce",
-    "roleLabel": "rôle",
-    "role": "directeur technique",
-    "habitLabel": "plumage",
-    "habit": "gris, queue rouge",
-    "status": "le CTO",
-    "promise": "Écoute, retient, et ne répète que ce qui est vrai."
   },
   "cockpitTour": {
     "caption": "Le cockpit : dix-sept écrans, quatre groupes",
@@ -494,7 +472,8 @@
         "name": "Communauté",
         "hint": "Les abonnés à la lettre et leur croissance."
       }
-    }
+    },
+    "textVersion": "Le schéma en mots"
   },
   "c4Zoom": {
     "caption": "Un diagramme C4 : cliquer pour zoomer, C1 → C4",
@@ -506,7 +485,74 @@
     },
     "back": "Retour",
     "zoomIn": "Zoomer",
-    "note": "Notre diagramme est tiré du code sur main : état actuel et cible."
+    "note": "Notre diagramme est tiré du code sur main : état actuel et cible.",
+    "textVersion": "Le schéma en mots",
+    "nodes": {
+      "floricel": {
+        "name": "Floricel",
+        "tech": "Système principal"
+      },
+      "client": {
+        "name": "Client web",
+        "tech": "Navigateur"
+      },
+      "catalogue": {
+        "name": "Fournisseur catalogue",
+        "tech": "API externe"
+      },
+      "web": {
+        "name": "Application web",
+        "tech": "Next.js"
+      },
+      "api": {
+        "name": "API",
+        "tech": "Node.js"
+      },
+      "worker": {
+        "name": "Worker",
+        "tech": "Node.js (tâches)"
+      },
+      "db": {
+        "name": "Base de données",
+        "tech": "PostgreSQL"
+      },
+      "cache": {
+        "name": "Cache",
+        "tech": "Redis"
+      },
+      "auth": {
+        "name": "Auth",
+        "tech": "JWT + sessions"
+      },
+      "catalogue-svc": {
+        "name": "Catalogue",
+        "tech": "REST interne"
+      },
+      "bookings": {
+        "name": "Réservations",
+        "tech": "Domaine métier"
+      },
+      "notifications": {
+        "name": "Notifications",
+        "tech": "E-mail + push"
+      },
+      "ctrl": {
+        "name": "BookingController",
+        "tech": "Entrée HTTP"
+      },
+      "svc": {
+        "name": "BookingService",
+        "tech": "Logique métier"
+      },
+      "repo": {
+        "name": "BookingRepository",
+        "tech": "SQL (pg)"
+      },
+      "pricing": {
+        "name": "PricingEngine",
+        "tech": "Règles tarifaires"
+      }
+    }
   },
   "architecture": {
     "textVersion": "Le schéma en mots",
@@ -560,5 +606,8 @@
       },
       "stackedOn": "empilée sur {pr}"
     }
+  },
+  "palette": {
+    "product": "Produit"
   }
 }

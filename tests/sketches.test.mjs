@@ -2,10 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import * as glyphs from "@krizaka/icons/glyphs";
+import { readHtml } from "../scripts/html-tree.mjs";
+import { renderText } from "./helpers/render.mjs";
 import { SKETCHES, drawingProblems, legendFor, legendProblems, numbersOf, sketchOf, specsOf } from "../lib/sketches.ts";
 
-/* The chapters' pen drawings (krizaka-internal#3943): typed specs in content/sketches/, words in the chapter, the block
-   that draws them in @krizaka/ui (krizaka-internal#4006). */
+/* The chapters' drawn screens (krizaka-internal#3943): typed specs in content/sketches/, words in the chapter, drawn by
+   app/components/pages/SketchView.tsx (krizaka-internal#8124). */
 const root = new URL("..", import.meta.url).pathname;
 const chapters = readdirSync(`${root}content/chapters`).filter((f) => f.endsWith(".mdx"));
 const sketchesOf = (file) =>
@@ -118,11 +120,33 @@ test("a pair's legend is split by side: each drawing gets the lines of its own n
   );
 });
 
-test("each side of every drawing passes @krizaka/ui's own legend check", async () => {
-  const ui = await import("@krizaka/ui/sketch");
-  for (const { id, legend } of used)
-    for (const spec of specsOf(sketchOf(id)))
-      assert.deepEqual(ui.sketchProblems(spec, legendFor(spec, legend)), [], id);
+test("a sketch is drawn plain, with its legend as a list", async () => {
+  const single = `<Sketch id="ergo-error" title="A form that says what is wrong">
+${[1, 2, 3, 4, 5].map((n) => `<Callout n="${n}" label="Part ${n}">what it is for</Callout>`).join("\n")}
+</Sketch>`;
+  const page = readHtml(await renderText(single, "en"));
+  const [svg] = page.tags("svg");
+  assert.equal(svg.attribs.role, "img");
+  assert.equal(svg.attribs["aria-label"], "A form that says what is wrong");
+  assert.deepEqual(
+    page.tags("li").map((line) => `${line.attribs.value} ${page.text(line)}`),
+    [1, 2, 3, 4, 5].map((n) => `${n} Part ${n}: what it is for`),
+  );
+  // Straight strokes: no curve in a path but a glyph's own, no colour but the tokens' classes.
+  assert.doesNotMatch(
+    readFileSync(`${root}app/components/pages/SketchView.tsx`, "utf8"),
+    /#[0-9a-f]{3,8}"|\bseed\b|Math\.random/,
+  );
+  const pair = `<Sketch id="ergo-studios" title="The studios">
+${[1, 2, 3, 4].map((n) => `<Callout n="${n}" label="Part ${n}">what it is for</Callout>`).join("\n")}
+</Sketch>`;
+  for (const [locale, sides] of Object.entries({ en: ["Before", "After"], fr: ["Avant", "Après"] })) {
+    const both = readHtml(await renderText(pair, locale));
+    assert.deepEqual(
+      both.tags("svg").map((drawing) => drawing.attribs["aria-label"].split(/\W+/u)[0]),
+      sides.map((side) => side.split(/\W+/u)[0]),
+    );
+  }
 });
 
 test("chapter 34 shows no real capture and no clip: every screen is a sketch", () => {

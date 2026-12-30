@@ -1,7 +1,6 @@
 /* Chapter 34: Verikora's settings at 390 px, five tabs in a row that pushed the page 167 px past the screen (decision
    record), then one menu (measured on 15 November: 0 px of sideways scroll). Not to scale. */
-import type { SketchShape } from "@krizaka/ui/sketch";
-import type { SketchEntry } from "../../lib/sketches.ts";
+import type { SketchEntry, SketchShape } from "../../lib/sketches.ts";
 
 const top: SketchShape[] = [
   { kind: "box", x: 0, y: 0, w: 150, h: 24, fill: "soft" },

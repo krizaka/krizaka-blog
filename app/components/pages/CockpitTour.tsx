@@ -1,89 +1,95 @@
 "use client";
 import { useState } from "react";
-import { type GroupId, GROUPS, MOCK_DATA, type ScreenId } from "@/lib/cockpit-tour";
+import { Button } from "@krizaka/ui/button";
+import { TabsContent, TabsList, TabsRoot, TabsTrigger } from "@krizaka/ui/tabs";
+import { type GroupId, GROUPS, MOCK_DATA, type ScreenGroup, type ScreenId } from "@/lib/cockpit-tour";
+import { FigureFrame } from "./FigureFrame";
+import { ProseTable } from "./ProseTable";
 
-/* The cockpit's screens, grouped and clickable: select a screen to see a small simulated snapshot of what it answers,
-   with one line on its purpose. All data is SIMULATED — no real values, no real connection. Pure CSS moves between
-   states; under `prefers-reduced-motion` the first screen in the first group is shown and no transition plays. The
-   table is read as a table; the selected screen is communicated to screen readers via aria-pressed. */
+/* The cockpit's screens, by group: choose one to read what it answers and a small simulated snapshot. All data is SIMULATED —
+   no real value, no real connection. The text version lists every screen with its line. */
 
-type ScreenMessages = { name: string; hint: string };
 type Labels = {
   caption: string;
+  textVersion: string;
   groups: Record<GroupId, string>;
-  screens: Record<ScreenId, ScreenMessages>;
+  screens: Record<ScreenId, { name: string; hint: string }>;
   mockLabel: string;
   mockValueLabel: string;
 };
 
-export function CockpitTour({ labels, label }: Readonly<{ labels: Labels; label?: string }>) {
-  const [activeGroup, setActiveGroup] = useState<GroupId>("pilotage");
-  const [activeScreen, setActiveScreen] = useState<ScreenId>("today");
-
-  const group = GROUPS.find((g) => g.id === activeGroup)!;
-  const mock = MOCK_DATA[activeScreen];
-  const screenMsg = labels.screens[activeScreen];
-
+function Screens({ group, labels }: Readonly<{ group: ScreenGroup; labels: Labels }>) {
+  const [chosen, setChosen] = useState(group.screens[0].id);
+  const screen = labels.screens[chosen];
   return (
-    <figure className="bl-cockpit-tour" data-reveal="soft">
-      <div className="bl-plate-paper">
-        {/* Group tabs */}
-        <div className="bl-ctour-groups" role="tablist" aria-label={labels.caption}>
-          {GROUPS.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              role="tab"
-              aria-selected={g.id === activeGroup}
-              className="bl-ctour-group-tab"
-              onClick={() => {
-                setActiveGroup(g.id);
-                setActiveScreen(g.screens[0].id);
-              }}
-            >
-              {labels.groups[g.id]}
-            </button>
-          ))}
-        </div>
-
-        {/* Screen pills for the active group */}
-        <div className="bl-ctour-screens" role="tabpanel">
-          {group.screens.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className="bl-ctour-screen-btn"
-              aria-pressed={s.id === activeScreen}
-              onClick={() => setActiveScreen(s.id)}
-            >
-              {labels.screens[s.id].name}
-            </button>
-          ))}
-        </div>
-
-        {/* Mock view + hint */}
-        <div className="bl-ctour-mock">
-          <p className="bl-ctour-hint">{screenMsg.hint}</p>
-          <table className="bl-ctour-table">
-            <caption className="bl-sr-only">{labels.screens[activeScreen].name}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{labels.mockLabel}</th>
-                <th scope="col">{labels.mockValueLabel}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mock.map((row) => (
-                <tr key={row.label}>
-                  <td>{row.label}</td>
-                  <td className="bl-ctour-val">{row.value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <>
+      <div className="flex flex-wrap gap-2">
+        {group.screens.map(({ id }) => (
+          <Button
+            key={id}
+            className="h-11"
+            variant={id === chosen ? "primary" : "outline"}
+            aria-pressed={id === chosen}
+            onClick={() => setChosen(id)}
+          >
+            {labels.screens[id].name}
+          </Button>
+        ))}
       </div>
-      <figcaption>{label ?? labels.caption}</figcaption>
-    </figure>
+      <output className="block">
+        <strong>{screen.name}</strong> <span className="block">{screen.hint}</span>
+      </output>
+      <ProseTable label={screen.name}>
+        <thead>
+          <tr>
+            <th scope="col">{labels.mockLabel}</th>
+            <th scope="col">{labels.mockValueLabel}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {MOCK_DATA[chosen].map((row) => (
+            <tr key={row.label}>
+              <th scope="row">{row.label}</th>
+              <td>{row.value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </ProseTable>
+    </>
+  );
+}
+
+export function CockpitTour({ labels, label }: Readonly<{ labels: Labels; label?: string }>) {
+  const caption = label ?? labels.caption;
+  return (
+    <FigureFrame caption={caption}>
+      <TabsRoot className="bl-codetabs bl-inset p-4" defaultValue={GROUPS[0].id}>
+        <TabsList aria-label={caption}>
+          {GROUPS.map(({ id }) => (
+            <TabsTrigger key={id} value={id}>
+              {labels.groups[id]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {GROUPS.map((group) => (
+          <TabsContent key={group.id} value={group.id} className="bl-inset">
+            <Screens group={group} labels={labels} />
+          </TabsContent>
+        ))}
+        <details>
+          <summary>{labels.textVersion}</summary>
+          <ul>
+            {GROUPS.flatMap((group) =>
+              group.screens.map(({ id }) => (
+                <li key={id}>
+                  <strong>{labels.screens[id].name}</strong> ({labels.groups[group.id]}){" "}
+                  <span className="block">{labels.screens[id].hint}</span>
+                </li>
+              )),
+            )}
+          </ul>
+        </details>
+      </TabsRoot>
+    </FigureFrame>
   );
 }

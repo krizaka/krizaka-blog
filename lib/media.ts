@@ -25,8 +25,9 @@ export type Made = {
   costUsd?: number | null;
   runId?: string;
   sound?: string;
-  /** Said when the result was not made through a Sovkora run. */
+  /** What else is worth knowing of the result, in words a reader is shown: no identifier of a run (tests/figures.test.mjs). */
   note?: string;
+  /** Where the record comes from, with the identifiers of its runs, jobs and tasks: kept here, never shown. */
   source?: string;
 };
 /** The sizes a picture is sold in, per format (scripts/gen-renditions.mjs): AVIF for the browsers that read it, WebP for the rest. */

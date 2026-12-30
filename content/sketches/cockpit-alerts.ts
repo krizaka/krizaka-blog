@@ -1,8 +1,7 @@
 /* Chapter 35: the Alerts tab of « La machine » (AlertsView of cockpit-next, read on 16 November 2026): the counts at the head,
    the table (severity, source, message, count, first and last seen, state, acknowledged by, note, proof; the drawing keeps
    five columns), the facets and 25 rows a page. Not to scale, no data. */
-import type { SketchShape } from "@krizaka/ui/sketch";
-import type { SketchEntry } from "../../lib/sketches.ts";
+import type { SketchEntry, SketchShape } from "../../lib/sketches.ts";
 
 const row = (y: number, critical = false): SketchShape[] => [
   { kind: "box", x: 16, y: y + 4, w: 40, h: 12, fill: critical ? "accent" : "soft" },

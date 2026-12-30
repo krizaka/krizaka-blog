@@ -2,8 +2,7 @@
    kept as a dashboard because a Page cannot be kept as code): the text panel with its source line, the « right now » sentence,
    one row per probe (up now, availability against its target, failed runs, HTTP status, certificate days, an up/down band),
    the footnote legend. Drawn from the register and the screen read on 17 November 2026; not to scale, no data. */
-import type { SketchShape } from "@krizaka/ui/sketch";
-import type { SketchEntry } from "../../lib/sketches.ts";
+import type { SketchEntry, SketchShape } from "../../lib/sketches.ts";
 
 const band = (y: number): SketchShape[] =>
   [0, 1, 2, 3, 4, 5].map(

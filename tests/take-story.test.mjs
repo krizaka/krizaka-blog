@@ -15,7 +15,8 @@ const KEEPS = "a-curve-that-climbs"; // chapter 10 keeps its cover (founder, kri
 const CDN_HOSTS = /^https:\/\/krizaka-assets\.b-cdn\.net\/sites?\/blog\//;
 
 /* Provenance of a series cover: an Orazaka Studio run id (the default), or one explicit, named exception. A local render passes only
-   when it is listed here with its reason AND its own note repeats that it was made outside an Orazaka run. Anything else fails. */
+   when it is listed here with its reason AND its own note repeats that it was made outside an Orazaka run. Anything else fails.
+   The identifiers are in `source`, which no page shows; the note is shown and holds none (tests/figures.test.mjs). */
 const LOCAL_FREE = {
   "series-21-working-with-agents-rules-that-refuse":
     "free local render on the Mac with the media worker's model, no paid run",
@@ -39,23 +40,24 @@ const LOCAL_FREE = {
 };
 /* The covers redrawn with GPT Image 2.5 Sunburst through Runway (content/image-series/runway.json: prompt, references, takes, credits). */
 const RUNWAY = JSON.parse(readFileSync(new URL("../content/image-series/runway.json", import.meta.url), "utf8")).images;
-/* The covers drawn with GPT Image 2.5 Sunburst through Runway whose note names the Runway task. */
+/* The covers drawn with GPT Image 2.5 Sunburst through Runway whose source names the Runway task. */
 const RUNWAY_TASK = new Set([
   "series-25-why-we-slowed-down-and-how-we-work-now",
   "series-26-the-big-clean-up-and-our-real-names",
   "series-27-every-agent-starts-in-the-same-world",
 ]);
-/* The covers drawn with GPT Image 2.5 Sunburst through ElevenLabs, each with the id of its generation, which its note repeats. */
+/* The covers drawn with GPT Image 2.5 Sunburst through ElevenLabs, each with the id of its generation, which its source repeats. */
 const ELEVENLABS = {
   "series-41-we-moved-the-factory-in-three-days": "GRGqqjEvdWlPcbpdGIFl",
 };
 export function coverProvenance(id, made) {
   if (!made || typeof made.note !== "string") return false;
+  const source = made.source ?? "";
   if (
     ELEVENLABS[id] &&
     made.via === "ElevenLabs" &&
     made.model === "GPT Image 2.5 Sunburst" &&
-    made.note.includes(`ElevenLabs generation ${ELEVENLABS[id]}`)
+    source.includes(`ElevenLabs generation ${ELEVENLABS[id]}`)
   )
     return true;
   if (
@@ -63,17 +65,17 @@ export function coverProvenance(id, made) {
     made.via === "Runway" &&
     made.model === "GPT Image 2.5 Sunburst" &&
     /^Runway API \(gpt_image_2_5_sunburst\)/.test(made.engine ?? "") &&
-    /Runway task [0-9a-f-]{36}/.test(made.note) &&
+    /Runway task [0-9a-f-]{36}/.test(source) &&
     /hand-drawn ink and watercolor/i.test(made.prompt ?? "")
   )
     return true;
   /* A Studio run of the series' model, or (chapter 22) a key frame of the film the chapter tells, a FLUX.2 [klein] Studio run with its run id. */
-  if (/Studio run [0-9a-f]{8}\)/.test(made.note) && made.model === "FLUX.1 [schnell]") return true;
+  if (/Studio run [0-9a-f]{8}\b/.test(source) && made.model === "FLUX.1 [schnell]") return true;
   if (
     made.via === "Orazaka Studio" &&
     /^[0-9a-f-]{36}$/.test(made.runId ?? "") &&
     /^FLUX\.2 \[klein\]/.test(made.model) &&
-    made.note.includes(`Studio run ${made.runId.slice(0, 8)})`)
+    source.includes(`Studio run ${made.runId.slice(0, 8)}`)
   )
     return true;
   if (
@@ -94,10 +96,11 @@ export function coverProvenance(id, made) {
 }
 
 test("a cover without a Studio run id passes only as a listed local-free exception with its note", () => {
-  const studio = { model: "FLUX.1 [schnell]", note: "x (Orazaka Studio run 5b9b8a1f)" };
+  const studio = { model: "FLUX.1 [schnell]", note: "x", source: "Orazaka Studio run 5b9b8a1f" };
   const local = { model: "FLUX.2 [klein] 4B", via: "local", note: "made outside an Orazaka Studio run" };
   const listed = "series-21-working-with-agents-rules-that-refuse";
   assert.ok(coverProvenance("series-01-x", studio));
+  assert.ok(!coverProvenance("series-01-x", { ...studio, source: undefined }), "no run");
   assert.ok(coverProvenance(listed, local));
   assert.ok(coverProvenance(listed, { ...local, note: "made outside a Sovkora Studio run" }), "the commercial name");
   assert.ok(!coverProvenance(listed, { ...local, note: "rendered on the Mac" }), "no provenance note");
@@ -109,23 +112,25 @@ test("a cover without a Studio run id passes only as a listed local-free excepti
     via: "Runway",
     engine: "Runway API (gpt_image_2_5_sunburst), text to image",
     prompt: "Hand-drawn ink and watercolor.",
-    note: "Runway task 0f53c8d4-5bcf-433f-b0f3-a61fa604cbf1, 9 credits.",
+    note: "Runway, 9 credits.",
+    source: "Runway task 0f53c8d4-5bcf-433f-b0f3-a61fa604cbf1",
   };
   assert.ok(coverProvenance("series-25-why-we-slowed-down-and-how-we-work-now", runway));
   assert.ok(!coverProvenance("series-26-unlisted", runway), "a Runway cover not listed");
   assert.ok(
-    !coverProvenance("series-25-why-we-slowed-down-and-how-we-work-now", { ...runway, note: "made on Runway" }),
+    !coverProvenance("series-25-why-we-slowed-down-and-how-we-work-now", { ...runway, source: "Runway" }),
     "no task",
   );
   const eleven = {
     model: "GPT Image 2.5 Sunburst",
     via: "ElevenLabs",
-    note: "ElevenLabs generation GRGqqjEvdWlPcbpdGIFl.",
+    note: "Made with ElevenLabs.",
+    source: "ElevenLabs generation GRGqqjEvdWlPcbpdGIFl",
   };
   assert.ok(coverProvenance("series-41-we-moved-the-factory-in-three-days", eleven));
   assert.ok(!coverProvenance("series-42-unlisted", eleven), "an ElevenLabs cover not listed");
   assert.ok(
-    !coverProvenance("series-41-we-moved-the-factory-in-three-days", { ...eleven, note: "made on ElevenLabs" }),
+    !coverProvenance("series-41-we-moved-the-factory-in-three-days", { ...eleven, source: "ElevenLabs" }),
     "no generation",
   );
   const run = "75cdc9c8-5d06-497d-bd54-9dcdad9ca7e7";
@@ -133,13 +138,14 @@ test("a cover without a Studio run id passes only as a listed local-free excepti
     model: "FLUX.2 [klein] 4B",
     via: "Orazaka Studio",
     runId: run,
-    note: "shot 3 (Orazaka Studio run 75cdc9c8).",
+    note: "shot 3 (Sovkora Studio).",
+    source: "Orazaka Studio run 75cdc9c8",
   };
   assert.ok(coverProvenance("series-22-x", klein), "a FLUX.2 [klein] Studio run with its run id");
   assert.ok(!coverProvenance("series-22-x", { ...klein, runId: undefined }), "no run id");
   assert.ok(
-    !coverProvenance("series-22-x", { ...klein, note: "shot 3 (Orazaka Studio run deadbeef)." }),
-    "note names another run",
+    !coverProvenance("series-22-x", { ...klein, source: "Orazaka Studio run deadbeef" }),
+    "source names another run",
   );
   assert.ok(!coverProvenance("series-22-x", { ...klein, via: "local" }), "not a Studio run");
 });

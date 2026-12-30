@@ -1,8 +1,9 @@
 import { format, getDictionary, type Locale } from "@/lib/i18n";
 import type { Made } from "@/lib/media";
 
-/* « How this was made »: what the run recorded about a result — model, prompt, seed, machine, time, cost, Sovkora run id.
-   Only recorded fields are shown; an absent one says so instead of being filled in. */
+/* « How this was made »: what the run recorded about a result — model, prompt, seed, machine, time, cost.
+   Only recorded fields are shown; an absent one says so instead of being filled in. The run's identifier and the studio's name stay in
+   the record (lib/media.json): they name things of a product that no reader can open. */
 type Words = ReturnType<typeof getDictionary>["media"];
 
 /** The time row: the run's own time; « the run was interrupted » only for a run; a picture made outside Sovkora has no recorded time. */
@@ -26,7 +27,6 @@ export function Provenance({ made, locale }: Readonly<{ made: Made; locale: Loca
     [t.machine, made.machine ?? t.hostedMachine],
   ];
   if (made.via) rows.push([t.via, made.via]);
-  if (made.studio) rows.push([t.studio, <code key="s">{made.studio}</code>]);
   if (made.prompt)
     rows.push([
       t.prompt,
@@ -49,11 +49,7 @@ export function Provenance({ made, locale }: Readonly<{ made: Made; locale: Loca
         ? `${made.size} · ${format(t.frames, { fps: String(made.fps), duration: String(made.durationSeconds) })}`
         : made.size,
     ]);
-  rows.push(
-    [t.time, timeOf(made, t)],
-    [t.cost, costOf(made, t)],
-    [t.run, made.runId ? <code key="r">{made.runId}</code> : none],
-  );
+  rows.push([t.time, timeOf(made, t)], [t.cost, costOf(made, t)]);
   if (made.note) rows.push([t.note, made.note]);
   if (made.sound) rows.push([t.sound, made.sound]);
   return (

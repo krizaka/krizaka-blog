@@ -1,8 +1,7 @@
 /* Chapter 35: « Secrets et comptes » in the Workshop (SecretsView of cockpit-next, read on 16 November 2026): the « Local only »
    badge, two tabs, one name per row, the empty place of the value (the screen never reads it), « Copy » that has the Mac put
    the value on its clipboard, cleared after 30 seconds. Not to scale, no data. */
-import type { SketchShape } from "@krizaka/ui/sketch";
-import type { SketchEntry } from "../../lib/sketches.ts";
+import type { SketchEntry, SketchShape } from "../../lib/sketches.ts";
 
 const row = (y: number): SketchShape[] => [
   { kind: "icon", x: 22, y: y + 4, name: "lock", size: 12 },

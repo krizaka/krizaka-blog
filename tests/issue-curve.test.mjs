@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { readHtml } from "../scripts/html-tree.mjs";
+import { renderText } from "./helpers/render.mjs";
 import { cumulate, daysBetween, queriesFor, rowsAt } from "../lib/issue-curve.ts";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
@@ -77,5 +79,19 @@ test("chapter 10 gives the curve's own figures, in both languages", () => {
       assert.match(body, re, `${locale}: ${n} is in the text`);
     }
     assert.match(body, /<IssueCurve dates="[\d,-]+" \/>/, `${locale}: the curve is drawn, with its table`);
+  }
+});
+
+test("the curve has its table", async () => {
+  const rows = cumulate(file.daily);
+  for (const locale of ["en", "fr"]) {
+    const page = readHtml(await renderText('<IssueCurve dates="2026-10-09,2026-10-20" />', locale));
+    const table = page.tags("table").at(-1);
+    const { curve } = JSON.parse(read(`messages/${locale}.json`));
+    const captions = page.tags("figcaption").map(page.text);
+    assert.ok(captions.includes(curve.tableCaption), captions.join(" | "));
+    const digits = page.text(table).replace(/[^\d]/g, "");
+    for (const { date, created, open } of rowsAt(rows, ["2026-10-09", "2026-10-20"]))
+      for (const n of [created, open]) assert.ok(digits.includes(String(n)), `${locale} ${date}: ${n}`);
   }
 });

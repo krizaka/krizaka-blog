@@ -1,96 +1,100 @@
 "use client";
-import { useState } from "react";
-import { INITIAL_STATE, LEVELS, type Level, nodesAt, pathLabel, zoomIn, zoomOut } from "@/lib/c4-zoom";
+import { useRef, useState } from "react";
+import { Button } from "@krizaka/ui/button";
+import {
+  type C4Node,
+  childrenOf,
+  INITIAL_STATE,
+  LEVELS,
+  type Level,
+  type NodeId,
+  nodesAt,
+  ROOTS,
+  zoomIn,
+  zoomOut,
+  type ZoomState,
+} from "@/lib/c4-zoom";
+import { FigureFrame } from "./FigureFrame";
 
-/* The C4 architecture diagram interactive figure: zoom from C1 (Context) to C4 (Code) on a fictional system by clicking
-   a node. The state is a path of selected parent node ids. Under `prefers-reduced-motion` the C1 view is shown and no
-   transition plays; the full text list is always present for screen readers. All data is FICTIONAL (lib/c4-zoom.ts). */
+/* A system drawn at the four levels of C4, from its context to its code: open a part to go down a level, go back up with the
+   button. All data is FICTIONAL (lib/c4-zoom.ts). The level is said as it changes and takes the focus, since the button that was
+   pressed is gone; the text version lists every level. */
 
 type Labels = {
   caption: string;
+  textVersion: string;
   levels: Record<Level, string>;
+  nodes: Record<NodeId, { name: string; tech: string }>;
   back: string;
   zoomIn: string;
   note: string;
 };
 
+function Tree({ nodes, labels }: Readonly<{ nodes: readonly C4Node[]; labels: Labels }>) {
+  return (
+    <ul>
+      {nodes.map(({ id }) => {
+        const inside = childrenOf(id);
+        return (
+          <li key={id}>
+            {labels.nodes[id].name} ({labels.nodes[id].tech})
+            {inside.length > 0 && <Tree nodes={inside} labels={labels} />}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function C4Zoom({ labels, label }: Readonly<{ labels: Labels; label?: string }>) {
   const [state, setState] = useState(INITIAL_STATE);
-  const nodes = nodesAt(state);
-  const levelIdx = LEVELS.indexOf(state.level);
-  const canBack = levelIdx > 0;
-
-  const breadcrumb = state.path.map((_, i) => pathLabel({ level: LEVELS[i + 1], path: state.path }, i)).filter(Boolean);
-
+  const where = useRef<HTMLOutputElement>(null);
+  const level = LEVELS.indexOf(state.level) + 1;
+  const go = (next: ZoomState) => {
+    setState(next);
+    where.current?.focus();
+  };
   return (
-    <figure className="bl-c4zoom" data-reveal="soft">
-      <div className="bl-plate-paper">
-        {/* Level indicator */}
-        <div className="bl-c4zoom-levels" aria-label={labels.caption}>
-          {LEVELS.map((l, i) => (
-            <span
-              key={l}
-              className="bl-c4zoom-level"
-              aria-current={l === state.level ? "step" : undefined}
-              data-active={l === state.level}
-              data-past={i < levelIdx}
-            >
-              {l.toUpperCase()} · {labels.levels[l]}
-            </span>
-          ))}
-        </div>
-
-        {/* Breadcrumb path */}
-        {breadcrumb.length > 0 && (
-          <p className="bl-c4zoom-path" aria-label="Chemin de navigation">
-            {breadcrumb.join(" › ")}
-          </p>
-        )}
-
-        {/* Nodes */}
-        <ul className="bl-c4zoom-grid">
-          {nodes.map((node) => (
-            <li key={node.id} className="bl-c4zoom-node">
-              <div className="bl-c4zoom-node-label">{node.label}</div>
-              {node.tech && <div className="bl-c4zoom-node-tech">{node.tech}</div>}
-              {node.zoomable && (
-                <button
-                  type="button"
-                  className="bl-c4zoom-btn"
-                  onClick={() => setState((s) => zoomIn(s, node.id))}
-                  aria-label={`${labels.zoomIn} — ${node.label}`}
-                >
-                  {labels.zoomIn} ›
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-
-        {/* Back button */}
-        {canBack && (
-          <button type="button" className="bl-c4zoom-back" onClick={() => setState((s) => zoomOut(s))}>
-            ‹ {labels.back}
-          </button>
-        )}
-
-        {/* Note about our real diagram */}
-        <p className="bl-c4zoom-note">{labels.note}</p>
-
-        {/* Text version for screen readers: all levels listed */}
-        <details className="bl-c4zoom-text">
-          <summary className="bl-sr-only">{labels.caption}</summary>
-          <ul>
-            {nodes.map((node) => (
-              <li key={node.id}>
-                {node.label}
-                {node.tech ? ` (${node.tech})` : ""}
+    <FigureFrame caption={label ?? labels.caption}>
+      <div className="bl-inset p-4">
+        <output ref={where} tabIndex={-1} className="block">
+          <strong>
+            C{level} · {labels.levels[state.level]}
+          </strong>{" "}
+          <span className="block">{state.path.map((id) => labels.nodes[id].name).join(" › ")}</span>
+        </output>
+        <ul className="bl-rows">
+          {nodesAt(state).map((node) => {
+            const { name, tech } = labels.nodes[node.id];
+            return (
+              <li key={node.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  <strong>{name}</strong> <span className="block text-body-sm text-fg-secondary">{tech}</span>
+                </span>
+                {node.zoomable && (
+                  <Button
+                    className="h-11"
+                    onClick={() => go(zoomIn(state, node.id))}
+                    aria-label={`${labels.zoomIn} ${name}`}
+                  >
+                    {labels.zoomIn}
+                  </Button>
+                )}
               </li>
-            ))}
-          </ul>
+            );
+          })}
+        </ul>
+        {level > 1 && (
+          <Button className="h-11" variant="outline" onClick={() => go(zoomOut(state))}>
+            {labels.back}
+          </Button>
+        )}
+        <p>{labels.note}</p>
+        <details>
+          <summary>{labels.textVersion}</summary>
+          <Tree nodes={ROOTS} labels={labels} />
         </details>
       </div>
-      <figcaption>{label ?? labels.caption}</figcaption>
-    </figure>
+    </FigureFrame>
   );
 }

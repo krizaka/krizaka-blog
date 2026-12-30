@@ -271,6 +271,7 @@ html::view-transition-new(.kz-page) {
   color: var(--kz-text-secondary);
 }
 .bl-prose code {
+  overflow-wrap: anywhere;
   font-family: var(--kz-font-mono);
   font-size: 0.875em;
   padding: 0.0625rem 0.375rem;
@@ -336,7 +337,7 @@ html::view-transition-new(.kz-page) {
   border-bottom: 1px solid var(--kz-border-subtle);
   line-height: 1.5;
 }
-.bl-prose thead th {
+.bl-prose thead :is(th, td) {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0;
@@ -369,7 +370,7 @@ html::view-transition-new(.kz-page) {
     padding-block: 0.375rem;
     border-bottom: 0;
   }
-  .bl-prose .bl-stacked tr:has(> :nth-child(3):last-child) > :not(:first-child) {
+  .bl-prose .bl-stacked tr:has(> :is(:nth-child(3), :nth-child(5)):last-child) > :not(:first-child) {
     grid-column: span 3;
   }
   .bl-prose .bl-stacked tr > :first-child {
@@ -405,8 +406,27 @@ html::view-transition-new(.kz-page) {
 .bl-frame .bl-code {
   margin-block: 0;
 }
+.bl-frame .kz-code-file {
+  white-space: normal;
+}
 .bl-frame ol:not(.bl-rows) {
   margin-top: 1.5rem;
+}
+/* A picture, a table or a drawing in the frame's box has its lines already. */
+.bl-prose .bl-frame img {
+  border: 0;
+  border-radius: 0;
+}
+.bl-prose .bl-flush {
+  border: 0;
+  border-radius: 0;
+}
+.bl-prose .bl-frame * + .bl-flush,
+.bl-prose .bl-drawing + .bl-drawing {
+  border-top: 1px solid var(--kz-border-default);
+}
+.bl-prose .bl-amount {
+  text-align: end;
 }
 /* A list whose items are rows between hairlines. */
 .bl-prose .bl-rows {
@@ -419,21 +439,6 @@ html::view-transition-new(.kz-page) {
   margin-top: 0;
   padding-block: 0.625rem;
   border-top: 1px solid var(--kz-border-default);
-}
-
-.kz-skip {
-  position: fixed;
-  left: 12px;
-  top: -64px;
-  z-index: 100;
-  padding: 8px 14px;
-  border-radius: 0;
-  background: var(--kz-accent);
-  color: var(--kz-on-accent);
-  font-weight: 600;
-}
-.kz-skip:focus {
-  top: 12px;
 }
 
 /* ─── 404 (@krizaka/ui ErrorPage) ─── */
@@ -476,23 +481,6 @@ picture {
   background-position: center;
   background-color: var(--kz-surface-2);
 }
-.bl-figure {
-  margin: 2rem 0;
-}
-.bl-figure .bl-img {
-  border-radius: var(--kz-radius-md, 12px);
-  border: 1px solid var(--kz-border-default);
-}
-.bl-figure figcaption {
-  margin-top: 0.625rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--kz-text-secondary);
-}
-.bl-weight {
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-}
 .bl-video {
   /* the frame's own ratio is set by the player from the clip's size: a phone recording is not cropped to 16:9 */
   aspect-ratio: 16 / 9;
@@ -505,14 +493,6 @@ picture {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 1rem;
   margin: 2rem 0;
-}
-/* A lone portrait clip (a phone recording) keeps a phone's width, centred, instead of filling the page. */
-.bl-row:has(> .bl-figure:only-child) {
-  grid-template-columns: minmax(0, 22rem);
-  justify-content: center;
-}
-.bl-row .bl-figure {
-  margin: 0;
 }
 .bl-how {
   margin-top: 0.5rem;
@@ -532,10 +512,8 @@ picture {
   display: grid;
   gap: 0.5rem;
   margin-top: 0.5rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--kz-border-subtle);
-  border-radius: 0;
-  background: var(--kz-surface-1);
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--kz-border-default);
 }
 .bl-how dl > div {
   display: grid;
@@ -543,11 +521,8 @@ picture {
   gap: 0.75rem;
 }
 .bl-how dt {
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  text-transform: none;
-  color: var(--kz-border-strong);
-  padding-top: 0.125rem;
+  font-weight: 400;
+  color: var(--kz-text-secondary);
 }
 .bl-how dd {
   min-width: 0;
@@ -570,60 +545,7 @@ picture {
   }
 }
 
-/* ─── The utilisation calculator ─── */
-.bl-calc {
-  margin: 2rem 0;
-  padding: 1.25rem;
-  border: 1px solid var(--kz-border-default);
-  border-radius: var(--kz-radius-md, 12px);
-  background: var(--kz-surface-1);
-  display: grid;
-  gap: 0.875rem;
-}
-.bl-calc-title {
-  font-family: var(--kz-font-display);
-  font-weight: 400;
-  font-size: 1.0625rem;
-}
-.bl-calc label {
-  display: grid;
-  gap: 0.5rem;
-  font-size: 0.9375rem;
-}
-.bl-calc input[type="range"] {
-  width: 100%;
-  accent-color: var(--kz-accent);
-  min-height: 32px;
-}
-.bl-calc dl {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-.bl-calc dt {
-  font-size: 0.75rem;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--kz-text-secondary);
-  font-family: var(--kz-font-mono);
-}
-.bl-calc dd {
-  font-family: var(--kz-font-display);
-  font-size: 1.5rem;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-.bl-calc-verdict {
-  font-weight: 600;
-}
-.bl-calc-note {
-  font-size: 0.8125rem;
-  color: var(--kz-text-secondary);
-  line-height: 1.5;
-}
-
-.bl-prose figure:not(.bl-table),
-.bl-prose .bl-figure {
+.bl-prose figure:not(.bl-table) {
   margin-block: 2.25rem;
 }
 
@@ -633,65 +555,6 @@ picture {
 }
 .bl-codetabs {
   margin-block: 2rem;
-}
-/* The issue curve (IssueCurve): the chart, then its text version a little below. */
-.bl-curve {
-  margin-block: 2rem;
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-}
-.bl-prose .bl-curve :is(td, th[scope="row"]) {
-  white-space: nowrap;
-  overflow-wrap: normal;
-  font-variant-numeric: tabular-nums;
-}
-.bl-curve caption {
-  caption-side: top;
-  text-align: start;
-  padding: 0.5rem 0.75rem;
-  color: var(--kz-text-secondary);
-  font-size: 0.875rem;
-}
-/* Sketches (lib/sketches.ts, content/sketches/): drawn by @krizaka/ui/sketch (krizaka-internal#4006); the blog only spaces
-   them in the reading column. */
-.bl-sketch {
-  margin: 2.25rem 0;
-  min-width: 0;
-}
-/* Plates (Split, Layers, Bars — lib/figures.ts): a figure drawn from the tokens on a ruled sheet, framed like a print in a
-   notebook, its caption under it (« fig. N — » from the Cahier's counter). One column on a phone; dark and light alike. */
-.bl-plate {
-  margin: 2.25rem 0;
-  display: grid;
-  gap: 0.625rem;
-  min-width: 0;
-}
-.bl-plate-paper {
-  padding: 1.25rem 1rem;
-  border: 1px solid var(--kz-border-default);
-  border-inline-start: 2px solid var(--kz-paper-rule-margin, var(--kz-accent));
-  border-radius: var(--kz-radius-sm, 6px);
-  background-color: var(--kz-surface-1);
-  min-width: 0;
-}
-/* real excerpts in tabs, inside a plate: no second margin, the tab row scrolls on a phone instead of overlapping */
-.bl-plate-paper > .bl-codetabs {
-  margin-block: 0;
-}
-.bl-plate-paper .bl-code {
-  margin-block: 0.75rem 0;
-}
-.bl-plate-paper [role="tablist"] {
-  overflow-x: auto;
-  max-width: 100%;
-}
-.bl-plate-paper [role="tab"] {
-  flex: none;
-  white-space: nowrap;
-}
-.bl-bars .bl-plate-paper {
-  padding: 0.75rem 0.75rem 0.5rem;
 }
 /* Long names slide in their own row on a phone, its underline kept inside. */
 .bl-codetabs [role="tablist"] {
@@ -709,23 +572,16 @@ picture {
 .bl-codetabs [role="tabpanel"] > * + * {
   margin-top: 0;
 }
+/* What a figure's box holds one under the other: words, buttons, a list. */
+.bl-frame .bl-codetabs {
+  margin-block: 0;
+}
+.bl-frame .bl-inset > * + * {
+  margin-top: 1rem;
+}
 
-/* ═══ The reading page in the Cahier (krizaka-ui ADR-004, #417) ═══════════════════════════════════════════════════════
-   Calm long-form: every figure (image, clip) numbered in its caption, set in the typewriter like a plate's legend;
-   the footnotes (GFM `[^1]`) set as a book's notes under a short rule; every figure of a statistic or a table in lining,
-   tabular digits (--kz-figures). */
-.bl-prose {
-  counter-reset: bl-fig;
-}
-/* a code block's bar is a figcaption too (@krizaka/ui CodeBlock): it is not a figure of the chapter, never numbered */
-.bl-prose figure:not(.kz-code, .bl-frame) > figcaption {
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.55;
-  color: var(--kz-text-secondary);
-}
-/* A plate's head (@krizaka/ui kz-plate-head: a flex row that spreads its children): « fig. N — » is the blog's ::before, so the
-   blog sets it with the title on the left, in one line, the description on its own line below (krizaka-internal#3880). */
+/* The head of an architecture view (@krizaka/ui kz-plate-head: a flex row that spreads its children): the title on the left, the
+   description on its own line below (krizaka-internal#3880). */
 .bl-prose figure > figcaption.kz-plate-head {
   justify-content: flex-start;
   column-gap: 0.4em;
@@ -733,14 +589,7 @@ picture {
 .bl-prose figure > figcaption.kz-plate-head > .kz-plate-sub {
   flex-basis: 100%;
 }
-.bl-prose figure:not(.kz-code, .bl-frame) > figcaption::before {
-  counter-increment: bl-fig;
-  content: "fig. " counter(bl-fig) " — ";
-  color: var(--kz-text-primary);
-  font-weight: 700;
-}
-.bl-prose table,
-.bl-calc dd {
+.bl-prose table {
   font-variant-numeric: var(--kz-figures, lining-nums tabular-nums);
 }
 .bl-prose [data-footnotes] {
@@ -752,488 +601,41 @@ picture {
   line-height: 1.6;
   color: var(--kz-text-secondary);
 }
-.bl-prose [data-footnotes]::before {
-  content: "";
-  display: block;
-  width: 4rem;
-  margin: -1rem 0 1rem;
-  border-top: 2px solid var(--kz-paper-rule-margin, var(--kz-accent));
-}
 .bl-prose [data-footnotes] ol {
   padding-inline-start: 1.5rem;
 }
 .bl-prose [data-footnotes] li::marker {
-  font-family: var(--kz-font-mono);
   color: var(--kz-text-primary);
 }
 .bl-prose [data-footnotes] a[data-footnote-backref] {
   margin-inline-start: 0.375rem;
-  font-family: var(--kz-font-mono);
   text-decoration: none;
 }
 .bl-prose sup a[data-footnote-ref] {
-  font-family: var(--kz-font-mono);
   font-size: 0.75em;
   text-decoration: none;
   padding-inline: 0.125em;
-}
-
-/* The merge train (app/components/pages/Train.tsx): cars on a yard drawn from the tokens, moved between beats by a CSS
-   transition on their transform; still under reduced motion. The ordered list is the text version a screen reader reads. */
-.bl-train {
-  margin: 2.25rem 0;
-  display: grid;
-  gap: 0.625rem;
-  min-width: 0;
-}
-.bl-train-svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-inline: auto;
-}
-.bl-train-track {
-  stroke: var(--kz-text-muted);
-  stroke-width: 2;
-  fill: none;
-}
-.bl-train-track-merged {
-  stroke: var(--kz-success);
-}
-.bl-train-track-siding {
-  stroke: var(--kz-danger);
-  stroke-dasharray: 6 4;
-}
-.bl-train-gate {
-  stroke: var(--kz-accent);
-  stroke-width: 2;
-}
-.bl-train-gate-label {
-  fill: var(--kz-accent-text);
-  font-family: var(--kz-font-mono);
-  font-size: 11px;
-}
-.bl-train-car {
-  transition:
-    transform 850ms cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 400ms ease;
-}
-.bl-train-car rect {
-  fill: var(--kz-surface-0, var(--kz-surface-1));
-  stroke: var(--kz-border-strong, var(--kz-border-default));
-  stroke-width: 1.25;
-}
-.bl-train-car-label {
-  fill: var(--kz-text-primary);
-  font-family: var(--kz-font-mono);
-  font-size: 12px;
-}
-.bl-train-car[data-lane="staged"] {
-  opacity: 0;
-}
-.bl-train-car[data-lane="merged"] rect {
-  fill: var(--kz-success-soft);
-  stroke: var(--kz-success);
-}
-.bl-train-car[data-lane="siding"] rect {
-  fill: var(--kz-danger-soft);
-  stroke: var(--kz-danger);
-}
-.bl-train-check {
-  fill: var(--kz-text-muted);
-}
-.bl-train-car[data-check="running"] .bl-train-check {
-  fill: var(--kz-accent);
-  animation: bl-train-pulse 1.1s ease-in-out infinite;
-}
-.bl-train-car[data-check="green"] .bl-train-check {
-  fill: var(--kz-success);
-}
-.bl-train-car[data-check="red"] .bl-train-check {
-  fill: var(--kz-danger);
-}
-.bl-train-reason {
-  fill: var(--kz-danger-text);
-  font-family: var(--kz-font-mono);
-  font-size: 10.5px;
-}
-@keyframes bl-train-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-.bl-train-beat {
-  margin: 0.75rem 0 0;
-  min-height: 1.5rem;
-  font-family: var(--kz-font-mono);
-  font-size: 0.9375rem;
-  color: var(--kz-accent-text);
-}
-.bl-train-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin-top: 0.5rem;
-}
-.bl-train-btn,
-.bl-board-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2rem;
-  min-height: 2rem;
-  padding: 0 0.5rem;
-  border: 1px solid var(--kz-border-strong, var(--kz-border-default));
-  border-radius: 2px;
-  background: var(--kz-surface-0, var(--kz-surface-1));
-  color: var(--kz-text-primary);
-  font-family: var(--kz-font-mono);
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-.bl-train-btn:hover,
-.bl-board-btn:hover {
-  border-color: var(--kz-accent);
-}
-.bl-train-btn:disabled,
-.bl-board-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.bl-train-btn:focus-visible,
-.bl-board-btn:focus-visible {
-  outline: 2px solid var(--kz-accent);
-  outline-offset: 2px;
-}
-.bl-train-progress {
-  margin-inline-start: 0.5rem;
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-  color: var(--kz-text-secondary);
-}
-.bl-prose .bl-train-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem 1rem;
-  margin: 0.875rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  color: var(--kz-text-secondary);
-}
-.bl-train-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin: 0;
-}
-.bl-train-legend li::before {
-  content: "";
-  inline-size: 0.875rem;
-  block-size: 0.625rem;
-  border: 1.25px solid var(--kz-border-strong, var(--kz-border-default));
-  background: var(--kz-surface-0, var(--kz-surface-1));
-}
-.bl-train-legend li[data-check="green"]::before {
-  border-color: var(--kz-success);
-  background: var(--kz-success-soft);
-}
-.bl-train-legend li[data-check="red"]::before {
-  border-color: var(--kz-danger);
-  background: var(--kz-danger-soft);
-}
-.bl-train-legend li[data-lane="siding"]::before {
-  border-color: var(--kz-danger);
-  border-style: dashed;
-}
-.bl-train-legend li[data-lane="merged"]::before {
-  border-color: var(--kz-success);
-  background: var(--kz-success-soft);
-}
-.bl-prose .bl-train-text {
-  margin: 1rem 0 0;
-  padding-inline-start: 1.75rem;
-  font-size: 0.9375rem;
-  list-style: decimal-leading-zero;
-}
-.bl-train-text li::marker {
-  color: var(--kz-accent-text);
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-}
-
-/* The « équipe » board (app/components/pages/TeamBoard.tsx): a notebook table; the « non prouvé » badge lifts to « prouvé »
-   when a fact lands (a CSS move, still under reduced motion). The badge says its state in words, never by colour alone. */
-.bl-board {
-  margin: 2.25rem 0;
-  display: grid;
-  gap: 0.625rem;
-  min-width: 0;
-}
-.bl-board-head {
-  margin-bottom: 0.75rem;
-}
-.bl-board-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-.bl-board-table th,
-.bl-board-table td {
-  text-align: start;
-  padding: 0.5rem 0.375rem;
-  border-bottom: 1px solid var(--kz-border-default);
-  vertical-align: middle;
-}
-.bl-board-table thead th {
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--kz-text-secondary);
-}
-.bl-board-table tbody th {
-  font-weight: 700;
-  color: var(--kz-text-primary);
-}
-.bl-board-ticket {
-  font-family: var(--kz-font-mono);
-  color: var(--kz-text-secondary);
-}
-.bl-board-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.125rem 0.5rem;
-  border: 1px solid var(--kz-danger);
-  border-radius: 2px;
-  background: var(--kz-danger-soft);
-  color: var(--kz-danger-text);
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  transition:
-    transform 450ms cubic-bezier(0.4, 0, 0.2, 1),
-    background 300ms ease,
-    border-color 300ms ease,
-    color 300ms ease;
-}
-.bl-board-badge[data-proven="true"] {
-  border-color: var(--kz-success);
-  background: var(--kz-success-soft);
-  color: var(--kz-success-text, var(--kz-success));
-  transform: translateY(-1px);
-}
-
-/* Mouloud's specimen plate (app/components/pages/MouloudPlate.tsx): a grey parrot drawn from the tokens beside its tag. */
-.bl-mouloud-body {
-  display: grid;
-  place-items: center;
-}
-@media (min-width: 40rem) {
-  .bl-mouloud {
-    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
-    align-items: center;
-    gap: 1.25rem 1.5rem;
-  }
-  .bl-mouloud figcaption {
-    grid-column: 1 / -1;
-  }
-}
-.bl-mouloud-svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  stroke: var(--kz-text-primary);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  fill: none;
-}
-.bl-mouloud-plumage {
-  fill: var(--kz-surface-3, var(--kz-surface-2));
-}
-.bl-mouloud-wing {
-  fill: var(--kz-surface-2, var(--kz-surface-1));
-}
-.bl-mouloud-face {
-  fill: var(--kz-surface-0, var(--kz-surface-1));
-}
-.bl-mouloud-tail {
-  fill: var(--kz-danger);
-  stroke: var(--kz-danger);
-}
-.bl-mouloud-beak {
-  fill: var(--kz-text-primary);
-}
-.bl-mouloud-eye-ring {
-  fill: var(--kz-surface-0, var(--kz-surface-1));
-}
-.bl-mouloud-eye {
-  fill: var(--kz-text-primary);
-  stroke: none;
-}
-.bl-mouloud-perch {
-  stroke: var(--kz-text-muted);
-}
-.bl-mouloud-feather {
-  stroke: var(--kz-text-primary);
-  stroke-width: 1.25;
-}
-.bl-mouloud-tag {
-  min-width: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bl-train-car,
-  .bl-board-badge {
-    transition: none;
-  }
-  .bl-train-car[data-check="running"] .bl-train-check {
-    animation: none;
-  }
-}
-
-/* The cockpit tour and the C1 to C4 zoom (app/components/pages/CockpitTour.tsx, C4Zoom.tsx): the same plate as the train. */
-.bl-cockpit-tour,
-.bl-c4zoom {
-  margin: 2.25rem 0;
-  display: grid;
-  gap: 0.75rem;
-  min-width: 0;
-}
-.bl-ctour-groups,
-.bl-c4zoom-levels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin: 0 0 0.875rem;
-  padding: 0 0 0.5rem;
-  list-style: none;
-  border-bottom: 1px solid var(--kz-border-default);
-}
-.bl-ctour-group-tab {
-  padding: 0.25rem 0;
-  border: 0;
-  background: none;
-  color: var(--kz-text-muted);
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-.bl-ctour-group-tab[aria-selected="true"] {
-  color: var(--kz-accent-text);
-  box-shadow: 0 2px 0 var(--kz-accent);
-}
-.bl-c4zoom-level {
-  color: var(--kz-text-muted);
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-}
-.bl-c4zoom-level[aria-current],
-.bl-c4zoom-level[data-active="true"] {
-  color: var(--kz-accent-text);
-}
-.bl-c4zoom-path,
-.bl-c4zoom-note,
-.bl-c4zoom-text {
-  margin: 0 0 0.75rem;
-  color: var(--kz-text-secondary, var(--kz-text-muted));
-  font-size: 0.875rem;
-}
-.bl-c4zoom ul.bl-c4zoom-grid {
-  margin: 0;
-  padding: 0;
-}
-.bl-c4zoom-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
-  gap: 0.625rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.bl-c4zoom-node {
-  display: grid;
-  align-content: start;
-  gap: 0.375rem;
-  padding: 0.75rem;
-  border: 1px solid var(--kz-border-strong, var(--kz-border-default));
-  background: var(--kz-surface-0, var(--kz-surface-1));
-}
-.bl-c4zoom-node-label {
-  color: var(--kz-text-primary);
-  font-weight: 600;
-  font-size: 0.9375rem;
-}
-.bl-c4zoom-node-tech {
-  color: var(--kz-text-muted);
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-}
-.bl-c4zoom-btn,
-.bl-c4zoom-back {
-  justify-self: start;
-  padding: 0.125rem 0;
-  border: 0;
-  background: none;
-  color: var(--kz-accent-text);
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-.bl-ctour-screens {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin: 0 0 0.875rem;
-}
-.bl-ctour-screen-btn {
-  padding: 0.3125rem 0.625rem;
-  border: 1px solid var(--kz-border-default);
-  background: none;
-  color: var(--kz-text-primary);
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-.bl-ctour-screen-btn[aria-pressed="true"] {
-  border-color: var(--kz-accent);
-  background: var(--kz-accent);
-  color: var(--kz-surface-0, var(--kz-surface-1));
-}
-.bl-ctour-mock {
-  padding: 0.875rem;
-  border: 1px solid var(--kz-border-strong, var(--kz-border-default));
-  background: var(--kz-surface-0, var(--kz-surface-1));
-}
-.bl-ctour-hint {
-  margin: 0 0 0.625rem;
-  color: var(--kz-text-secondary, var(--kz-text-muted));
-  font-size: 0.875rem;
-}
-.bl-ctour-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-.bl-ctour-table td {
-  padding: 0.3125rem 0;
-  border-top: 1px solid var(--kz-border-default);
-  color: var(--kz-text-primary);
-  overflow-wrap: anywhere;
-}
-.bl-ctour-val {
-  color: var(--kz-text-muted);
-  font-family: var(--kz-font-mono);
-  text-align: end;
 }
 
 /* An architecture view (ArchitectureView): the drawing is @krizaka/ui's ArchitectureDiagram. A wide view leaves the text column
    on a large screen (up to the page's width): the post's column has room on its right only (its contents sit on the left). */
 .bl-arch {
   margin: 2.25rem 0;
+}
+.bl-prose .bl-arch .kz-arch {
+  padding: 1rem;
+  border-radius: var(--kz-radius-lg);
+  box-shadow: none;
+}
+.bl-prose .bl-arch .kz-plate-title {
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.bl-prose .bl-arch :is(.kz-plate-sub, .kz-arch-text > summary, .kz-arch-text-head, .kz-arch-text-tech) {
+  font-family: inherit;
+  line-height: 1.55;
 }
 @media (min-width: 88rem) {
   .bl-arch[data-wide="true"] {

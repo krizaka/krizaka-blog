@@ -1,13 +1,11 @@
-import "./palette.css";
-
-import type { CSSProperties } from "react";
-
-import type { Locale } from "@/lib/i18n";
+import { getDictionary, type Locale } from "@/lib/i18n";
 import { PALETTE_BRANDS, PALETTE_THEMES, type PaletteSwatch, paletteSwatches } from "@/lib/palette";
+import { FigureFrame } from "./FigureFrame";
+import { ProseTable } from "./ProseTable";
 
-/* <Palette label/> in a post: each product's accent, dark and light, as the tokens resolve it (lib/palette.ts). Each half
-   is painted with the theme's own page colour, so the swatch is the real pair, whatever the reader's theme; the hex values
-   and the WCAG ratios are written under it as text. The colours are data from @krizaka/tokens, never typed here. */
+/* <Palette label/> in a post: each product's accent, dark and light, as the tokens resolve it (lib/palette.ts): a table of the values and
+   their WCAG ratios. Each swatch is on its theme's own page colour, so the pair is the real one, whatever the reader's theme. The colours
+   are data from @krizaka/tokens, never typed here. */
 
 /** The words of the figure, given by the post (MDX props are strings). */
 export type PaletteWords = {
@@ -26,57 +24,59 @@ const NAMES: Record<(typeof PALETTE_BRANDS)[number], string> = {
   sovkora: "Sovkora",
 };
 
-function Half({ s, words, ratio }: Readonly<{ s: PaletteSwatch; words: PaletteWords; ratio: (n: number) => string }>) {
-  const page: CSSProperties = { background: s.page };
-  const fill: CSSProperties = { background: s.accent, color: s.onAccent };
-  const text: CSSProperties = { color: s.accentText };
+function Swatch({ swatch, words }: Readonly<{ swatch: PaletteSwatch; words: PaletteWords }>) {
   return (
-    <div className="bl-palette-half">
-      <div className="bl-palette-paint" style={page} aria-hidden="true">
-        <span className="bl-palette-fill" style={fill}>
-          {words.fill}
-        </span>
-        <span className="bl-palette-text" style={text}>
-          {words.text}
-        </span>
-      </div>
-      <dl className="bl-palette-facts">
-        <dt>{words[s.theme]}</dt>
-        <dd>
-          <code>{s.accent}</code>
-          <span>
-            {words.fillRatio} {ratio(s.fill)}:1
-          </span>
-        </dd>
-        <dd>
-          <code>{s.accentText}</code>
-          <span>
-            {words.textRatio} {ratio(s.text)}:1
-          </span>
-        </dd>
-      </dl>
-    </div>
+    <span
+      aria-hidden="true"
+      className="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-border-default p-2 text-body-sm"
+      style={{ background: swatch.page }}
+    >
+      <span className="rounded-sm px-2 py-1" style={{ background: swatch.accent, color: swatch.onAccent }}>
+        {words.fill}
+      </span>
+      <span style={{ color: swatch.accentText }}>{words.text}</span>
+    </span>
   );
 }
 
 export function Palette({ label, locale, words }: Readonly<{ label: string; locale: Locale; words: PaletteWords }>) {
+  const t = getDictionary(locale);
   const swatches = paletteSwatches();
   const number = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const ratio = (n: number) => number.format(n);
   return (
-    <figure className="bl-palette" data-reveal>
-      <ul className="bl-palette-grid">
-        {PALETTE_BRANDS.map((brand) => (
-          <li key={brand} className="bl-palette-brand">
-            <p className="bl-palette-name">{NAMES[brand]}</p>
-            {PALETTE_THEMES.map((theme) => {
-              const s = swatches.find((x) => x.brand === brand && x.theme === theme);
-              return s ? <Half key={theme} s={s} words={words} ratio={ratio} /> : null;
-            })}
-          </li>
-        ))}
-      </ul>
-      <figcaption>{label}</figcaption>
-    </figure>
+    <FigureFrame caption={label} bare>
+      <ProseTable label={label}>
+        <thead>
+          <tr>
+            <th scope="col">{t.palette.product}</th>
+            {PALETTE_THEMES.map((theme) => (
+              <th key={theme} scope="col">
+                {words[theme]}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {PALETTE_BRANDS.map((brand) => (
+            <tr key={brand}>
+              <th scope="row">{NAMES[brand]}</th>
+              {swatches
+                .filter((swatch) => swatch.brand === brand)
+                .map((swatch) => (
+                  <td key={swatch.theme}>
+                    <Swatch swatch={swatch} words={words} />
+                    <span className="block">
+                      <code>{swatch.accent}</code> {words.fillRatio} {number.format(swatch.fill)}:1
+                    </span>
+                    <span className="block">
+                      <code>{swatch.accentText}</code> {words.textRatio} {number.format(swatch.text)}:1
+                    </span>
+                  </td>
+                ))}
+            </tr>
+          ))}
+        </tbody>
+      </ProseTable>
+    </FigureFrame>
   );
 }

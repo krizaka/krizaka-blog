@@ -1,8 +1,7 @@
 /* Chapter 35: the age of a figure, before and after « Rafraîchir » (the stale badge of a source, its refresh button, then the
    same block up to date). Drawn from the freshness badge of cockpit-next (messages « Vieux de {age} », « À jour · {date} »,
    « Relevé toutes les {every} »), read on 16 November 2026. Replaces the clip of the first version. Not to scale. */
-import type { SketchShape } from "@krizaka/ui/sketch";
-import type { SketchEntry } from "../../lib/sketches.ts";
+import type { SketchEntry, SketchShape } from "../../lib/sketches.ts";
 
 const card: SketchShape[] = [
   { kind: "box", x: 10, y: 10, w: 280, h: 140 },

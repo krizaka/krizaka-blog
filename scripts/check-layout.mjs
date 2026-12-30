@@ -95,8 +95,7 @@ const titleOverflow = () => {
     : [];
 };
 
-/* A plate's head reads « fig. N — title » at the left, the description under it (krizaka-internal#3880): the title starts near the
-   head's left edge (the number is the ::before just before it), and the description sits below the title, never beside it. */
+/* The head of an architecture view has its title at the left edge, the description under it (krizaka-internal#3880), never beside it. */
 const figureHead = () => {
   const out = [];
   for (const head of document.querySelectorAll("figcaption.kz-plate-head")) {
@@ -104,8 +103,8 @@ const figureHead = () => {
     const sub = head.querySelector(".kz-plate-sub")?.getBoundingClientRect();
     const box = head.getBoundingClientRect();
     if (!title?.width) continue;
-    if (title.left - box.left > 120)
-      out.push(`a figure's title floats ${Math.round(title.left - box.left)} px from its « fig. N — »`);
+    if (title.left - box.left > 2)
+      out.push(`a figure's title floats ${Math.round(title.left - box.left)} px from its left edge`);
     if (sub?.width && sub.top < title.bottom - 1)
       out.push("a figure's description sits beside its title, not under it");
   }

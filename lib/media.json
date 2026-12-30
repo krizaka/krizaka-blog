@@ -1158,7 +1158,7 @@
       "size": "1024×1024",
       "seconds": 77,
       "costUsd": 0,
-      "note": "Made today with the engine's command line (sd-cli), not through an Orazaka Studio: there is no run id. Same seed for every picture of the ladder."
+      "note": "Made today with the engine's command line (sd-cli), not through a Sovkora Studio: there is no run id. Same seed for every picture of the ladder."
     }
   },
   "anatomy-flux-l1": {
@@ -1190,7 +1190,7 @@
       "size": "1024×1024",
       "seconds": 80,
       "costUsd": 0,
-      "note": "Made today with the engine's command line (sd-cli), not through an Orazaka Studio: there is no run id. Same seed for every picture of the ladder."
+      "note": "Made today with the engine's command line (sd-cli), not through a Sovkora Studio: there is no run id. Same seed for every picture of the ladder."
     }
   },
   "anatomy-flux-l2": {
@@ -1222,7 +1222,7 @@
       "size": "1024×1024",
       "seconds": 81,
       "costUsd": 0,
-      "note": "Made today with the engine's command line (sd-cli), not through an Orazaka Studio: there is no run id. Same seed for every picture of the ladder."
+      "note": "Made today with the engine's command line (sd-cli), not through a Sovkora Studio: there is no run id. Same seed for every picture of the ladder."
     }
   },
   "anatomy-flux-l3": {
@@ -1254,7 +1254,7 @@
       "size": "1024×1024",
       "seconds": 82,
       "costUsd": 0,
-      "note": "Made today with the engine's command line (sd-cli), not through an Orazaka Studio: there is no run id. Same seed for every picture of the ladder."
+      "note": "Made today with the engine's command line (sd-cli), not through a Sovkora Studio: there is no run id. Same seed for every picture of the ladder."
     }
   },
   "anatomy-sd15-l0": {
@@ -1282,7 +1282,7 @@
       "size": "512×512",
       "seconds": 65,
       "costUsd": 0,
-      "note": "Made today with the engine's command line (sd-cli), not through an Orazaka Studio: there is no run id. Same seed for every picture of the ladder."
+      "note": "Made today with the engine's command line (sd-cli), not through a Sovkora Studio: there is no run id. Same seed for every picture of the ladder."
     }
   },
   "anatomy-sd15-l3": {
@@ -1310,7 +1310,7 @@
       "size": "512×512",
       "seconds": 63,
       "costUsd": 0,
-      "note": "Made today with the engine's command line (sd-cli), not through an Orazaka Studio: there is no run id. Same seed for every picture of the ladder."
+      "note": "Made today with the engine's command line (sd-cli), not through a Sovkora Studio: there is no run id. Same seed for every picture of the ladder."
     }
   },
   "anatomy-sd15-l3neg": {
@@ -1339,7 +1339,7 @@
       "size": "512×512",
       "seconds": 68,
       "costUsd": 0,
-      "note": "Made today with the engine's command line (sd-cli), not through an Orazaka Studio: there is no run id. Same seed for every picture of the ladder."
+      "note": "Made today with the engine's command line (sd-cli), not through a Sovkora Studio: there is no run id. Same seed for every picture of the ladder."
     }
   },
   "basics-library": {
@@ -1371,7 +1371,7 @@
       "size": "1024×1024",
       "seconds": 89,
       "costUsd": 0,
-      "note": "Made for this post with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Time measured on a busy machine."
+      "note": "Made for this post with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Time measured on a busy machine."
     },
     "renditions": {
       "avif": [
@@ -1433,7 +1433,7 @@
       "size": "1024×1024",
       "seconds": 89,
       "costUsd": 0,
-      "note": "Made for this post with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Time measured on a busy machine."
+      "note": "Made for this post with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Time measured on a busy machine."
     }
   },
   "basics-fog": {
@@ -1465,7 +1465,7 @@
       "size": "1024×1024",
       "seconds": 110,
       "costUsd": 0,
-      "note": "Made for this post with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Time measured on a busy machine."
+      "note": "Made for this post with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Time measured on a busy machine."
     }
   },
   "refusals-robots": {
@@ -1497,7 +1497,7 @@
       "size": "1024×1024",
       "seconds": 88,
       "costUsd": 0,
-      "note": "Made for this post with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id."
+      "note": "Made for this post with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id."
     },
     "renditions": {
       "avif": [
@@ -1822,7 +1822,7 @@
       "size": "1536×864",
       "seconds": 94,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were made (2026 and 1017); this one was kept after a review at full size. Time measured on a busy machine."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were made (2026 and 1017); this one was kept after a review at full size. Time measured on a busy machine."
     }
   },
   "accounts-keys": {
@@ -1892,7 +1892,7 @@
       "size": "1536×864",
       "seconds": 87,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were made (2026 and 1017); this one was kept after a review at full size. Time measured on a busy machine."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were made (2026 and 1017); this one was kept after a review at full size. Time measured on a busy machine."
     }
   },
   "agentic-workbench": {
@@ -1962,7 +1962,7 @@
       "size": "1536×864",
       "seconds": 86,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were made (2026 and 1017); this one was kept after a review at full size. Time measured on a busy machine."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were made (2026 and 1017); this one was kept after a review at full size. Time measured on a busy machine."
     }
   },
   "portability-port": {
@@ -2032,7 +2032,7 @@
       "size": "1536×864",
       "seconds": 84,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were made (2026 and 1017); this one was kept after a review at full size. Time measured on a busy machine."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were made (2026 and 1017); this one was kept after a review at full size. Time measured on a busy machine."
     }
   },
   "gpu-card": {
@@ -2102,7 +2102,7 @@
       "size": "1536×864",
       "seconds": 91,
       "costUsd": 0,
-      "note": "Made for this post with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were made (2026 and 1017); this one was kept after a review at full size. Time measured on a busy machine."
+      "note": "Made for this post with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were made (2026 and 1017); this one was kept after a review at full size. Time measured on a busy machine."
     }
   },
   "intent-loop": {
@@ -2176,7 +2176,7 @@
       "size": "1536×864",
       "seconds": 90,
       "costUsd": 0,
-      "note": "Made for this post with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Time measured on a busy machine."
+      "note": "Made for this post with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Time measured on a busy machine."
     },
     "renditions": {
       "avif": [
@@ -2372,7 +2372,7 @@
       "size": "1536×864",
       "seconds": 92,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were planned (2026 and 1020); the first was kept after a review at full size. Time measured on a busy machine."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were planned (2026 and 1020); the first was kept after a review at full size. Time measured on a busy machine."
     },
     "renditions": {
       "avif": [
@@ -2480,7 +2480,7 @@
       "size": "1536×864",
       "seconds": 95,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. One seed was made (2026) and kept after a review at full size. Time measured on a busy machine."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. One seed was made (2026) and kept after a review at full size. Time measured on a busy machine."
     }
   },
   "cahier-cover": {
@@ -2550,7 +2550,7 @@
       "size": "1536×864",
       "seconds": 120,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. One seed was drawn (1021) and kept after a review at full size."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. One seed was drawn (1021) and kept after a review at full size."
     }
   },
   "audit-before-www": {
@@ -2779,7 +2779,7 @@
       "via": "segment proof of « le relais » (Orazaka cinema profile), frame at 2.0 s, subtitles cropped out",
       "size": "1351×760",
       "costUsd": null,
-      "note": "A frame of the Morocco proof scene, made at the final quality (40 steps) before the full render; the keyframe is the Mascot code render composited on a FLUX.2 [klein] plate. Not an Orazaka Studio run id.",
+      "note": "A frame of the Morocco proof scene, made at the final quality (40 steps) before the full render; the keyframe is the Mascot code render composited on a FLUX.2 [klein] plate. Not a Sovkora Studio run id.",
       "source": "krizaka/krizaka-ui#424"
     }
   },
@@ -2942,7 +2942,7 @@
       "size": "1536×864",
       "seconds": 311,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. One seed was drawn (2026) and kept after a review at full size. Time measured on a busy machine."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. One seed was drawn (2026) and kept after a review at full size. Time measured on a busy machine."
     },
     "renditions": {
       "avif": [
@@ -3078,7 +3078,7 @@
       "size": "1536×864",
       "seconds": 111,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were made (2026 and 1021); this one was kept after a review at full size, the other drew a doubled lamp. Time measured on a busy machine."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were made (2026 and 1021); this one was kept after a review at full size, the other drew a doubled lamp. Time measured on a busy machine."
     },
     "renditions": {
       "avif": [
@@ -3137,8 +3137,8 @@
       "fps": 30,
       "durationSeconds": 58,
       "costUsd": 0,
-      "note": "Demo user, three demo PDFs, Qwen2.5 7B served by Ollama. Run ac01712e-8517-41c7-9434-047dd77272a2, job 997c41f5-e5cc-4b6e-9c91-e690254fa9e2. Muted.",
-      "source": "krizaka/orazaka#193"
+      "note": "Demo user, three demo PDFs, Qwen2.5 7B served by Ollama. Muted.",
+      "source": "krizaka/orazaka#193; Run ac01712e-8517-41c7-9434-047dd77272a2, job 997c41f5-e5cc-4b6e-9c91-e690254fa9e2"
     }
   },
   "agent-cloud-clip": {
@@ -3214,7 +3214,7 @@
       "size": "1536×864",
       "seconds": 112,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. One seed was drawn (2026) and kept after a review at full size. Time measured on a busy machine."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. One seed was drawn (2026) and kept after a review at full size. Time measured on a busy machine."
     },
     "renditions": {
       "avif": [
@@ -3284,7 +3284,7 @@
       "size": "1536×864",
       "seconds": null,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. One seed was drawn (1792633766) and kept after a review at full size. The time was not recorded."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. One seed was drawn (1792633766) and kept after a review at full size. The time was not recorded."
     },
     "renditions": {
       "avif": [
@@ -3354,7 +3354,7 @@
       "size": "1536×864",
       "seconds": 125,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two prompts were drawn (this one, and a variant that showed only two windows); this seed (2026) was kept after a review at full size. Time measured on a busy machine."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two prompts were drawn (this one, and a variant that showed only two windows); this seed (2026) was kept after a review at full size. Time measured on a busy machine."
     },
     "renditions": {
       "avif": [
@@ -3424,7 +3424,7 @@
       "size": "1536×864",
       "seconds": 130,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. A first prompt (a chart table) drew a map whose small labels were garbled, so it was discarded; on this simpler prompt two seeds were made (7 and 1021) and seed 7 was kept after a review at full size. Time measured on a busy machine."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. A first prompt (a chart table) drew a map whose small labels were garbled, so it was discarded; on this simpler prompt two seeds were made (7 and 1021) and seed 7 was kept after a review at full size. Time measured on a busy machine."
     },
     "renditions": {
       "avif": [
@@ -3520,7 +3520,7 @@
       "size": "1536×864",
       "seconds": 98,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were made (2026 and 1021); this one was kept after a review at full size, the other drew a second lamp. Time measured on a busy machine."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were made (2026 and 1021); this one was kept after a review at full size, the other drew a second lamp. Time measured on a busy machine."
     },
     "renditions": {
       "avif": [
@@ -3585,7 +3585,7 @@
       "engine": "Playwright (Chromium), 1280 px wide at 2x, dark theme",
       "machine": "MacBook Pro, Apple M1 Max",
       "costUsd": 0,
-      "note": "A screenshot of www.yomizaka.com taken on 2026-10-22, signed in with the test account (its address cropped out). Not a generated picture, not an Orazaka run; the run id visible in the picture is the real one of that check."
+      "note": "A screenshot of www.yomizaka.com taken on 2026-10-22, signed in with the test account (its address cropped out). Not a generated picture, not a Sovkora run; the run id visible in the picture is the real one of that check."
     }
   },
   "yomizaka-lease-info": {
@@ -3612,7 +3612,7 @@
       "engine": "Playwright (Chromium), 1280 px wide at 2x, dark theme",
       "machine": "MacBook Pro, Apple M1 Max",
       "costUsd": 0,
-      "note": "A screenshot of www.yomizaka.com taken on 2026-10-22, signed in with the test account (its address cropped out). Not a generated picture, not an Orazaka run; the run id visible in the picture is the real one of that check."
+      "note": "A screenshot of www.yomizaka.com taken on 2026-10-22, signed in with the test account (its address cropped out). Not a generated picture, not a Sovkora run; the run id visible in the picture is the real one of that check."
     }
   },
   "yomizaka-lease-run": {
@@ -3639,7 +3639,7 @@
       "engine": "Playwright (Chromium), 1280 px wide at 2x, dark theme",
       "machine": "MacBook Pro, Apple M1 Max",
       "costUsd": 0,
-      "note": "A screenshot of www.yomizaka.com taken on 2026-10-22, signed in with the test account (its address cropped out). Not a generated picture, not an Orazaka run; the run id visible in the picture is the real one of that check."
+      "note": "A screenshot of www.yomizaka.com taken on 2026-10-22, signed in with the test account (its address cropped out). Not a generated picture, not a Sovkora run; the run id visible in the picture is the real one of that check."
     }
   },
   "yomizaka-cafe-table": {
@@ -3671,7 +3671,7 @@
       "size": "1536×864",
       "seconds": 103,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were made (7 and 1021); seed 7 drew a cup with a spout and a garbled title on the paper, so 1021 was kept after a review at full size."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were made (7 and 1021); seed 7 drew a cup with a spout and a garbled title on the paper, so 1021 was kept after a review at full size."
     },
     "renditions": {
       "avif": [
@@ -3779,7 +3779,7 @@
       "size": "1536×864",
       "seconds": 78,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were made (7 and 1021); 1021 was kept after a review at full size."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were made (7 and 1021); 1021 was kept after a review at full size."
     }
   },
   "yomizaka-mailboxes": {
@@ -3849,7 +3849,7 @@
       "size": "1536×864",
       "seconds": 78,
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were made (7 and 1021); 1021 was kept after a review at full size."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were made (7 and 1021); 1021 was kept after a review at full size."
     }
   },
   "agents-typewriters": {
@@ -3918,7 +3918,7 @@
       "seed": "7",
       "size": "1536×864",
       "costUsd": 0,
-      "note": "Made for this cover with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were made (7 and 1021); 7 was kept for the open notebook at the end of the table."
+      "note": "Made for this cover with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were made (7 and 1021); 7 was kept for the open notebook at the end of the table."
     }
   },
   "audit-drafting-table": {
@@ -3988,7 +3988,7 @@
       "size": "1536×864",
       "timeSeconds": 69,
       "costUsd": 0,
-      "note": "Made for this cover on the Mac with mflux, not through an Orazaka Studio: there is no run id. Two seeds were made (7 and 1021), about 70 s each; 1021 was kept for the pencil and the cup of tea."
+      "note": "Made for this cover on the Mac with mflux, not through a Sovkora Studio: there is no run id. Two seeds were made (7 and 1021), about 70 s each; 1021 was kept for the pencil and the cup of tea."
     }
   },
   "workshop-table": {
@@ -4080,7 +4080,7 @@
     ],
     "made": {
       "model": "not recorded",
-      "note": "Banner 05 of the Krizaka default media kit (Oussama's set of avatars and banners), made outside Orazaka: its model, prompt and time were not recorded."
+      "note": "Banner 05 of the Krizaka default media kit (Oussama's set of avatars and banners), made outside Sovkora: its model, prompt and time were not recorded."
     }
   },
   "kit-cut": {
@@ -4150,7 +4150,7 @@
       "size": "1536×864",
       "seconds": 100,
       "costUsd": 0,
-      "note": "Made for the cover of chapter 12 with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Three candidates were made (seeds 2601 to 2603: a cutting mat with paper, an oak board, paper tiles); this one was kept after a review at full size because it shows the cut itself, the pieces still fitting together."
+      "note": "Made for the cover of chapter 12 with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Three candidates were made (seeds 2601 to 2603: a cutting mat with paper, an oak board, paper tiles); this one was kept after a review at full size because it shows the cut itself, the pieces still fitting together."
     }
   },
   "shift-left-cover": {
@@ -4182,7 +4182,7 @@
       "size": "1536×864",
       "seconds": 0,
       "costUsd": 0,
-      "note": "Made like the cover of chapter 11, with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. One seed (2026), kept after a review at full size."
+      "note": "Made like the cover of chapter 11, with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. One seed (2026), kept after a review at full size."
     },
     "renditions": {
       "avif": [
@@ -4252,7 +4252,7 @@
       "size": "1536×864",
       "seconds": 82,
       "costUsd": 0,
-      "note": "Made like the cover of chapter 14, with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. Two seeds were planned (2027 and 1028); the first was kept after a review at full size."
+      "note": "Made like the cover of chapter 14, with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. Two seeds were planned (2027 and 1028); the first was kept after a review at full size."
     },
     "renditions": {
       "avif": [
@@ -4322,7 +4322,7 @@
       "size": "1536×864",
       "seconds": 0,
       "costUsd": 0,
-      "note": "Made like the cover of chapter 15, with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. One seed (2029), kept after a review at full size."
+      "note": "Made like the cover of chapter 15, with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. One seed (2029), kept after a review at full size."
     },
     "renditions": {
       "avif": [
@@ -4392,7 +4392,7 @@
       "size": "1536×864",
       "seconds": 0,
       "costUsd": 0,
-      "note": "Made like the cover of chapter 16, with the command line of the image engine Orazaka runs on the Mac (sd-cli), not through an Orazaka Studio: there is no run id. One seed (3117), the first one, kept after a review at full size."
+      "note": "Made like the cover of chapter 16, with the command line of the image engine Sovkora runs on the Mac (sd-cli), not through a Sovkora Studio: there is no run id. One seed (3117), the first one, kept after a review at full size."
     },
     "renditions": {
       "avif": [
@@ -4459,7 +4459,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 1 of the image series, candidate A of batch 2026-10-30-blog-v2 (Orazaka Studio run 5b9b8a1f) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 1 of the image series, candidate A of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 5b9b8a1f; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -4526,7 +4527,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 2 of the image series, candidate B of batch 2026-10-30-blog-v2 (Orazaka Studio run 4d45823d) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 2 of the image series, candidate B of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 4d45823d; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -4593,7 +4595,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 3 of the image series, candidate A of batch 2026-10-30-blog-v2 (Orazaka Studio run f80e55ac) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 3 of the image series, candidate A of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run f80e55ac; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -4660,7 +4663,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 4 of the image series, candidate A of batch 2026-10-30-blog-v2 (Orazaka Studio run 14c20ad4) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 4 of the image series, candidate A of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 14c20ad4; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -4727,7 +4731,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 5 of the image series, candidate A of batch 2026-10-30-blog-v2 (Orazaka Studio run 7f279725) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 5 of the image series, candidate A of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 7f279725; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -4794,7 +4799,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 6 of the image series, candidate A of batch 2026-10-30-blog-v2 (Orazaka Studio run 8381c095) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 6 of the image series, candidate A of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 8381c095; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -4861,7 +4867,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 7 of the image series, candidate A of batch 2026-10-30-blog-v2 (Orazaka Studio run 5d3e9e4a) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 7 of the image series, candidate A of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 5d3e9e4a; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -4928,7 +4935,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 8 of the image series, candidate A of batch 2026-10-30-blog-v2 (Orazaka Studio run dde98cb5) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 8 of the image series, candidate A of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run dde98cb5; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -4995,7 +5003,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 9 of the image series, candidate A of batch 2026-10-30-blog-v2 (Orazaka Studio run 1161b304) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 9 of the image series, candidate A of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 1161b304; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -5062,7 +5071,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 11 of the image series, candidate A of batch 2026-10-30-blog-v2 (Orazaka Studio run 349af806) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 11 of the image series, candidate A of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 349af806; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -5129,7 +5139,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 12 of the image series, candidate B of batch 2026-10-30-blog-v2 (Orazaka Studio run e63039d3) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 12 of the image series, candidate B of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run e63039d3; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -5196,7 +5207,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 13 of the image series, candidate B of batch 2026-10-30-blog-v2 (Orazaka Studio run 8e4ac401) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 13 of the image series, candidate B of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 8e4ac401; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -5263,7 +5275,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 14 of the image series, candidate B of batch 2026-10-30-blog-v2 (Orazaka Studio run 10af5d48) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 14 of the image series, candidate B of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 10af5d48; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -5330,7 +5343,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 15 of the image series, candidate B of batch 2026-10-30-blog-v2 (Orazaka Studio run 0aca8edc) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 15 of the image series, candidate B of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 0aca8edc; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -5397,7 +5411,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 16 of the image series, candidate A of batch 2026-10-30-blog-v2 (Orazaka Studio run e7b9a24d) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 16 of the image series, candidate A of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run e7b9a24d; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -5464,7 +5479,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 17 of the image series, candidate A of batch 2026-10-30-blog-v2 (Orazaka Studio run 44caa163) chosen by the founder (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 17 of the image series, candidate A of the batch of 2026-10-30 (Sovkora Studio) chosen by the founder (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 44caa163; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -5528,7 +5544,8 @@
       "model": "Maestro takeScreenshot (a test screenshot, no generative model)",
       "licence": "n/a",
       "machine": "GitHub Actions, Android emulator",
-      "note": "Taken by a Maestro journey of the Akinaza mobile app, in the green main run mobile-ci 41009319706 (artifact maestro-e2e, 2026-10-30). Demo persona and demo data only."
+      "note": "Taken by a Maestro journey of the Akinaza mobile app, in the green main run of mobile-ci (2026-10-30). Demo persona and demo data only.",
+      "source": "mobile-ci 41009319706 artifact maestro-e2e"
     }
   },
   "maestro-invoices": {
@@ -5554,7 +5571,8 @@
       "model": "Maestro takeScreenshot (a test screenshot, no generative model)",
       "licence": "n/a",
       "machine": "GitHub Actions, Android emulator",
-      "note": "Taken by a Maestro journey of the Akinaza mobile app, in the green main run mobile-ci 41009319706 (artifact maestro-e2e, 2026-10-30). Demo persona and demo data only."
+      "note": "Taken by a Maestro journey of the Akinaza mobile app, in the green main run of mobile-ci (2026-10-30). Demo persona and demo data only.",
+      "source": "mobile-ci 41009319706 artifact maestro-e2e"
     }
   },
   "maestro-books": {
@@ -5580,7 +5598,8 @@
       "model": "Maestro takeScreenshot (a test screenshot, no generative model)",
       "licence": "n/a",
       "machine": "GitHub Actions, Android emulator",
-      "note": "Taken by a Maestro journey of the Akinaza mobile app, in the green main run mobile-ci 41009319706 (artifact maestro-e2e, 2026-10-30). Demo persona and demo data only."
+      "note": "Taken by a Maestro journey of the Akinaza mobile app, in the green main run of mobile-ci (2026-10-30). Demo persona and demo data only.",
+      "source": "mobile-ci 41009319706 artifact maestro-e2e"
     }
   },
   "showcase-android": {
@@ -5599,7 +5618,8 @@
       "model": "Playwright/Maestro screen recording (no generative model)",
       "licence": "n/a",
       "machine": "GitHub Actions, Android emulator",
-      "note": "Maestro screen recording of the Akinaza mobile app (journey android-today-books), run akinaza showcase 41011560619 (success, 2026-10-30). Demo persona and demo data only."
+      "note": "Maestro screen recording of the Akinaza mobile app (journey android-today-books), run of akinaza showcase (success, 2026-10-30). Demo persona and demo data only.",
+      "source": "akinaza showcase 41011560619"
     }
   },
   "showcase-web-storefront": {
@@ -5618,7 +5638,8 @@
       "model": "Playwright/Maestro screen recording (no generative model)",
       "licence": "n/a",
       "machine": "GitHub Actions, Playwright (Chromium)",
-      "note": "Playwright recording of a demo shop's public page, run akinaza showcase 41011560619 (success, 2026-10-30). Demo persona and demo data only."
+      "note": "Playwright recording of a demo shop's public page, run of akinaza showcase (success, 2026-10-30). Demo persona and demo data only.",
+      "source": "akinaza showcase 41011560619"
     }
   },
   "showcase-web-composer": {
@@ -5637,7 +5658,8 @@
       "model": "Playwright/Maestro screen recording (no generative model)",
       "licence": "n/a",
       "machine": "GitHub Actions, Playwright (Chromium)",
-      "note": "Playwright recording of the shop composer of the admin, run akinaza showcase 41011560619 (success, 2026-10-30). Demo persona and demo data only."
+      "note": "Playwright recording of the shop composer of the admin, run of akinaza showcase (success, 2026-10-30). Demo persona and demo data only.",
+      "source": "akinaza showcase 41011560619"
     }
   },
   "showcase-mac": {
@@ -5656,7 +5678,8 @@
       "model": "WebDriver window frames (no generative model)",
       "licence": "n/a",
       "machine": "GitHub Actions, macOS runner, the Tauri app driven through WebDriver",
-      "note": "Yomizaka's Mac app recorded by its own journey, yomizaka download-videos run 41140339934 (success, 2026-10-30). Demo persona and demo folder only."
+      "note": "Yomizaka's Mac app recorded by its own journey, run of yomizaka download-videos (success, 2026-10-30). Demo persona and demo folder only.",
+      "source": "yomizaka download-videos run 41140339934"
     }
   },
   "series-18-how-we-test-our-uis": {
@@ -5685,7 +5708,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 18 of the image series: candidate B of batch 2026-10-30-blog-v2 (Orazaka Studio run 5f03097e), rendered for chapter 16 and left unpicked there (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 18 of the image series: candidate B of the batch of 2026-10-30 (Sovkora Studio), rendered for chapter 16 and left unpicked there (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 5f03097e; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -5752,7 +5776,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "1360×768",
-      "note": "Chapter 19 of the image series: candidate B of batch 2026-10-30-blog-v2 (Orazaka Studio run 944108f9), rendered for chapter 11 and left unpicked there (krizaka-blog#193). No person, no text, no logo."
+      "note": "Chapter 19 of the image series: candidate B of the batch of 2026-10-30 (Sovkora Studio), rendered for chapter 11 and left unpicked there (krizaka-blog#193). No person, no text, no logo.",
+      "source": "Orazaka Studio run 944108f9; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -5819,7 +5844,8 @@
       "machine": "RunPod L40S",
       "via": "Orazaka Studio",
       "size": "900×508",
-      "note": "Chapter 20 of the image series: candidate A of batch 2026-10-30-blog-v2 (Orazaka Studio run f4ad93a7), rendered for chapter 13 and left unpicked there (krizaka-blog#193). The full render was not kept: the files are made from its 900 px preview, enlarged to 1360 px (Lanczos). No person, no text, no logo."
+      "note": "Chapter 20 of the image series: candidate A of the batch of 2026-10-30 (Sovkora Studio), rendered for chapter 13 and left unpicked there (krizaka-blog#193). The full render was not kept: the files are made from its 900 px preview, enlarged to 1360 px (Lanczos). No person, no text, no logo.",
+      "source": "Orazaka Studio run f4ad93a7; batch 2026-10-30-blog-v2"
     },
     "renditions": {
       "avif": [
@@ -5890,7 +5916,7 @@
       "size": "1536×864",
       "seconds": 96,
       "costUsd": 0,
-      "note": "Chapter 21 of the image series: rendered on the Mac with the same model and engine as Orazaka's media worker, outside an Orazaka Studio run (krizaka-internal#2071). A railway signal box: its interlocked levers refuse a route that conflicts with another, like the commands of the chapter. No person, no logo."
+      "note": "Chapter 21 of the image series: rendered on the Mac with the same model and engine as Sovkora's media worker, outside a Sovkora Studio run (krizaka-internal#2071). A railway signal box: its interlocked levers refuse a route that conflicts with another, like the commands of the chapter. No person, no logo."
     },
     "renditions": {
       "avif": [
@@ -6029,7 +6055,7 @@
       "seed": "4192726256",
       "size": "1360×768",
       "seconds": 6.7,
-      "note": "Shot 2, the ink drop over the puddle, picked from three takes (Orazaka Studio run fa443859). Key frame of the film « Montrer son travail » (krizaka-internal#138). No person, no text, no logo."
+      "note": "Shot 2, the ink drop over the puddle, picked from three takes (Sovkora Studio). Key frame of the film « Montrer son travail » (krizaka-internal#138). No person, no text, no logo."
     }
   },
   "film-keyframe-beaver": {
@@ -6062,7 +6088,7 @@
       "seed": "1876958809",
       "size": "1360×768",
       "seconds": 7.7,
-      "note": "Shot 4, the beaver in the barbershop, re-rendered after the first three takes showed posters with fake lettering (Orazaka Studio run ee4259bd). Key frame of the film « Montrer son travail » (krizaka-internal#138). No person, no text, no logo."
+      "note": "Shot 4, the beaver in the barbershop, re-rendered after the first three takes showed posters with fake lettering (Sovkora Studio). Key frame of the film « Montrer son travail » (krizaka-internal#138). No person, no text, no logo."
     }
   },
   "film-duck-5b-vs-a14b": {
@@ -6090,8 +6116,8 @@
       "engine": "video-generation through Orazaka Studio (dev.orazaka.com): the 5B on an L40S, the A14B on an H200",
       "via": "Orazaka Studio",
       "size": "two frames of 640×352, one from each test clip",
-      "note": "The same 2-second test of shot 5 from the same key frame, one frame of each clip. Left: TI2V 5B (Orazaka Studio run 8be06e55), 232 s, about $0.07: mid-flight, the mallard has turned white like a gull. Right: I2V A14B in 4 steps (Orazaka Studio run 15a6e688), 77 s, about $0.17: just before the take-off, the green head and the white collar hold, and they hold through the flight.",
-      "source": "krizaka-internal#138"
+      "note": "The same 2-second test of shot 5 from the same key frame, one frame of each clip. Left: TI2V 5B (Sovkora Studio), 232 s, about $0.07: mid-flight, the mallard has turned white like a gull. Right: I2V A14B in 4 steps (Sovkora Studio), 77 s, about $0.17: just before the take-off, the green head and the white collar hold, and they hold through the flight.",
+      "source": "krizaka-internal#138; Orazaka Studio run 8be06e55; Orazaka Studio run 15a6e688"
     }
   },
   "film-montrer-son-travail": {
@@ -6339,7 +6365,8 @@
       "via": "Runway",
       "prompt": "Use the first three reference pictures only for their style: a light, airy hand-drawn illustration on white paper, lots of unpainted white paper left around and inside the scene, soft pale transparent watercolor washes (pale blue, pale indigo, peach, light orange, cream), a light bright sky or none, delicate thin pen-and-ink linework of varying weight with some broken lines, gentle muted pastel colour, a few small touches of stronger colour only on the characters and one lamp. No dark night, no heavy saturated shadows, no photographic detail, no digital smoothness. Absolutely not a cartoon: no big eyes, no cel shading, no flat vector fills, no glossy gradients, no clothes on the animals. Birds are small, drawn naturalistically with a few ink strokes. No people, no text, no letters, no numbers, no logos, no watermark. Hand-drawn ink and watercolor.\nThe last reference picture shows the place to keep (the same small snowy railway yard, the same station with lit windows, the same hills). Draw it on a pale winter morning, seen from a low angle: one main track runs straight to the station and a short train of three small wagons is leaving on it, the other tracks quiet and clear, a single red wagon resting on a siding. A simple wooden footbridge crosses the tracks; on its railing sits a small owl with soft violet-grey feathers and two ear tufts, a rolled paper plan of the yard beside it, looking calmly over the whole yard. One bird only. Snow left as white paper.",
       "size": "1920×1088",
-      "note": "Chapter 25 of the image series (cover): the crack, a small violet-grey owl, on the footbridge over the yard of chapters 23 and 24. Take 1 of 3, picked after looking at all three in full size. Runway task 0f53c8d4-5bcf-433f-b0f3-a61fa604cbf1, 9 credits. Made outside an Orazaka Studio run; no person, no text, no logo."
+      "note": "Chapter 25 of the image series (cover): the crack, a small violet-grey owl, on the footbridge over the yard of chapters 23 and 24. Take 1 of 3, picked after looking at all three in full size. Runway, 9 credits. Made outside a Sovkora Studio run; no person, no text, no logo.",
+      "source": "Runway task 0f53c8d4-5bcf-433f-b0f3-a61fa604cbf1"
     },
     "renditions": {
       "avif": [
@@ -6406,7 +6433,8 @@
       "via": "Runway",
       "prompt": "Use the first three reference pictures only for their style: a light, airy hand-drawn illustration on white paper, lots of unpainted white paper left around and inside the scene, soft pale transparent watercolor washes (pale blue, pale indigo, peach, light orange, cream), a light bright sky or none, delicate thin pen-and-ink linework of varying weight with some broken lines, gentle muted pastel colour, a few small touches of stronger colour only on the characters and one lamp. No dark night, no heavy saturated shadows, no photographic detail, no digital smoothness. Absolutely not a cartoon: no big eyes, no cel shading, no flat vector fills, no glossy gradients, no clothes on the animals. Birds are small, drawn naturalistically with a few ink strokes. No people, no text, no letters, no numbers, no logos, no watermark. Hand-drawn ink and watercolor.\nThe last reference picture shows the character to keep (the same small red duck with its coiled hose and its old bucket, the same station). Draw the platform of that small snowy station on a pale winter morning: the small red duck walks away along the platform towards the left edge of the picture, its coiled hose and bucket with it, seen three-quarters from behind. On the right, perched on top of a wooden notice board with a few blank cream cards and a small lantern, a small owl with soft violet-grey feathers and two ear tufts has just arrived, a rolled paper plan of the yard beside it, and looks over the tracks. Exactly two birds. Snow left as white paper.",
       "size": "1920×1088",
-      "note": "Chapter 25, section « Le pompier s'en va, le crack arrive »: the firefighter of chapter 23 (the small red duck, its hose and bucket) leaves the platform; the crack (the owl) has arrived on the notice board. Take 2 of 3, picked after looking at all three in full size. Runway task 99fbf1dd-45bf-4f6f-a51d-c3a3e5facc34, 9 credits. Made outside an Orazaka Studio run; no person, no text, no logo."
+      "note": "Chapter 25, section « Le pompier s'en va, le crack arrive »: the firefighter of chapter 23 (the small red duck, its hose and bucket) leaves the platform; the crack (the owl) has arrived on the notice board. Take 2 of 3, picked after looking at all three in full size. Runway, 9 credits. Made outside a Sovkora Studio run; no person, no text, no logo.",
+      "source": "Runway task 99fbf1dd-45bf-4f6f-a51d-c3a3e5facc34"
     }
   },
   "chapter-25-chouf": {
@@ -6435,7 +6463,8 @@
       "via": "Runway",
       "prompt": "Use the first three reference pictures only for their style: a light, airy hand-drawn illustration on white paper, lots of unpainted white paper left around and inside the scene, soft pale transparent watercolor washes (pale blue, pale indigo, peach, light orange, cream), a light bright sky or none, delicate thin pen-and-ink linework of varying weight with some broken lines, gentle muted pastel colour, a few small touches of stronger colour only on the characters and one lamp. No dark night, no heavy saturated shadows, no photographic detail, no digital smoothness. Absolutely not a cartoon: no big eyes, no cel shading, no flat vector fills, no glossy gradients, no clothes on the animals. Birds are small, drawn naturalistically with a few ink strokes. No people, no text, no letters, no numbers, no logos, no watermark. Hand-drawn ink and watercolor.\nThe last reference picture shows the scene and the character to keep exactly (the same small orange-brown kestrel perched on the back of the same weathered wooden folding chair at the edge of the tracks, the same lantern on the ground, the same station far away). Redraw it at a pale winter dawn: a short train rolls past towards the station, and far away a simple wooden footbridge crosses the tracks with a tiny owl with soft violet-grey feathers sitting on its railing. Exactly two birds, the kestrel near, the owl tiny and far. Snow left as white paper.",
       "size": "1920×1088",
-      "note": "Chapter 25, section « Le pompier s'en va, le crack arrive »: the chouf of chapter 23 (the kestrel on its folding chair, its lantern) still watches; the crack (the owl) sits far away on the footbridge. Take 1 of 3, picked after looking at all three in full size. Runway task 1ad3d11e-9f22-40d2-975f-c557aedc5d35, 9 credits. Made outside an Orazaka Studio run; no person, no text, no logo."
+      "note": "Chapter 25, section « Le pompier s'en va, le crack arrive »: the chouf of chapter 23 (the kestrel on its folding chair, its lantern) still watches; the crack (the owl) sits far away on the footbridge. Take 1 of 3, picked after looking at all three in full size. Runway, 9 credits. Made outside a Sovkora Studio run; no person, no text, no logo.",
+      "source": "Runway task 1ad3d11e-9f22-40d2-975f-c557aedc5d35"
     }
   },
   "series-26-the-big-clean-up-and-our-real-names": {
@@ -6464,7 +6493,8 @@
       "via": "Runway",
       "prompt": "Use the first three reference pictures only for their style: a light, airy hand-drawn illustration on white paper, lots of unpainted white paper left around and inside the scene, soft pale transparent watercolor washes (pale blue, pale indigo, peach, light orange, cream), a light bright sky or none, delicate thin pen-and-ink linework of varying weight with some broken lines, gentle muted pastel colour, a few small touches of stronger colour only on the characters and one lamp. No dark night, no heavy saturated shadows, no photographic detail, no digital smoothness. Absolutely not a cartoon: no big eyes, no cel shading, no flat vector fills, no glossy gradients, no clothes on the animals. Birds are small, drawn naturalistically with a few ink strokes. No people, no text, no letters, no numbers, no logos, no watermark. Hand-drawn ink and watercolor.\nThe last reference picture shows the place to keep (the same small snowy railway yard, the same station with lit windows, the same wooden footbridge, the same hills). Draw it on a clear pale winter morning after a tidy-up: beside the tracks, one long open wooden goods shed where identical small wooden crates stand in a single neat row on one shelf; a small handcart carries a heap of old mismatched crates away towards a little shed at the far edge of the yard; a broom leans against the goods shed. On the railing of the footbridge sits a small owl with soft violet-grey feathers and two ear tufts, a rolled paper plan of the yard beside it; on top of a freshly painted, completely blank wooden sign board stands a small blue-grey rock pigeon. Exactly two birds. Snow left as white paper.",
       "size": "1920×1088",
-      "note": "Chapter 26 of the image series (cover): the yard of chapters 23 to 25 after a tidy-up, a row of identical crates in the goods shed, a handcart taking old crates away, the owl on the footbridge and the pigeon on a blank sign board. Take 1 of 2, picked after looking at all of them in full size. take 1: Runway task 89547665-c1ff-4e14-b93a-ff8384d8edc1, 9 credits; take 2: Runway task cd9c8ee6-fdd2-4046-8585-759bcf2c9939, 9 credits. Made outside a Sovkora Studio run; no person, no text, no logo."
+      "note": "Chapter 26 of the image series (cover): the yard of chapters 23 to 25 after a tidy-up, a row of identical crates in the goods shed, a handcart taking old crates away, the owl on the footbridge and the pigeon on a blank sign board. Take 1 of 2, picked after looking at all of them in full size. take 1: Runway, 9 credits; take 2: Runway, 9 credits. Made outside a Sovkora Studio run; no person, no text, no logo.",
+      "source": "Runway task 89547665-c1ff-4e14-b93a-ff8384d8edc1; Runway task cd9c8ee6-fdd2-4046-8585-759bcf2c9939"
     },
     "renditions": {
       "avif": [
@@ -6531,7 +6561,8 @@
       "via": "Runway",
       "prompt": "Use the first three reference pictures only for their style: a light, airy hand-drawn illustration on white paper, lots of unpainted white paper left around and inside the scene, soft pale transparent watercolor washes (pale blue, pale indigo, peach, light orange, cream), a light bright sky or none, delicate thin pen-and-ink linework of varying weight with some broken lines, gentle muted pastel colour, a few small touches of stronger colour only on the characters and one lamp. No dark night, no heavy saturated shadows, no photographic detail, no digital smoothness. Absolutely not a cartoon: no big eyes, no cel shading, no flat vector fills, no glossy gradients, no clothes on the animals. Birds are small, drawn naturalistically with a few ink strokes. No people, no text, no letters, no numbers, no logos, no watermark. Hand-drawn ink and watercolor.\nThe last reference picture shows the character and the place to keep (the same small orange-brown kestrel, the same snowy yard and station). Draw the inside of the small station master's office at the edge of that yard on a pale winter morning: on a plain wooden desk, one single open notebook with a pen beside it, its pages blank; from the notebook a few thin threads run out through the open window to the lamps of the yard, the signal lever and the points, as if one notebook lit them all. Outside the window, the small kestrel perched on a lamp post looks in. One bird only. Snow left as white paper.",
       "size": "1920×1088",
-      "note": "Chapter 26, section « Une seule config » : one notebook on the station master's desk, its threads running to the lamps, the signal and the points of the yard; the kestrel of chapter 25 on a lamp post. Take 2 of 2, picked after looking at all of them in full size. take 1: Runway task abdcc982-fba7-41f6-bbb2-42e31321af1d, 9 credits; take 2: Runway task a24b48fc-32ee-4425-afcb-9f62520116b3, 9 credits. Made outside a Sovkora Studio run; no person, no text, no logo."
+      "note": "Chapter 26, section « Une seule config » : one notebook on the station master's desk, its threads running to the lamps, the signal and the points of the yard; the kestrel of chapter 25 on a lamp post. Take 2 of 2, picked after looking at all of them in full size. take 1: Runway, 9 credits; take 2: Runway, 9 credits. Made outside a Sovkora Studio run; no person, no text, no logo.",
+      "source": "Runway task abdcc982-fba7-41f6-bbb2-42e31321af1d; Runway task a24b48fc-32ee-4425-afcb-9f62520116b3"
     }
   },
   "chapter-26-new-signs": {
@@ -6560,7 +6591,8 @@
       "via": "Runway",
       "prompt": "Use the first three reference pictures only for their style: a light, airy hand-drawn illustration on white paper, lots of unpainted white paper left around and inside the scene, soft pale transparent watercolor washes (pale blue, pale indigo, peach, light orange, cream), a light bright sky or none, delicate thin pen-and-ink linework of varying weight with some broken lines, gentle muted pastel colour, a few small touches of stronger colour only on the characters and one lamp. No dark night, no heavy saturated shadows, no photographic detail, no digital smoothness. Absolutely not a cartoon: no big eyes, no cel shading, no flat vector fills, no glossy gradients, no clothes on the animals. Birds are small, drawn naturalistically with a few ink strokes. No people, no text, no letters, no numbers, no logos, no watermark. Hand-drawn ink and watercolor.\nThe last reference picture shows the place and the pigeon to keep (the same small snowy station, the same small blue-grey rock pigeon). Draw the platform of that station on a pale winter morning: the small pigeon, perched on the top of a short wooden ladder, paints a long wooden station sign board in a fresh pale colour with a small brush held in its beak; the sign board is completely blank. Beside the ladder, a few old weathered sign boards lean against the station wall, also completely blank, waiting to be taken away. One bird only. Snow left as white paper.",
       "size": "1920×1088",
-      "note": "Chapter 26, section « Nos vrais noms » : the pigeon on a ladder repaints the station's sign board, old blank boards waiting beside it. Take 2 of 2, picked after looking at all of them in full size. take 1: Runway task 6597e552-144e-4b21-992c-91f2c5c4ce23, 9 credits; take 2: Runway task 19f53fed-132a-4fc1-8eae-8b0a12da86e5, 9 credits. Made outside a Sovkora Studio run; no person, no text, no logo."
+      "note": "Chapter 26, section « Nos vrais noms » : the pigeon on a ladder repaints the station's sign board, old blank boards waiting beside it. Take 2 of 2, picked after looking at all of them in full size. take 1: Runway, 9 credits; take 2: Runway, 9 credits. Made outside a Sovkora Studio run; no person, no text, no logo.",
+      "source": "Runway task 6597e552-144e-4b21-992c-91f2c5c4ce23; Runway task 19f53fed-132a-4fc1-8eae-8b0a12da86e5"
     }
   },
   "agents-under-a-coordinator": {
@@ -6744,7 +6776,8 @@
       "via": "Runway",
       "prompt": "Use the first two reference pictures only for their style: a light, airy hand-drawn illustration on white paper, lots of unpainted white paper left around and inside the scene, soft pale transparent watercolor washes (pale blue, pale indigo, peach, light orange, cream), a light bright sky or none, delicate thin pen-and-ink linework of varying weight with some broken lines, gentle muted pastel colour, a few small touches of stronger colour only on the characters and one lamp. No dark night, no heavy saturated shadows, no photographic detail, no digital smoothness. Absolutely not a cartoon: no big eyes, no cel shading, no flat vector fills, no glossy gradients, no clothes on the animals. Birds are small, drawn naturalistically with a few ink strokes. No people, no text, no letters, no numbers, no logos, no watermark. Hand-drawn ink and watercolor.\nThe last reference picture shows the place to keep (the same small snowy railway yard, the same station with lit windows, the same wooden footbridge, the same hills). Draw it on a clear pale winter morning, at the departure: on the main track, a short row of identical small wooden wagons waits in a straight line in front of a simple wooden gantry that spans the track, like a checkpoint; each wagon carries the same small lantern, all lit with the same warm light. The yard is calm and orderly, snow left as white paper. On the railing of the footbridge sits a small owl with soft violet-grey feathers and two ear tufts, looking down at the wagons, a small paper list held under one foot; on top of a plain blank wooden sign board stands a small blue-grey rock pigeon. Exactly two birds. No people, no text, no letters, no numbers.",
       "size": "1920×1088",
-      "note": "Chapter 27 of the image series (cover): the yard of chapters 23 to 26 at the departure, a row of identical wagons under a wooden checking gantry, each with the same lit lantern, the owl on the footbridge with a small list and the pigeon on a blank sign board. Take 1 of 1, looked at in full size before use. take 1: Runway task 133a5009-4d14-44fc-a895-b0fcb53caeb7, 8 credits. Made outside a Sovkora Studio run; no person, no text, no logo."
+      "note": "Chapter 27 of the image series (cover): the yard of chapters 23 to 26 at the departure, a row of identical wagons under a wooden checking gantry, each with the same lit lantern, the owl on the footbridge with a small list and the pigeon on a blank sign board. Take 1 of 1, looked at in full size before use. take 1: Runway, 8 credits. Made outside a Sovkora Studio run; no person, no text, no logo.",
+      "source": "Runway task 133a5009-4d14-44fc-a895-b0fcb53caeb7"
     },
     "renditions": {
       "avif": [
@@ -6814,7 +6847,7 @@
       "size": "1280×720",
       "seconds": 28,
       "costUsd": 0,
-      "note": "Chapter 28 of the image series (cover): the picture drawn for this text when it was first published as a post, kept as the chapter's own cover. Made with the media worker's engine on the Mac, outside an Orazaka Studio run: there is no run id. Three seeds were made (3303, 1207, 4116); 4116 was kept after a review at full size (1207 drew two pigeons, 3303 crowded the counter against the workshops). No person, no text, no logo.",
+      "note": "Chapter 28 of the image series (cover): the picture drawn for this text when it was first published as a post, kept as the chapter's own cover. Made with the media worker's engine on the Mac, outside a Sovkora Studio run: there is no run id. Three seeds were made (3303, 1207, 4116); 4116 was kept after a review at full size (1207 drew two pigeons, 3303 crowded the counter against the workshops). No person, no text, no logo.",
       "via": "local"
     },
     "renditions": {
@@ -6885,7 +6918,7 @@
       "seed": "2933",
       "size": "1280×720",
       "costUsd": 0,
-      "note": "Chapter 29 of the image series (cover): the machine room of the agent teams, small separate desks that meet only at one open ledger, the owl reading it. Made with the media worker's engine on the Mac, outside an Orazaka Studio run: there is no run id. Three seeds were made (2901, 2917, 2933); 2933 was kept after a review at full size (2901 drew scribbles that read as writing on the ledger, 2917 crossed the tubes and drew a stern owl). It draws three desks where the prompt asked for five. No person, no text, no logo."
+      "note": "Chapter 29 of the image series (cover): the machine room of the agent teams, small separate desks that meet only at one open ledger, the owl reading it. Made with the media worker's engine on the Mac, outside a Sovkora Studio run: there is no run id. Three seeds were made (2901, 2917, 2933); 2933 was kept after a review at full size (2901 drew scribbles that read as writing on the ledger, 2917 crossed the tubes and drew a stern owl). It draws three desks where the prompt asked for five. No person, no text, no logo."
     },
     "renditions": {
       "avif": [
@@ -7698,7 +7731,8 @@
       "via": "ElevenLabs",
       "prompt": "Editorial illustration for the top of a blog article. Use the two reference images only for their drawing technique, paper and palette; make a new scene, do not copy their composition or their birds.\n\nScene: a small railway station on a pale winter morning, light snow. In the left foreground, on the edge of the wooden station platform, stands a Eurasian hoopoe (Upupa epops), the main character: fan crest of cinnamon feathers with black tips half raised, long thin slightly curved black bill, soft cinnamon-peach head and breast, wings and tail boldly barred black and white, short grey legs. It is seen in three-quarter profile, upright and attentive, looking up to the right. It is the largest and most finished element, about a third of the image height. In the middle distance on the right, a small raised wooden signal box with wide panes stands above two railway tracks; through its open window an African grey parrot (soft light-grey scalloped plumage, black beak, pale yellow eye, bright red tail) perches beside a row of signal levers and a small lit brass lantern, looking down towards the hoopoe. The rails run between them; far away, the faint outline of a small train. The two birds clearly look at each other across the tracks.\n\nStyle: a light, airy hand-drawn illustration on white paper, lots of unpainted white paper left around and inside the scene, soft pale transparent watercolor washes (pale blue, pale indigo, peach, light orange, cream), delicate thin pen-and-ink linework of varying weight with some broken lines, gentle muted pastel colour, a few small touches of stronger colour only on the two birds and the lantern. The edges fade into white paper.\n\nConstraints: exactly two birds. No dark night, no heavy saturated shadows, no photographic detail, no digital smoothness. Not a cartoon: no big eyes, no cel shading, no flat vector fills, no clothes on the animals; birds drawn naturalistically with a few ink strokes. No people, no text, no letters, no numbers, no logos, no watermark.",
       "size": "1920×1088",
-      "note": "Hand-drawn ink and watercolor on white paper: Henri, the hoopoe, on the station platform, and Mouloud, the grey parrot, in the signal box. No text, no logo; looked at in full size and accepted by the founder before use. ElevenLabs generation GRGqqjEvdWlPcbpdGIFl."
+      "note": "Hand-drawn ink and watercolor on white paper: Henri, the hoopoe, on the station platform, and Mouloud, the grey parrot, in the signal box. No text, no logo; looked at in full size and accepted by the founder before use. Made with ElevenLabs.",
+      "source": "ElevenLabs generation GRGqqjEvdWlPcbpdGIFl"
     },
     "renditions": {
       "avif": [

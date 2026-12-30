@@ -129,5 +129,5 @@ test("a figure of words has its caption under it and no number", async () => {
   );
   const [figure] = page.tags("figure");
   assert.equal(page.text(figure).trim(), "MineabTheirscTwo sides");
-  assert.match(readFileSync("app/globals.css", "utf8"), /:not\(\.kz-code, \.bl-frame\) > figcaption::before/);
+  assert.doesNotMatch(readFileSync("app/globals.css", "utf8"), /figcaption::before/);
 });

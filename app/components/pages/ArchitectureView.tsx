@@ -43,7 +43,7 @@ export function ArchitectureView({
 }: Readonly<{ view: string; label: string; description?: string; locale: Locale; labels: Labels }>) {
   const view = viewFor(id, locale);
   return (
-    <div className="bl-arch" data-reveal="soft" data-wide={view.bounds.width > 1000 ? "true" : undefined}>
+    <div className="bl-arch" data-wide={view.bounds.width > 1000 ? "true" : undefined}>
       <ArchitectureDiagram
         view={view}
         title={label}

@@ -60,6 +60,11 @@
   `<Rails label><Rail name state station wagons/><Beat>…</Beat></Rails>`, `<Steps><Step title>…</Step></Steps>`,
   `<Numbers><Num value label hint/></Numbers>` (only figures the text already gives), `<Note>` and `<CodeTabs><Tab label>` + a fenced block.
   A block with a `label` is a figure in `FigureFrame`: what it shows, then its caption, with no number. `tests/text-figures.test.mjs` refuses a lost word.
+  A picture, a clip, a chart (with its values in a table under it), a drawn screen (`<Sketch>`: a spec of `content/sketches/`, drawn by
+  `SketchView` in straight strokes, its legend a numbered list) and the four figures a reader operates (`Train`, `TeamBoard`,
+  `CockpitTour`, `C4Zoom`) sit in the same frame. An operated figure moves only when asked, says its state in an `<output>` and has its
+  text version; its words are in `messages/`, in both languages. `tests/browser/figures.test.mjs` opens every chapter and basic at two
+  widths in both themes with axe, and drives those figures from the keyboard.
 - From page to page (krizaka-internal#8359): `RoutePageTransition`, once in `SiteRoot`, fades the content in opacity only; the other
   language is another document, which the browser cross-fades (`@view-transition`). A list opens an article through `ArticleLink`
   and the article's h1 is an `ArticleTitle`: the clicked title goes to its page. Both are named from the whole address, so the two
@@ -83,7 +88,7 @@
   the sizes, a blur placeholder and the **provenance** of the result (model, prompt, seed, machine, time, cost, Sovkora run
   id). A post uses `<Figure id alt caption?/>` (responsive `srcset`, blur-up, size reserved, lazy), `<Clip id alt
 caption?/>` (a light native player: muted loop while on screen, poster first, controls, never autostarts under
-  `prefers-reduced-motion`) and `<Row>`; both show « How this was made » from the entry. Entries are produced, not typed:
+  `prefers-reduced-motion`) and `<Row>`; both show « How this was made » from the entry, without its run id or its studio. Entries are produced, not typed:
   the Sovkora results come from `sovkora-web` (`gallery.ts`, `gallery-clips.ts`, `model-compare.ts`) and `sovkora`
   `docs/measurements/runs.json`; a result made outside a Sovkora run says so in `made.note`. `npm run lint` fails on an
   unknown id, an image without size or blur, a URL off the blog's CDN prefix, or a cover/clip mix-up. Never hot-link an
