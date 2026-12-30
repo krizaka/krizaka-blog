@@ -21,7 +21,7 @@ const hrefs = (html, rel) =>
     .tags("a", (a) => a.attribs.rel === rel)
     .map((a) => a.attribs.href);
 
-test("the end of a chapter is the pager, the books and the form", async () => {
+test("the end of a chapter is the signature, the pager, the books and the form", async () => {
   for (const locale of LOCALES) {
     const chapters = chaptersOf(locale);
     const d = messages(locale).downloads;
@@ -41,7 +41,15 @@ test("the end of a chapter is the pager, the books and the form", async () => {
       [d.takeChapter, d.takeStory].flatMap((book) => [`${book}, EPUB`, `${book}, PDF`]),
     );
     assert.equal(page.tags("form").length, 1);
-    assert.equal(page.tags("aside").length, 0, "no signature");
+    const [sign, ...others] = page.tags("aside");
+    assert.equal(others.length, 0);
+    assert.equal(
+      page.text(sign).replaceAll("&#x27;", "'"),
+      messages(locale).chapter.signature.quote,
+      "his line, and no other name",
+    );
+    assert.deepEqual(page.tags("svg", (el) => el.attribs["aria-label"] === "Wu-sama").length, 1, "signed Wu-sama");
+    assert.ok(html.indexOf("<aside") < html.indexOf("<nav"), "right after the text");
     assert.doesNotMatch(html, /linkedin|reddit|ycombinator|mailto:/i, "no share row");
   }
 });
@@ -64,6 +72,7 @@ test("a basic is read in the same template", async () => {
         basic.slug,
       );
       const page = readHtml(html);
+      assert.equal(page.tags("aside").length, 0, "a basic is not signed");
       assert.deepEqual(
         page.tags("a", (a) => "download" in a.attribs).map((a) => page.text(a)),
         ["EPUB", "PDF"],

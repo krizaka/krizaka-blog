@@ -65,7 +65,12 @@
     "toStory": "Back to the story",
     "previous": "Previous",
     "nextLabel": "Next",
-    "nav": "The chapters"
+    "nav": "The chapters",
+    "signature": {
+      "label": "The author's signature",
+      "quote": "We lay our bricks in blue ink, and time does the signing.",
+      "name": "Wu-sama"
+    }
   },
   "tags": {
     "none": "No post on this subject yet.",

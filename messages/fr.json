@@ -65,7 +65,12 @@
     "toStory": "Retour à l’histoire",
     "previous": "Précédent",
     "nextLabel": "Suivant",
-    "nav": "Les chapitres"
+    "nav": "Les chapitres",
+    "signature": {
+      "label": "La signature de l'auteur",
+      "quote": "On pose nos briques à l'encre bleue, et c'est le temps qui signe.",
+      "name": "Wu-sama"
+    }
   },
   "tags": {
     "none": "Aucun billet sur ce sujet pour l'instant.",
