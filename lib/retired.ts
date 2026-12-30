@@ -3,6 +3,7 @@
    - `series:<id>`: a retired series, `/series/<id>/`, moves to the story (the home) or to the shelf;
    - `page:<path>`: a removed page (krizaka-blog#123, the blog is one page): `/story/`, `/series/`, `/tags/` and each topic,
      `/search/`, `/saved/`, `/feed/`, `/posts/` move to the story (the home), or to the chapter or shelf post that absorbed them.
+     `page:/story/<old>/` is a chapter whose slug moved: the chapter keeps its first address as its identifier (krizaka-internal#8578).
    Each stub is a 0-second meta refresh and a canonical, noindex, with a visible link (app/components/pages/RetiredPost.tsx): the
    permanent move a static host can give. A live page never has a stub at its own address (tests/retired-stubs.test.mjs). */
 import redirects from "./redirects.json" with { type: "json" };
