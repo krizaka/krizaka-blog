@@ -35,7 +35,7 @@ export function TeamBoard({ board, labels, label }: Readonly<{ board: Row[]; lab
         </Button>
         <output className="block min-h-6">{shown && labels.revealed}</output>
       </div>
-      <ProseTable label={caption} flush>
+      <ProseTable label={caption} flush stacked>
         <thead>
           <tr>
             {(["team", "lane", "ticket", "claim"] as const).map((column) => (

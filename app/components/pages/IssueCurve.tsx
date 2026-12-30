@@ -58,7 +58,7 @@ export function IssueCurve({ dates, locale }: Readonly<{ dates?: string; locale:
       </FigureFrame>
       {picked.length > 0 && (
         <FigureFrame caption={t.tableCaption} bare>
-          <ProseTable label={t.tableCaption}>
+          <ProseTable label={t.tableCaption} stacked>
             <thead>
               <tr>
                 <th scope="col">{t.day}</th>

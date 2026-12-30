@@ -68,7 +68,7 @@ export function Bars({
           labels={labels}
         />
       </div>
-      <ProseTable label={label} flush>
+      <ProseTable label={label} flush stacked={spec.length > 1}>
         <thead>
           <tr>
             <th scope="col">{t.bars.category}</th>
