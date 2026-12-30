@@ -23,8 +23,8 @@ timed() {
 
 echo "::group::Closed means closed"
 grep -q "Disallow: /$" out/robots.txt
-grep -q 'name="robots" content="noindex' out/index.html
-[[ -f out/index.html && -f out/fr/index.html && -f out/feed.xml && -f out/fr/atom.xml && -f out/llms.txt && -f out/sitemap.xml && -f out/admin/index.html && -f out/admin/config.yml ]]
+for p in out/index.html out/en/index.html; do grep -q 'name="robots" content="noindex' "$p"; done
+[[ -f out/index.html && -f out/en/index.html && -f out/fr/index.html && -f out/feed.xml && -f out/fr/atom.xml && -f out/llms.txt && -f out/sitemap.xml && -f out/admin/index.html && -f out/admin/config.yml ]]
 echo "$ENDGROUP"
 
 echo "::group::Build, open, with the drafts"
@@ -95,20 +95,20 @@ echo "::group::The feeds are pure XML a reader accepts (no XSLT); the old /feed/
 for f in out/feed.xml out/fr/feed.xml out/atom.xml out/fr/atom.xml; do python3 -c "import sys, xml.dom.minidom as m; m.parse(sys.argv[1])" "$f"; done
 ! grep -q 'xml-stylesheet' out/feed.xml out/fr/feed.xml out/atom.xml out/fr/atom.xml
 [[ ! -e out/feed.xsl ]]
-grep -q 'http-equiv="refresh" content="0; url=/"' out/feed/index.html
+grep -q 'http-equiv="refresh" content="0; url=/en/"' out/feed/index.html
 grep -q 'http-equiv="refresh" content="0; url=/fr/"' out/fr/feed/index.html
-for p in out/index.html out/fr/index.html; do grep -q 'id="subscribe"' "$p"; done
-grep -q 'href="#subscribe"' out/basics/understanding-ai-before-you-start/index.html
-grep -q 'id="subscribe"' out/basics/understanding-ai-before-you-start/index.html
+for p in out/en/index.html out/fr/index.html; do grep -q 'id="subscribe"' "$p"; done
+grep -q 'href="#subscribe"' out/en/basics/understanding-ai-before-you-start/index.html
+grep -q 'id="subscribe"' out/en/basics/understanding-ai-before-you-start/index.html
 echo "$ENDGROUP"
 
 echo "::group::Open Graph images, feeds listing, retired addresses"
 [[ -f out/og/understanding-ai-before-you-start.png && -f out/fr/og/understanding-ai-before-you-start.png ]]
-grep -q "/story/what-a-gpu-costs/" out/feed.xml && grep -q "/fr/story/what-a-gpu-costs/" out/fr/atom.xml
-grep -q 'http-equiv="refresh" content="0; url=/story/what-a-gpu-costs/"' out/posts/what-image-and-video-generation-costs/index.html
+grep -q "/en/story/what-a-gpu-costs/" out/feed.xml && grep -q "/fr/story/what-a-gpu-costs/" out/fr/atom.xml
+grep -q 'http-equiv="refresh" content="0; url=/en/story/what-a-gpu-costs/"' out/posts/what-image-and-video-generation-costs/index.html
 for p in story series tags search saved feed posts; do
-  grep -q 'http-equiv="refresh" content="0; url=/"' "out/$p/index.html"
+  grep -q 'http-equiv="refresh" content="0; url=/en/"' "out/$p/index.html"
   grep -q 'http-equiv="refresh" content="0; url=/fr/"' "out/fr/$p/index.html"
 done
-grep -q 'http-equiv="refresh" content="0; url=/story/what-a-gpu-costs/"' out/tags/costs/index.html
+grep -q 'http-equiv="refresh" content="0; url=/en/story/what-a-gpu-costs/"' out/tags/costs/index.html
 echo "$ENDGROUP"

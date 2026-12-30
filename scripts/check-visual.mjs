@@ -84,7 +84,7 @@ async function take(browser, base, { slug, part, theme, width }) {
   await context.addInitScript((t) => localStorage.setItem("kz-theme", t), theme);
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
-  await page.goto(`${base}/basics/${slug}/`, { waitUntil: "load" });
+  await page.goto(`${base}/en/basics/${slug}/`, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   const box = async (sel) => {
     const el = page.locator(sel).first();

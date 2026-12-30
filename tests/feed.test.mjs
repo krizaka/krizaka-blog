@@ -23,20 +23,13 @@ test("the feeds carry no XSLT stylesheet and the stylesheet is gone", () => {
 test("/feed.xml stays the raw feed in both languages", () => {
   assert.match(read("app/(en)/feed.xml/route.ts"), /application\/rss\+xml/);
   assert.match(read("app/fr/feed.xml/route.ts"), /application\/rss\+xml/);
-  assert.match(
-    read("lib/seo.ts"),
-    /"application\/rss\+xml": `\$\{SITE_URL\}\$\{locale === "en" \? "" : "\/fr"\}\/feed\.xml`/,
-  );
+  assert.match(read("lib/seo.ts"), /"application\/rss\+xml": `\$\{SITE_URL\}\$\{filePrefix\(locale\)\}\/feed\.xml`/);
 });
 
-test("the feed page is gone: /feed/ is a stub to the story in both languages, and nothing renders it", () => {
-  for (const [f, l] of [
-    ["app/(en)/feed/page.tsx", "en"],
-    ["app/fr/feed/page.tsx", "fr"],
-  ]) {
-    assert.match(read(f), /pageKey\("\/feed\/"\)/, f);
-    assert.match(read(f), new RegExp(`<RetiredPost locale="${l}"`), f);
-  }
+test("the feed page is gone: /feed/ is a retired address in both languages, and nothing renders it", () => {
+  assert.deepEqual(JSON.parse(read("lib/redirects.json"))["page:/feed/"], { en: "/en/", fr: "/fr/" });
+  for (const f of ["app/(en)/feed/page.tsx", "app/(en)/en/feed/page.tsx", "app/fr/feed/page.tsx"])
+    assert.equal(existsSync(new URL(`../${f}`, import.meta.url)), false, f);
   assert.equal(existsSync(new URL("../app/components/feed/FeedPage.tsx", import.meta.url)), false);
   assert.doesNotMatch(read("app/sitemap.ts"), /"\/feed"/);
   for (const l of ["en", "fr"])
@@ -93,7 +86,7 @@ test("JSON Feed 1.1: both languages, the same entries as the RSS, each with its 
   }
   const feeds = read("lib/feeds.ts");
   assert.match(feeds, /https:\/\/jsonfeed\.org\/version\/1\.1/);
-  assert.match(feeds, /feed_url: `\$\{SITE_URL\}\$\{prefix\(locale\)\}\/feed\.json`/);
+  assert.match(feeds, /feed_url: `\$\{SITE_URL\}\$\{filePrefix\(locale\)\}\/feed\.json`/);
   assert.match(read("lib/seo.ts"), /"application\/feed\+json"/);
 });
 
@@ -123,22 +116,44 @@ async function loadFeeds() {
   return import(pathToFileURL(outfile).href);
 }
 
+test("an English entry has its new address and its old identifier", async () => {
+  const { atom, feedEntriesOf, jsonFeed, rss } = await loadFeeds();
+  const site = "https://blog.krizaka.com";
+  for (const [locale, oldPrefix] of [
+    ["en", ""],
+    ["fr", "/fr"],
+  ]) {
+    const entries = feedEntriesOf(locale);
+    assert.ok(entries.length > 40, locale);
+    const xml = rss(locale, entries);
+    const feed = atom(locale, entries);
+    const items = new Map(JSON.parse(jsonFeed(locale, entries)).items.map((i) => [i.id, i.url]));
+    for (const { item, path } of entries) {
+      if (Object.values(RENAMED).includes(item.slug)) continue; // the next test
+      const url = `${site}/${locale}${path}/`;
+      const id = `${site}${oldPrefix}${path}/`;
+      assert.ok(xml.includes(`<link>${url}</link>\n      <guid isPermaLink="false">${id}</guid>`), `RSS ${path}`);
+      assert.ok(feed.includes(`<link href="${url}"/>\n    <id>${id}</id>`), `Atom ${path}`);
+      assert.equal(items.get(id), url, `JSON Feed ${path}`);
+    }
+    assert.ok(feed.includes(`\n  <id>${site}${oldPrefix}/</id>`), "the feed itself keeps its identifier");
+  }
+});
+
 test("a renamed chapter keeps its identifier in the feeds", async () => {
   const { atom, feedEntriesOf, jsonFeed, rss } = await loadFeeds();
+  const site = "https://blog.krizaka.com";
   for (const locale of ["en", "fr"]) {
     const entries = feedEntriesOf(locale);
     const xml = rss(locale, entries);
     const feed = atom(locale, entries);
     const items = new Map(JSON.parse(jsonFeed(locale, entries)).items.map((i) => [i.id, i.url]));
-    const address = (slug) => `https://blog.krizaka.com${locale === "fr" ? "/fr" : ""}/story/${slug}/`;
     for (const [old, now] of Object.entries(RENAMED)) {
-      const [id, url] = [address(old), address(now)];
+      const id = `${site}${locale === "fr" ? "/fr" : ""}/story/${old}/`;
+      const url = `${site}/${locale}/story/${now}/`;
       assert.ok(xml.includes(`<link>${url}</link>\n      <guid isPermaLink="false">${id}</guid>`), `RSS ${url}`);
       assert.ok(feed.includes(`<link href="${url}"/>\n    <id>${id}</id>`), `Atom ${url}`);
       assert.equal(items.get(id), url, `JSON Feed ${url}`);
     }
-    const other = address("why-krizaka");
-    assert.ok(xml.includes(`<guid isPermaLink="true">${other}</guid>`), "a chapter that never moved is as it was");
-    assert.equal(items.get(other), other);
   }
 });

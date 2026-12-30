@@ -24,13 +24,20 @@ test("a page that reports no LCP fails: a blind check is not a pass", () => {
 });
 
 test("the pages measured are the home in both languages, then a post and a chapter of each", () => {
-  assert.deepEqual(pagesToMeasure(), ["/", "/fr/"]);
+  assert.deepEqual(pagesToMeasure(), ["/en/", "/fr/"]);
   const out = mkdtempSync(join(tmpdir(), "vitals-"));
-  for (const dir of ["basics/a", "story/b", "fr/basics/c", "fr/story/d"]) {
+  for (const dir of ["en/basics/a", "en/story/b", "fr/basics/c", "fr/story/d"]) {
     mkdirSync(join(out, dir), { recursive: true });
     writeFileSync(join(out, dir, "index.html"), "");
   }
-  assert.deepEqual(pagesToMeasure(out), ["/", "/fr/", "/basics/a/", "/story/b/", "/fr/basics/c/", "/fr/story/d/"]);
+  assert.deepEqual(pagesToMeasure(out), [
+    "/en/",
+    "/fr/",
+    "/en/basics/a/",
+    "/en/story/b/",
+    "/fr/basics/c/",
+    "/fr/story/d/",
+  ]);
 });
 
 /* krizaka-internal#3206: every retired post got a stub under /basics/, and the first one (accounts-and-keys-…) was measured: a stub
@@ -39,14 +46,14 @@ test("a stub (0-second refresh) is never the page measured: the first real post 
   const out = mkdtempSync(join(tmpdir(), "vitals-"));
   const stub = '<html><head><meta http-equiv="refresh" content="0; url=/story/x/"/></head><body></body></html>';
   for (const [dir, html] of [
-    ["basics/a-stub", stub],
-    ["basics/b-post", "<h1>Post</h1>"],
-    ["story/c", ""],
+    ["en/basics/a-stub", stub],
+    ["en/basics/b-post", "<h1>Post</h1>"],
+    ["en/story/c", ""],
   ]) {
     mkdirSync(join(out, dir), { recursive: true });
     writeFileSync(join(out, dir, "index.html"), html);
   }
-  assert.deepEqual(pagesToMeasure(out), ["/", "/fr/", "/basics/b-post/", "/story/c/"]);
+  assert.deepEqual(pagesToMeasure(out), ["/en/", "/fr/", "/en/basics/b-post/", "/en/story/c/"]);
 });
 
 test("CI runs the check after the layout check, in the same browser install", () => {

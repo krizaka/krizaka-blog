@@ -10,7 +10,7 @@ import { collectionJsonLd } from "@/lib/seo";
 import { BasicsPath } from "./BasicsPath";
 import { seriesLead, seriesName } from "./series-label";
 
-/* « Les bases »: the shelf of standalone posts that teach, at /basics/ (EN) and /fr/basics/ (FR). Its words are the series' name and lead. */
+/* « Les bases »: the shelf of standalone posts that teach, at /en/basics/ (EN) and /fr/basics/ (FR). Its words are the series' name and lead. */
 export function BasicsPage({ locale }: Readonly<{ locale: Locale }>) {
   const t = getDictionary(locale);
   const posts = postsOf(locale);

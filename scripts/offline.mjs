@@ -55,10 +55,10 @@ function withStyleAssets(out, assets) {
   return assets;
 }
 
-/** A chapter's entry: its URL, title and every file the reader needs to read it with no network. `former`: its addresses of before, for
-    a chapter whose slug moved. */
+/** A chapter's entry: its URL, title and every file the reader needs to read it with no network. `former`: its addresses under a slug it
+    had before. */
 export function chapterEntry(out, c) {
-  const address = (slug) => `${c.locale === "fr" ? "/fr" : ""}/story/${slug}/`;
+  const address = (slug) => `/${c.locale}/story/${slug}/`;
   const url = address(c.slug);
   const former = formerSlugs(REDIRECTS, c.slug).map(address);
   const html = readFileSync(join(out, url, "index.html"), "utf8");
@@ -91,7 +91,7 @@ export function buildManifest(out, chapters) {
 export function shellEntries(out, manifestJson) {
   const entries = [{ url: "/offline-manifest.json", revision: sha(manifestJson).slice(0, 12) }];
   const files = new Set();
-  for (const url of ["/offline/", "/fr/offline/"]) {
+  for (const url of ["/en/offline/", "/fr/offline/"]) {
     const html = readFileSync(join(out, url, "index.html"), "utf8");
     entries.push({ url, revision: sha(html).slice(0, 12) });
     for (const f of withStyleAssets(out, new Set(pageAssets(html)))) if (f.startsWith("/")) files.add(f);

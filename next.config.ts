@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 /* A static site: `next build` writes out/ (HTML, CSS, JS, feeds, Open Graph images), served as is — no server, no function.
    Every page has its own directory (`/posts/x/index.html`), so any static host answers `/posts/x/` and `/posts/x`.
-   English is at the root, French under /fr/. */
+   English is under /en/, French under /fr/. */
 const nextConfig: NextConfig = {
   output: "export",
   // The private preview build (scripts/build.mjs) lives under /preview/<token>.

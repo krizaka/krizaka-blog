@@ -5,21 +5,26 @@
 
 ## 1. What this repo is
 
-- A **Next.js static export** (`output: "export"`, `out/`), English at the root, French under `/fr/`. No server, no
+- A **Next.js static export** (`output: "export"`, `out/`), English under `/en/`, French under `/fr/`. No server, no
   database; the only functions are the editor's sign-in and the newsletter (`functions/`). Hosting: DigitalOcean App Platform static site
   (free tier, `.do/app.yaml`), DNS Porkbun. **Monthly cost: $0** — add no paid resource without Oussama's written decision.
 - **The spec file is the live spec**: `.do/app.yaml` is applied with `krizaka-deploy deploy --apply` and checked read-only with `krizaka-deploy drift --config <config>` (krizaka/.github; context `default`) — it must report no difference. Public values (the captcha site key) are committed; secret keys never are. The renamed posts keep real 308s as ingress rules (max 10 per app, `krizaka-deploy routes`).
 - Pages are the `@krizaka/ui` page blocks (`Page`, `PageHero`, `Section`, `CardGrid`, `LinkCard`…), tokens through
   `@krizaka/tailwind`, faces `@krizaka/fonts` (`next/font/local`), motion `MotionObserver`. **Dark and light are both
   first-class**; check every view in both. No hard-coded colours (`var(--kz-*)`), no page-local button class.
-- **The blog is one page: the story** (krizaka-blog#123, the CTO's UX decision). The home (EN `/`, FR `/fr/`) is the title and
+- **The blog is one page: the story** (krizaka-blog#123, the CTO's UX decision). The home (`/en/`, `/fr/`) is the title and
   one sentence in Oussama's voice (these are his notes from building Krizaka), his byline, **Featured** (one card: the latest
   chapter), then **every chapter, newest first** (founder, 2026-10-24; number, title, what I faced → what we built, the period; the latest
   marked « New » — a timeline, never a feed; `lib/home.ts`), then « The basics » as quiet links, the newsletter line, the footer.
-  Each chapter keeps its page (`/story/<slug>/`), each basic its `/basics/<slug>/`; À propos and `/newsletter/` stay.
+  Each chapter keeps its page (`/<lang>/story/<slug>/`), each basic its `/<lang>/basics/<slug>/`; À propos and `/<lang>/newsletter/` stay.
+- **Addresses** (krizaka-internal#8118): the pages are under `/en/` and `/fr/` (`localizedPath`, `lib/locale.ts`). English was at the root
+  before: feeds, mails, books and other sites hold those addresses for good. `scripts/write-stubs.mjs` (postbuild) writes a small file at
+  each of them, read from the export: it keeps the reader's `?…` and `#…`. `/` opens the reader's language; `x-default` is `/en/…`. The
+  feeds, `og/`, the sitemap, `llms.txt`, `sw.js`, `audits/` and `admin/` stay at the root. A feed entry's identifier and an English book's
+  `identifier` stay the old address, so nothing shows as new twice. A link written without a language in the content is English.
 - **Removed pages answer a permanent move**: `/story/`, `/series/` (and each series), `/tags/` (and each topic), `/search/`,
-  `/saved/`, `/feed/`, `/posts/` are keys of `lib/redirects.json` (`page:<path>`, `series:<id>`), built as stubs (0-second refresh +
-  canonical + noindex + a visible link — the 308 a static host can give) to the story, or to the chapter or shelf post that absorbed
+  `/saved/`, `/feed/`, `/posts/` are keys of `lib/redirects.json` (`page:<path>`, `series:<id>`), written by the same script as stubs (0-second refresh +
+  canonical + a visible link, noindex only when its target is — the 308 a static host can give) to the story, or to the chapter or shelf post that absorbed
   them. Never link to one (`npm run lint` and `scripts/check-meta.mjs` refuse it); never bring one back as a page.
 - The bar is the family's (`@krizaka/ui/nav-bar`): the mark (the way home), the language (`NavBar.Language`) and the theme —
   nothing else (no sections, no tag menu, no search, no second bar). The footer is **data, the same as krizaka.com's** (`lib/footer.ts`, the `FooterSettings` shape of `@krizaka/ui/site-footer`,

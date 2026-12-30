@@ -91,7 +91,7 @@ test("the e-mail renders in both languages: the title, the cover, one button to 
     assert.match(mail.html, /<table/, `${l}: built on tables`);
     assert.ok(mail.html.includes(UNSUBSCRIBE_TOKEN), `${l}: the unsubscribe link is there`);
     assert.ok(mail.html.includes(SENDER_ADDRESS), `${l}: the sender's address stands in the footer`);
-    assert.ok(mail.html.includes(`${l === "fr" ? "/fr" : ""}/newsletter/`), `${l}: the note on what is kept`);
+    assert.ok(mail.html.includes(`/${l}/newsletter/`), `${l}: the note on what is kept`);
     assert.doesNotMatch(mail.html, /<script|javascript:|<form/i);
     assert.doesNotMatch(mail.html, /width="1"\s+height="1"|tracking/i, `${l}: no tracking pixel`);
   }

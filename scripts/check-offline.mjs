@@ -41,7 +41,7 @@ function workerProblems(out, sw) {
   if (sw.split(/\r?\n/).some((line) => /^\s*import[\s{]/.test(line)) || sw.includes("__WB_MANIFEST"))
     problems.push("sw.js is not a bundled classic script");
   const precached = [...sw.matchAll(/url"?:\s*"([^"]+)"/g)].map((m) => m[1]);
-  for (const need of ["/offline/", "/fr/offline/", "/offline-manifest.json"])
+  for (const need of ["/en/offline/", "/fr/offline/", "/offline-manifest.json"])
     if (!precached.includes(need)) problems.push(`sw.js does not precache ${need}`);
   for (const url of precached) {
     if (isNeverCached(url)) problems.push(`sw.js precaches ${url}, which is never cached`);

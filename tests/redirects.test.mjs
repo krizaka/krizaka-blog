@@ -1,27 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { pageKey, retiredTarget, storyStubSlugs } from "../lib/retired.ts";
+import { retiredAddresses } from "../lib/retired-core.mjs";
 import { RENAMED } from "./renamed-chapters.mjs";
 
-/* Two chapters were named after a retired code name (krizaka-internal#8578): they moved once, to the commercial name. The old address
-   is a stub in both languages (the permanent move a static host can give); the chapter lives only at the new one. */
+/* Two chapters were named after a retired code name (krizaka-internal#8578): they moved once, to the commercial name, and their old
+   addresses lead straight to the page of today, in both languages. */
 test("old slugs redirect", () => {
-  const live = new Set(Object.values(RENAMED));
-  for (const [old, now] of Object.entries(RENAMED)) {
+  const map = JSON.parse(readFileSync(new URL("../lib/redirects.json", import.meta.url), "utf8"));
+  const targets = new Map(retiredAddresses(map).map(({ path, target }) => [path, target]));
+  for (const [old, now] of Object.entries(RENAMED))
     for (const locale of ["en", "fr"]) {
-      const href = `${locale === "fr" ? "/fr" : ""}/story/${now}/`;
-      assert.equal(retiredTarget(locale, pageKey(`/story/${old}/`))?.href, href, `${locale}: ${old}`);
+      const path = `${locale === "fr" ? "/fr" : ""}/story/${old}/`;
+      assert.equal(targets.get(path), `/${locale}/story/${now}/`, path);
       const file = (slug) => new URL(`../content/chapters/${slug}.${locale}.mdx`, import.meta.url);
       assert.ok(existsSync(file(now)), `${now}.${locale}.mdx is the chapter`);
       assert.ok(!existsSync(file(old)), `${old}.${locale}.mdx is gone`);
     }
-    assert.ok(storyStubSlugs(live).includes(old), `/story/${old}/ is built as a stub`);
-  }
-  assert.ok(
-    !storyStubSlugs(new Set(Object.keys(RENAMED))).length,
-    "a live chapter never has a stub at its own address",
-  );
 });
 
 /* The app spec: no ingress redirect for a post merged into a chapter. Its old address is a static stub page built from

@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import matter from "gray-matter";
 import { internalLinkProblems } from "../scripts/content-rules.mjs";
 
-/* « Les bases » (the shelf of four posts) lives at /basics/<slug>/ (EN) and /fr/basics/<slug>/ (FR), with an index at /basics/
+/* « Les bases » (the shelf of four posts) lives at /en/basics/<slug>/ and /fr/basics/<slug>/, with an index at /en/basics/
    and /fr/basics/. The series are retired: each series address is a stub to the story or to the shelf (lib/redirects.json). */
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 const messages = { en: JSON.parse(read("messages/en.json")), fr: JSON.parse(read("messages/fr.json")) };
@@ -29,14 +29,14 @@ test("the shelf's four posts are in content/posts in both languages, without a s
   }
 });
 
-test("the shelf's posts are served at /basics/<slug>/ and /fr/basics/<slug>/, and the index at /basics/", () => {
+test("the shelf's posts are served at /en/basics/<slug>/ and /fr/basics/<slug>/, and the index above them", () => {
   assert.match(read("lib/seo.ts"), /export const postPath = \(slug: string\) => `\/basics\/\$\{slug\}`;/);
-  assert.ok(existsSync(new URL("../app/(en)/basics/[slug]/page.tsx", import.meta.url)), "EN post route");
+  assert.ok(existsSync(new URL("../app/(en)/en/basics/[slug]/page.tsx", import.meta.url)), "EN post route");
   assert.ok(existsSync(new URL("../app/fr/basics/[slug]/page.tsx", import.meta.url)), "FR post route");
-  assert.ok(existsSync(new URL("../app/(en)/basics/page.tsx", import.meta.url)), "EN index");
+  assert.ok(existsSync(new URL("../app/(en)/en/basics/page.tsx", import.meta.url)), "EN index");
   assert.ok(existsSync(new URL("../app/fr/basics/page.tsx", import.meta.url)), "FR index");
   for (const l of ["en", "fr"]) {
-    const route = read(l === "en" ? "app/(en)/basics/[slug]/page.tsx" : "app/fr/basics/[slug]/page.tsx");
+    const route = read(l === "en" ? "app/(en)/en/basics/[slug]/page.tsx" : "app/fr/basics/[slug]/page.tsx");
     assert.match(route, new RegExp(`basicsRoute\\("${l}"\\)`), `${l} route binds its language to the shared route`);
   }
   assert.match(
@@ -48,49 +48,30 @@ test("the shelf's posts are served at /basics/<slug>/ and /fr/basics/<slug>/, an
   }
 });
 
-test("the old posts routes only answer the stubs of retired posts (no live post under /posts/)", () => {
-  for (const l of ["en", "fr"]) {
-    const route = read(l === "en" ? "app/(en)/posts/[slug]/page.tsx" : "app/fr/posts/[slug]/page.tsx");
-    const shared = read("app/components/pages/retiredRoute.tsx");
-    assert.match(route, new RegExp(`postsRoute\\("${l}"\\)`), `${l} posts route is the stub route`);
-    assert.match(shared, /retiredSlugs\(\)/, `${l} posts route builds the stubs`);
-    assert.doesNotMatch(shared + route, /postsOf\(/, `${l} posts route has no live post`);
-  }
-});
-
 test("every retired series has a stub under /series/<id>/ that leads to the story (the home) or to the shelf", () => {
   const series = Object.keys(map).filter((k) => k.startsWith("series:"));
   assert.ok(series.length >= 4, "the four series are mapped");
   for (const key of series) {
     const id = key.slice("series:".length);
     const target = map[key];
-    assert.ok(target.en === "/" || target.en.startsWith("/basics/"), `${id} leads to the story or the shelf`);
+    assert.ok(target.en === "/en/" || target.en.startsWith("/en/basics/"), `${id} leads to the story or the shelf`);
     assert.ok(
       target.fr === "/fr/" || target.fr.startsWith("/fr/basics/"),
       `${id} leads to the story or the shelf in FR`,
     );
   }
-  for (const l of ["en", "fr"]) {
-    const route = read(l === "en" ? "app/(en)/series/[series]/page.tsx" : "app/fr/series/[series]/page.tsx");
-    assert.match(
-      read("app/components/pages/retiredRoute.tsx"),
-      /retiredSeriesIds\(\)/,
-      `${l} series route builds the stubs`,
-    );
-    assert.match(route, new RegExp(`seriesRoute\\("${l}"\\)`), `${l} series route renders the stub`);
-  }
 });
 
 test("each shelf slug is redirected from its old /posts/ address to /basics/, and each absorbed slug to a chapter", () => {
   for (const slug of SHELF) {
-    assert.equal(map[slug].en, `/basics/${slug}/`);
+    assert.equal(map[slug].en, `/en/basics/${slug}/`);
     assert.equal(map[slug].fr, `/fr/basics/${slug}/`);
   }
   for (const [slug, targets] of Object.entries(map)) {
     if (slug.startsWith("series:") || slug.startsWith("page:") || SHELF.includes(slug)) continue;
     // A withdrawn post (krizaka/.github#413) goes to the shelf (/basics/).
-    if (targets.en === "/basics/" && targets.fr === "/fr/basics/") continue;
-    assert.match(targets.en, /^\/story\//, `${slug} goes to a chapter`);
+    if (targets.en === "/en/basics/" && targets.fr === "/fr/basics/") continue;
+    assert.match(targets.en, /^\/en\/story\//, `${slug} goes to a chapter`);
     assert.match(targets.fr, /^\/fr\/story\//, `${slug} goes to a chapter in FR`);
   }
 });
@@ -109,7 +90,7 @@ test("the sitemap lists the shelf index and no series page", () => {
 
 test("the CI smoke checks read the shelf at /basics/ (a live post)", () => {
   const ci = read("scripts/ci-after-build.sh");
-  assert.match(ci, /out\/basics\/understanding-ai-before-you-start\/index\.html/);
+  assert.match(ci, /out\/en\/basics\/understanding-ai-before-you-start\/index\.html/);
   assert.doesNotMatch(ci, /out\/posts\/understanding-ai-before-you-start/);
 });
 
@@ -141,14 +122,13 @@ test("home and /basics/ show the path as BasicsPath, with the intro; no nav entr
 
 test("a withdrawn basic keeps a stub at its address, to the shelf (krizaka/.github#413)", async () => {
   const key = "page:/basics/payments-and-high-risk-industries/";
-  assert.deepEqual(map[key], { en: "/basics/", fr: "/fr/basics/" });
+  assert.deepEqual(map[key], { en: "/en/basics/", fr: "/fr/basics/" });
   for (const l of ["en", "fr"])
     assert.ok(!existsSync(new URL(`../content/posts/payments-and-high-risk-industries.${l}.mdx`, import.meta.url)), l);
-  // The route builds its stubs from the one rule (lib/retired-core.mjs), which keeps this withdrawn basic (#3206 widened it to every retired post).
-  assert.match(read("app/components/pages/BasicsRoute.tsx"), /basicsStubSlugs\(/);
-  const { stubSlugs } = await import("../lib/retired-core.mjs");
-  for (const l of ["en", "fr"])
-    assert.ok(stubSlugs(map, l, new Set()).includes("payments-and-high-risk-industries"), l);
+  const { retiredAddresses } = await import("../lib/retired-core.mjs");
+  const old = retiredAddresses(map).map((a) => a.path);
+  for (const prefix of ["", "/fr"])
+    assert.ok(old.includes(`${prefix}/basics/payments-and-high-risk-industries/`), prefix || "en");
 });
 
 test("the path is a compact list: one link a row, read marks stay on the device, « Start here » and « Next » in both languages", () => {

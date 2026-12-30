@@ -276,7 +276,7 @@ test("the redirect anchors planned for the absorbed posts (refonte plan, #108 §
 });
 
 test("a chapter page exists in both languages: its head and foot are @krizaka/ui's sober chapter blocks, its round markers and stats the arcade's", () => {
-  for (const f of ["app/(en)/story/[chapter]/page.tsx", "app/fr/story/[chapter]/page.tsx"])
+  for (const f of ["app/(en)/en/story/[chapter]/page.tsx", "app/fr/story/[chapter]/page.tsx"])
     assert.ok(existsSync(join(root, f)), f);
   const page = readFileSync(join(root, "app/components/pages/ChapterPage.tsx"), "utf8");
   for (const block of ["@krizaka/ui/chapter", "@krizaka/ui/stage-banner", "@krizaka/ui/story.css", "rehypeRounds"])

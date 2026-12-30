@@ -47,6 +47,31 @@ test("the Mac-app section of chapter 5 cites the historical scope source, not th
   }
 });
 
+test("an internal link without a language is read as English", () => {
+  const read = (target) => resolveLinks(`see [it](${target}) there`).slice("see [it](".length, -") there".length);
+  assert.equal(read("/story/x/"), "/en/story/x/");
+  assert.equal(read("/story/x/#part"), "/en/story/x/#part");
+  assert.equal(read("/"), "/en/");
+  for (const same of [
+    "/fr/story/x/",
+    "/fr/",
+    "/en/story/x/",
+    "/feed.xml",
+    "/audits/one/report.html",
+    "/audits/one/",
+    "#part",
+    "//cdn.example.com/x/",
+    "https://example.com/story/x/",
+  ])
+    assert.equal(read(same), same);
+  assert.match(
+    readFileSync(join(root, "lib/posts.ts"), "utf8"),
+    /matter\(resolveLinks\(source\)\)/,
+    "the page and the feeds",
+  );
+  assert.match(readFileSync(join(root, "scripts/postbuild.mjs"), "utf8"), /matter\(resolveLinks\(/, "llms-full.txt");
+});
+
 test("extractLinks reads href, src, every srcset candidate, poster, absolute meta content and feed links", () => {
   const html = `<a href="/posts/a/">a</a><img src="/i.png" srcset="https://cdn/x-480.webp 480w, https://cdn/x-960.webp 960w"><video poster="/p.jpg"></video>
   <meta property="og:image" content="https://blog.krizaka.com/og/a.png"><meta name="description" content="not a url">
@@ -238,6 +263,7 @@ test("crawl walks internal pages, markdown links, non-page assets, and external 
         '<a href="/page/">p</a><a href="/page/">dup</a><a href="/broken/">b</a><a href="/boom/">x</a><img src="/logo.png"><a href="https://ok.example/1">ok</a><a href="https://ok.example/1">ok2</a><a href="https://dead.example/404">dead</a><a href="https://opensource.org/osd">soft</a><a href="https://flaky.example/503">flaky</a>',
       ),
     ],
+    [`${base}/en/`, makeResp(200, '<a href="/page/">en</a>')],
     [`${base}/fr/`, makeResp(200, '<a href="/page/">fr</a>')],
     [`${base}/page/`, makeResp(200, "<p>ok</p>")],
     [`${base}/logo.png`, makeResp(200, "png", "image/png")],

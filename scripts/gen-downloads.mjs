@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { FACES, INK, PAPER, TEXT_BLOCK, coverHtml, epubCss, printCss } from "../lib/ebook-style.mjs";
 import { renderPlates } from "../lib/plates.mjs";
 import { MM, pdfLayoutProblems, pushedPictures, readPages } from "../lib/pdf-layout.mjs";
+import { filePrefix } from "../lib/locale.ts";
 import {
   FORMATS,
   SERIES,
@@ -75,12 +76,13 @@ async function readChapters() {
     .filter((c) => show || !c.draft);
 }
 
-const homeOf = (locale) => `${SITE}${locale === "fr" ? "/fr" : ""}/`;
-const urlOf = (c) => `${homeOf(c.locale)}story/${c.slug}/`;
-/** What a reading app knows a book by: its first address, for good (krizaka-internal#8578), so a book downloaded again replaces the one
-    on the shelf. `slug` is a chapter's; without one, the book is the whole story. */
+/** Where a chapter is read online: what a book links to. */
+export const chapterUrl = (c) => `${SITE}/${c.locale}/story/${c.slug}/`;
+/** What a reading app knows a book by: its first address, of before /en, for good (krizaka-internal#8118, #8578), so a book downloaded again
+    replaces the one on the shelf. `slug` is a chapter's; without one, the book is the whole story. */
 export function bookIdentifier(locale, slug) {
-  return slug ? urlOf({ locale, slug: firstSlug(REDIRECTS, slug) }) : homeOf(locale);
+  const home = `${SITE}${filePrefix(locale)}/`;
+  return slug ? `${home}story/${firstSlug(REDIRECTS, slug)}/` : home;
 }
 
 function run(cmd, args, env = {}) {
@@ -236,13 +238,10 @@ function fitPictures({ pageHeight: H, mm }) {
 async function loadParts(browser, book, chapters, dir) {
   const own = book.slugs.map((s) => chapters.find((c) => c.slug === s && c.locale === book.locale));
   const parts = own.map((c) => {
-    const html = readFileSync(
-      join(root, "out", book.locale === "fr" ? "fr" : "", "story", c.slug, "index.html"),
-      "utf8",
-    );
+    const html = readFileSync(join(root, "out", book.locale, "story", c.slug, "index.html"), "utf8");
     const article = articleOf(html);
     if (!article) throw new Error(`${bookId(book)}: no article in the page of ${c.slug}`);
-    return { ...c, article: cleanArticle(article), url: urlOf(c), cover: coverOf(c) };
+    return { ...c, article: cleanArticle(article), url: chapterUrl(c), cover: coverOf(c) };
   });
   await localImages(
     browser,
@@ -416,7 +415,11 @@ async function makeBook(browser, book, chapters, dir) {
   const sortedAll = chapters.filter((c) => c.locale === book.locale).sort((a, b) => a.chapter - b.chapter);
   writeFileSync(
     source,
-    bookSource({ chapters: parts, labels, all: single ? sortedAll.map((c) => ({ ...c, url: urlOf(c) })) : undefined }),
+    bookSource({
+      chapters: parts,
+      labels,
+      all: single ? sortedAll.map((c) => ({ ...c, url: chapterUrl(c) })) : undefined,
+    }),
   );
 
   const { ebookCover, printCover } = await drawCovers(browser, { book, t, parts, single, title, name, dir });

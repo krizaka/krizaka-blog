@@ -38,7 +38,7 @@ export async function renderPostEmail(locale, version) {
     url: version.url,
     unsubscribeUrl: `${SITE}/api/newsletter/unsubscribe?t=${UNSUBSCRIBE_TOKEN}${locale === "fr" ? "&l=fr" : ""}`,
     address: SENDER_ADDRESS,
-    links: { privacy: `${SITE}${locale === "fr" ? "/fr" : ""}/newsletter/` },
+    links: { privacy: `${SITE}/${locale}/newsletter/` },
   };
   if (version.coverUrl)
     Object.assign(props, { coverUrl: version.coverUrl, coverAlt: clip(version.coverAlt || version.title, 200) });
@@ -66,7 +66,7 @@ export async function renderConfirmationEmail(locale, hours) {
     confirmUrl: `${SITE}/api/newsletter/confirm?t=${CONFIRM_TOKEN}${locale === "fr" ? "&l=fr" : ""}`,
     hours,
     address: SENDER_ADDRESS,
-    links: { privacy: `${SITE}${locale === "fr" ? "/fr" : ""}/newsletter/` },
+    links: { privacy: `${SITE}/${locale}/newsletter/` },
   };
   const mail = await renderEmail("newsletterConfirm", props, { locale });
   return { subject: mail.subject, html: mail.html, text: mail.text };

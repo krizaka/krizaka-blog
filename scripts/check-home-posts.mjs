@@ -8,10 +8,9 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** The slugs of `slugs` that the home page `html` of `locale` never links (`/basics/<slug>`, `/fr/basics/<slug>` in French). */
+/** The slugs of `slugs` that the home page `html` of `locale` never links (`/en/basics/<slug>`, `/fr/basics/<slug>`). */
 export function missingFromHome(html, locale, slugs) {
-  const prefix = locale === "en" ? "" : `/${locale}`;
-  return slugs.filter((slug) => !html.includes(`href="${prefix}/basics/${slug}`));
+  return slugs.filter((slug) => !html.includes(`href="/${locale}/basics/${slug}`));
 }
 
 /** The published posts of a language: the content files whose front matter does not say `draft: true`. */
@@ -28,11 +27,8 @@ function main() {
   const i = process.argv.indexOf("--out");
   const out = resolve(root, i === -1 ? "out" : process.argv[i + 1]);
   const problems = [];
-  for (const [locale, page] of [
-    ["en", "index.html"],
-    ["fr", "fr/index.html"],
-  ]) {
-    const html = readFileSync(join(out, page), "utf8");
+  for (const locale of ["en", "fr"]) {
+    const html = readFileSync(join(out, locale, "index.html"), "utf8");
     for (const slug of missingFromHome(html, locale, publishedSlugs(root, locale)))
       problems.push(`${locale}: the home page has no link to the published post « ${slug} »`);
   }

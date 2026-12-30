@@ -60,33 +60,41 @@ test("a cover without a srcset, an AVIF source, a high priority or a preload is 
 
 test("a draft basics page does not need a cover; a published one does (krizaka-blog#2912)", () => {
   const draftBasics = page({ body: '<h1>Title</h1><p class="bl-draft">Draft notice</p>' });
-  assert.deepEqual(pageProblems(draftBasics, "basics/my-post/"), [], "draft basics: no cover required");
+  assert.deepEqual(pageProblems(draftBasics, "en/basics/my-post/"), [], "draft basics: no cover required");
   assert.deepEqual(pageProblems(draftBasics, "fr/basics/my-post/"), [], "FR draft basics: no cover required");
-  assert.match(pageProblems(page(), "basics/my-post/").join(), /cover/, "published basics: cover required");
+  assert.match(pageProblems(page(), "en/basics/my-post/").join(), /cover/, "published basics: cover required");
   assert.match(pageProblems(page(), "fr/basics/my-post/").join(), /cover/, "FR published basics: cover required");
 });
 
-/* A retired post's stub (app/components/pages/RetiredPost.tsx, exported as the static page at the old address): it has no title,
-   no description and no h1, so it is checked as a stub: a 0-second refresh, a canonical to the same address, noindex, and a
-   visible link. The article checks stay on every live post. */
+/* A retired post's stub (scripts/write-stubs.mjs): it has no title,
+   no description and no h1, so it is checked as a stub: a 0-second refresh, a canonical to the same address, a visible
+   link, and noindex exactly when the page it leads to is (krizaka-internal#8118). The article checks stay on every live post. */
 const stub = (
   path = "/story/why-krizaka/",
-  { refresh = path, canonical = `https://blog.krizaka.com${path}`, robots = "noindex, follow", link = path } = {},
+  { refresh = path, canonical = `https://blog.krizaka.com${path}`, robots = "", link = path } = {},
 ) =>
-  `<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="robots" content="${robots}"/><link rel="canonical" href="${canonical}"/></head>` +
+  `<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/>${robots && `<meta name="robots" content="${robots}"/>`}<link rel="canonical" href="${canonical}"/></head>` +
   `<body><meta http-equiv="refresh" content="0; url=${refresh}"/><div><p>This post is now a chapter of the story.</p><p><a href="${link}">Chapter 3</a></p></div></body></html>`;
 
-test("a retired post's stub is a valid page: refresh, canonical, noindex and a visible link", () => {
+test("a retired post's stub is a valid page: refresh, canonical and a visible link", () => {
   assert.deepEqual(pageProblems(stub()), []);
   assert.deepEqual(pageProblems(stub("/fr/story/pourquoi-krizaka/#ligne")), []);
 });
-test("a stub with no refresh, a canonical elsewhere, no noindex or no visible link is refused", () => {
+test("a stub says noindex exactly when the page it leads to does", () => {
+  const live = () => page();
+  const closed = () => '<html><head><meta name="robots" content="noindex, follow"/></head></html>';
+  const noindex = stub("/en/story/x/", { robots: "noindex, follow" });
+  assert.deepEqual(pageProblems(stub("/en/story/x/"), "story/x/", live), []);
+  assert.deepEqual(pageProblems(noindex, "story/x/", closed), []);
+  assert.match(pageProblems(noindex, "story/x/", live).join(), /noindex/);
+  assert.match(pageProblems(stub("/en/story/x/"), "story/x/", closed).join(), /noindex/);
+});
+test("a stub with no refresh, a canonical elsewhere or no visible link is refused", () => {
   assert.match(pageProblems(stub("/story/why-krizaka/", { refresh: "" }))[0], /refresh/);
   assert.match(
     pageProblems(stub("/story/why-krizaka/", { canonical: "https://blog.krizaka.com/story/other/" })).join(),
     /canonical/,
   );
-  assert.match(pageProblems(stub("/story/why-krizaka/", { robots: "index, follow" })).join(), /noindex/);
   assert.match(pageProblems(stub("/story/why-krizaka/", { link: "/story/other/" })).join(), /visible link/);
 });
 test("a live post is still checked as an article: a missing h1 is refused even through pageProblems", () => {
@@ -121,7 +129,7 @@ const homeHtml = ({
 
 test("the built home: the sentence, one Featured card (the newest), the others newest first, Featured not repeated", () => {
   assert.deepEqual(homeProblems(homeHtml()), []);
-  assert.deepEqual(pageProblems(homeHtml(), ""), []);
+  assert.deepEqual(pageProblems(homeHtml(), "en/"), []);
   assert.deepEqual(pageProblems(homeHtml(), "fr/"), []);
   assert.match(homeProblems(homeHtml({ sentence: "" })).join(), /sentence/);
   assert.match(homeProblems(homeHtml({ rows: [row(1), row(2)] })).join(), /newest first/);
@@ -133,7 +141,7 @@ test("the built home: the sentence, one Featured card (the newest), the others n
     homeProblems(homeHtml().replace(/<section aria-labelledby="featured"[\s\S]*?<\/section>/, "")).join(),
     /no Featured/,
   );
-  assert.match(pageProblems(homeHtml({ rows: [] }), "").join(), /no chapter/);
+  assert.match(pageProblems(homeHtml({ rows: [] }), "en/").join(), /no chapter/);
 });
 
 test("the built home: a start line links chapter 1 and the basics, and there are exactly three h2 (krizaka-internal#3600)", () => {
@@ -200,12 +208,14 @@ test("removed addresses: the sections with anything after, the two indexes exact
   for (const href of [
     "/tags/",
     "/tags/ai/",
+    "/en/tags/ai/",
     "/fr/series/x",
     "/search/",
     "/saved/",
     "/feed/",
     "/fr/feed/",
     "/story/",
+    "/en/story/",
     "/fr/story/",
     "/posts/",
   ])
@@ -214,6 +224,7 @@ test("removed addresses: the sections with anything after, the two indexes exact
     "/story/why/",
     "/basics/",
     "/basics/x/",
+    "/en/story/why/",
     "/feed.xml",
     "/atom.xml",
     "/",

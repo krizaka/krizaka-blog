@@ -272,14 +272,9 @@
     "invalidTitle": "This link is no longer valid",
     "invalidLead": "It may have been copied incompletely. Use the unsubscribe link at the bottom of the latest e-mail you received."
   },
-  "retired": {
-    "lead": "This post is now part of the Krizaka story.",
-    "link": "Read the chapter: {title}",
-    "linkPost": "Read the post: {title}",
-    "linkStory": "Read the Krizaka story",
-    "leadBasics": "This post now lives in « The basics ».",
-    "leadPage": "This page is gone: the blog is now a single page, the Krizaka story.",
-    "linkBasics": "Read the basics"
+  "moved": {
+    "lead": "This page has moved:",
+    "language": "English"
   },
   "curve": {
     "title": "Issues of the krizaka organisation, running totals",

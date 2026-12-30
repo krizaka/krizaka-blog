@@ -73,14 +73,14 @@ test("a visual baseline is taken inside the window: a full-page picture resizes 
 
 test("the book contract: one navigation links a chapter and the story index, in each language", () => {
   const nav = (en, fr) => `<nav><a href="${en}">a</a><a href="${fr}">b</a></nav>`;
-  assert.deepEqual(bookProblems(nav("/story/x/", "/"), { locale: "en" }), []);
+  assert.deepEqual(bookProblems(nav("/en/story/x/", "/en/"), { locale: "en" }), []);
   assert.deepEqual(bookProblems(nav("/fr/story/x/", "/fr/"), { locale: "fr" }), []);
   assert.match(bookProblems("<p>Related</p>", { locale: "en" }).join(), /no chapter.*no story index/);
-  assert.match(bookProblems(nav("/", "/"), { locale: "en" }).join(), /no chapter/);
-  assert.match(bookProblems(nav("/story/x/", "/story/y/"), { locale: "en" }).join(), /no story index/);
-  assert.match(bookProblems(nav("/story/x/", "/fr/"), { locale: "fr" }).join(), /no chapter/);
+  assert.match(bookProblems(nav("/en/", "/en/"), { locale: "en" }).join(), /no chapter/);
+  assert.match(bookProblems(nav("/en/story/x/", "/en/story/y/"), { locale: "en" }).join(), /no story index/);
+  assert.match(bookProblems(nav("/en/story/x/", "/fr/"), { locale: "fr" }).join(), /no chapter/);
   assert.match(
-    bookProblems(`<nav><a href="/story/x/">a</a></nav><nav><a href="/">b</a></nav>`, { locale: "en" }).join(),
+    bookProblems(`<nav><a href="/en/story/x/">a</a></nav><nav><a href="/en/">b</a></nav>`, { locale: "en" }).join(),
     /one navigation/,
   );
 });

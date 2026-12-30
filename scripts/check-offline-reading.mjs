@@ -12,8 +12,8 @@ const arg = (name, fallback) => {
 };
 const base = arg("base", "http://localhost:3000");
 const out = arg("out", "out");
-const slugs = readdirSync(join(out, "story"), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(join(out, "story", d.name, "index.html")))
+const slugs = readdirSync(join(out, "en/story"), { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(join(out, "en/story", d.name, "index.html")))
   .map((d) => d.name)
   .sort();
 if (slugs.length < 2) throw new Error("the e2e needs two chapters");
@@ -28,7 +28,7 @@ const browser = await chromium.launch();
 const context = await browser.newContext({ serviceWorkers: "allow" });
 const page = await context.newPage();
 page.setDefaultTimeout(30000);
-await page.goto(`${base}/story/${saved}/`);
+await page.goto(`${base}/en/story/${saved}/`);
 await page.evaluate(async () => {
   await navigator.serviceWorker.ready;
 });
@@ -42,7 +42,7 @@ await page.getByText(offline.saved, { exact: true }).first().waitFor({ timeout: 
 const manifest = JSON.parse(readFileSync(join(out, "offline-manifest.json"), "utf8"));
 const entry = Object.values(manifest.chapters)
   .flat()
-  .find((e) => new URL(e.url, base).pathname === `/story/${saved}/`);
+  .find((e) => new URL(e.url, base).pathname === `/en/story/${saved}/`);
 const avifs = (entry?.assets ?? []).filter((a) => /\.avif(\?|$)/.test(a));
 const cachedAvifs = await page.evaluate(async () => {
   const urls = [];
@@ -58,17 +58,19 @@ for (const a of avifs) {
 }
 
 await context.setOffline(true);
-await page.goto(`${base}/story/${saved}/`);
+await page.goto(`${base}/en/story/${saved}/`);
 const h1 = await page.locator("h1").first().textContent();
 if (!h1?.trim()) fail("the saved chapter has no title offline");
 if (!(await page.locator(".bl-prose p").first().isVisible())) fail("the saved chapter's text is not readable offline");
 const unstyled = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
 if (!unstyled) fail("the saved chapter lost its styles offline");
 
-await page.goto(`${base}/story/${notSaved}/`);
+await page.goto(`${base}/en/story/${notSaved}/`);
 await page.getByRole("heading", { level: 1, name: offline.title }).waitFor({ timeout: 10000 });
 await page.locator(".bl-saved a", { hasText: h1.trim() }).first().waitFor({ timeout: 5000 });
 
 await context.setOffline(false);
 await browser.close();
-console.log(`offline e2e: /story/${saved}/ read with no network, /story/${notSaved}/ answered by the offline page`);
+console.log(
+  `offline e2e: /en/story/${saved}/ read with no network, /en/story/${notSaved}/ answered by the offline page`,
+);

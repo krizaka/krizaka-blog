@@ -21,8 +21,9 @@ run("node", ["scripts/postbuild.mjs"]);
 if (token) {
   rmSync("out-main", { recursive: true, force: true });
   cpSync("out", "out-main", { recursive: true });
-  run("npx", ["next", "build"], { APP_SHOW_DRAFTS: "1", APP_PREVIEW_PATH: `/preview/${token}` });
-  run("node", ["scripts/postbuild.mjs"]);
+  const preview = { APP_PREVIEW_PATH: `/preview/${token}` };
+  run("npx", ["next", "build"], { APP_SHOW_DRAFTS: "1", ...preview });
+  run("node", ["scripts/postbuild.mjs"], preview);
   mkdirSync(`out-main/preview`, { recursive: true });
   cpSync("out", `out-main/preview/${token}`, { recursive: true });
   rmSync("out", { recursive: true, force: true });
