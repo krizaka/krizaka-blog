@@ -70,6 +70,20 @@ export async function renderAt(file, address, props = {}, name = "default") {
   );
 }
 
+/** The HTML of a chapter's or a basic's text (its MDX), drawn as its page draws it. */
+export async function renderText(source, locale) {
+  const { MDXRemote } = await import("next-mdx-remote/rsc");
+  const { default: remarkGfm } = await import("remark-gfm");
+  const { mdxComponentsFor } = await import("@/app/components/pages/mdx");
+  const { getDictionary } = await import("@/lib/i18n");
+  const { I18nProvider } = await import("@/app/components/I18nProvider");
+  const options = { mdxOptions: { remarkPlugins: [remarkGfm] } };
+  const text = await MDXRemote({ source, components: mdxComponentsFor(locale), options });
+  return renderToStaticMarkup(
+    createElement(I18nProvider, { locale, messages: getDictionary(locale) }, createElement(ThemeProvider, null, text)),
+  );
+}
+
 /** The links of a piece of HTML, in order: address and words, without what a drawing says. */
 export function linksOf(html) {
   const document = parseDocument(html);

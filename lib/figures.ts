@@ -7,9 +7,6 @@
 
    Pure functions, tested in tests/figures.test.mjs: a malformed figure fails the build instead of drawing a wrong number. */
 
-export const SIDE_TONES = ["before", "after", "own", "plug", "refuse", "plain"] as const;
-export type SideTone = (typeof SIDE_TONES)[number];
-
 export const BAR_TONES = ["neutral", "accent", "success", "warning", "danger", "info"] as const;
 export type BarTone = (typeof BAR_TONES)[number];
 
@@ -22,11 +19,6 @@ export function itemsOf(items: string | undefined): string[] {
     .split("|")
     .map((s) => s.trim())
     .filter(Boolean);
-}
-
-/** A side's tone, `plain` when none or unknown is given. */
-export function sideTone(tone: string | undefined): SideTone {
-  return (SIDE_TONES as readonly string[]).includes(tone ?? "") ? (tone as SideTone) : "plain";
 }
 
 /** `"Label:tone | Label:tone"` → the series of a bar chart (keys `s0`, `s1`…); the tone defaults to the accent. */

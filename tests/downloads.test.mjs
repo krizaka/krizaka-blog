@@ -76,6 +76,20 @@ test("articleOf reads the chapter's body out of its exported page", () => {
   assert.equal(articleOf("<html></html>"), undefined);
 });
 
+test("a list or a table of a chapter is text in its book", async () => {
+  const { renderText } = await import("./helpers/render.mjs");
+  const source = `<Pipeline label="The way of a change"><Stage title="A ticket">What is wanted.</Stage></Pipeline>
+
+<Compare label="Then and now" topic="Question" before="Then" after="Now"><Case topic="Who?" before="Me" after="Us" /></Compare>
+
+<Numbers><Num value="27" label="commands" /></Numbers>`;
+  const book = cleanArticle(await renderText(source, "en"));
+  const text = plain(book.replaceAll("><", "> <"));
+  for (const words of ["A ticket What is wanted.", "Question Then Now Who? Me Us Then and now", "27 commands"])
+    assert.ok(text.includes(words), words);
+  for (const tag of ["<dl>", "<table>", "<figcaption>"]) assert.ok(book.includes(tag), tag);
+});
+
 test("the source hash follows the text and the file name, not the order they are given in", () => {
   const a = { name: "a.en", text: "one" };
   const b = { name: "b.en", text: "two" };

@@ -268,19 +268,14 @@
       "value": "Issues"
     }
   },
-  "pipeline": {
-    "textVersion": "Text version of the pipeline"
-  },
   "sketch": {
     "before": "Before",
     "after": "After",
     "separator": ": "
   },
   "rails": {
-    "textVersion": "Text version of the diagram, in order",
-    "legend": "Legend",
-    "station": "main",
     "frozen": "frozen rail",
+    "wagon": "{wagon}: {state}",
     "states": {
       "wait": "queued",
       "go": "leaving, CI green",
@@ -523,12 +518,8 @@
   "runProof": {
     "stamp": "real run, 2026-11-19",
     "title": "verikora — the run’s log (UTC)",
-    "label": "Console: the log of the real run of 19 November 2026, replayed line by line",
-    "play": "Play the log",
-    "pause": "Pause",
-    "replay": "Replay the log",
     "note": "The lines are the log’s, as the tool wrote them. Three touches only: the names of our internal tools are said in public words, a branch is called “the branch”, and the cost of a session is taken out.",
-    "legend": "What the log holds, by kind of line",
+    "legend": "What the log holds, by kind of line: {kinds}",
     "segments": {
       "start": "two teams start, each on its own ticket",
       "overlap": "the gate sees the overlap",
@@ -550,8 +541,7 @@
     },
     "cases": {
       "caption": "Each pull request, from the run’s proof file",
-      "pendingBadge": "in progress",
-      "pending": "the run is not over; its figures will come from its proof file.",
+      "pending": "In progress: the run is not over; its figures will come from its proof file.",
       "columns": {
         "pr": "pull request",
         "team": "team",

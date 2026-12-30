@@ -268,19 +268,14 @@
       "value": "Tickets"
     }
   },
-  "pipeline": {
-    "textVersion": "Version texte du pipeline"
-  },
   "sketch": {
     "before": "Avant",
     "after": "Après",
     "separator": " : "
   },
   "rails": {
-    "textVersion": "Version texte du schéma, dans l'ordre",
-    "legend": "Légende",
-    "station": "main",
     "frozen": "voie gelée",
+    "wagon": "{wagon} : {state}",
     "states": {
       "wait": "en file",
       "go": "en route, CI verte",
@@ -523,12 +518,8 @@
   "runProof": {
     "stamp": "exécution réelle, 2026-11-19",
     "title": "verikora — le journal de l’exécution (heure UTC)",
-    "label": "Console : le journal de l’exécution réelle du 19 novembre 2026, rejoué ligne par ligne",
-    "play": "Lire le journal",
-    "pause": "Mettre en pause",
-    "replay": "Rejouer le journal",
     "note": "Les lignes sont celles du journal, telles que l’outil les a écrites, en anglais. Trois retouches seulement : nos noms d’outils internes sont dits en mots publics, une branche s’appelle « the branch », et le coût d’une session est retiré.",
-    "legend": "Ce que contient le journal, par type de ligne",
+    "legend": "Ce que contient le journal, par type de ligne : {kinds}",
     "segments": {
       "start": "deux équipes démarrent, chacune son ticket",
       "overlap": "la porte voit le chevauchement",
@@ -550,8 +541,7 @@
     },
     "cases": {
       "caption": "Chaque pull request, depuis le fichier de preuve de l’exécution",
-      "pendingBadge": "en cours",
-      "pending": "l’exécution n’est pas terminée ; ses chiffres viendront de son fichier de preuve.",
+      "pending": "En cours : l’exécution n’est pas terminée ; ses chiffres viendront de son fichier de preuve.",
       "columns": {
         "pr": "pull request",
         "team": "équipe",

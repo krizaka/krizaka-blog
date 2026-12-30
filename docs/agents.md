@@ -53,12 +53,13 @@
   exactly one h1, with an image without `alt`, or showing NaN/undefined. No promotional block or call to action inside a
   post: a product is named plainly, once, with one link — the posts teach, they do not sell.
 - **MDX props are strings** (`<Utilization hourly="3.99" />`): next-mdx-remote drops JavaScript expressions (`={…}`), and
-  `npm run lint` refuses them. Code fences become `CodeBlock` (copy); `<Numbers><Num value label hint/></Numbers>` sets the
-  key figures of a passage apart (only figures the text already gives; a whole number climbs with `NumberTicker`).
-  The page components of `@krizaka/ui` are mapped in `app/components/pages/mdx.tsx`: `<Steps><Step title>…</Step></Steps>`
-  (Stepper), `<Compare label topic before after><Case topic before after [beforeDetail afterDetail]/></Compare>`
-  (ComparisonTable, « before / after ») and `<CodeTabs><Tab label>` + a fenced block `</Tab></CodeTabs>` (Tabs over CodeBlocks); they
-  arrive with the motion system (`data-reveal`, still under reduced motion).
+  `npm run lint` refuses them. Code fences become `CodeBlock` (copy); a block made of words (krizaka-internal#8123)
+  is drawn by `app/components/pages/mdx.tsx` as a list, a table or a definition list, its words in the page and nothing that moves:
+  `<Pipeline label><Stage title note>…</Stage></Pipeline>`, `<Compare label topic before after><Case topic before after [beforeDetail afterDetail]/></Compare>`,
+  `<Split label><Side title items/></Split>`, `<Layers label><Layer tag title note items level/></Layers>`,
+  `<Rails label><Rail name state station wagons/><Beat>…</Beat></Rails>`, `<Steps><Step title>…</Step></Steps>`,
+  `<Numbers><Num value label hint/></Numbers>` (only figures the text already gives), `<Note>` and `<CodeTabs><Tab label>` + a fenced block.
+  A block with a `label` is a figure in `FigureFrame`: what it shows, then its caption, with no number. `tests/text-figures.test.mjs` refuses a lost word.
 - From page to page (krizaka-internal#8359): `RoutePageTransition`, once in `SiteRoot`, fades the content in opacity only; the other
   language is another document, which the browser cross-fades (`@view-transition`). A list opens an article through `ArticleLink`
   and the article's h1 is an `ArticleTitle`: the clicked title goes to its page. Both are named from the whole address, so the two

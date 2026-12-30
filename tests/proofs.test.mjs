@@ -4,9 +4,13 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PROOFS_DIR, isSynced, proofProblems, readSources, sha256, sourceBytes } from "../scripts/proofs.mjs";
+import { plain } from "../lib/downloads-core.mjs";
+import { readHtml } from "../scripts/html-tree.mjs";
+import { renderText } from "./helpers/render.mjs";
 import {
   consoleSteps,
   kindCounts,
+  logText,
   parseRunCases,
   parseRunLog,
   publicText,
@@ -79,8 +83,28 @@ test("the console shows every event once, under the part of the run it belongs t
     steps.reduce((n, s) => n + s.output.length, 0),
     events.length,
   );
-  assert.match(steps[1].output[0].text, /^16:44 {2}guard {3}/);
+  assert.match(steps[1].output[0], /^16:44 {2}guard {3}/);
   assert.throws(() => consoleSteps(events, [{ from: "17:00", command: "late" }]), RunLogError);
+});
+
+test("a recorded run is text, with no link to a pull request", async () => {
+  const log = readHtml(await renderText('<RunConsole proof="overlap-live-2026-11-19-log" />', "en"));
+  const steps = consoleSteps(parseRunLog(copy("overlap-live-2026-11-19-log")), [{ from: "16:18", command: "all" }]);
+  const [shown] = log.tags("pre").map((pre) => plain(log.source(pre) && log.text(pre)));
+  for (const line of steps[0].output) assert.ok(shown.includes(plain(line)), line);
+  assert.equal(
+    logText([
+      { command: "a", output: ["1", "2"] },
+      { command: "b", output: ["3"] },
+    ]),
+    "# a\n1\n2\n\n# b\n3",
+  );
+  const cases = readHtml(await renderText('<RunCases proof="overlap-live-2026-11-19-cases" />', "en"));
+  assert.ok(cases.tags("th").some((th) => cases.text(th).startsWith("#889")));
+  for (const page of [log, cases]) {
+    assert.equal(page.tags("a").length, 0);
+    assert.equal(page.tags("canvas").length + page.tags("video").length, 0);
+  }
 });
 
 test("the console says our internals in public words and carries no amount", () => {
