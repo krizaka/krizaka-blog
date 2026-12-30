@@ -29,6 +29,12 @@ test("the footer is FamilyFooter of the family, read from @krizaka/org", () => {
   assert.doesNotMatch(read("app/globals.css"), /\.kz-footer/);
 });
 
+test("the footer names the company without its NEQ (krizaka-internal#8485)", () => {
+  const footer = read("app/components/SiteFooter.tsx");
+  assert.match(footer, /company=\{company\}/);
+  assert.doesNotMatch(footer, /company=\{org\.company\}|\bneq\b/);
+});
+
 test("no local footer data comes back", () => {
   for (const file of ["lib/footer.ts", "lib/family-footer.ts"]) assert.equal(exists(file), false, file);
 });
