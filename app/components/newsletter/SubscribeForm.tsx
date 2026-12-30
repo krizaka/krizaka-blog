@@ -92,15 +92,14 @@ export function SubscribeForm({ id, submit, privacyHref }: Readonly<SubscribeFor
 
   if (status === "sent") {
     return (
-      <p
+      <output
         ref={takeFocus}
         tabIndex={-1}
-        role="status"
-        className="m-0 max-w-[58ch] rounded-sm text-body-md text-fg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring"
+        className="block max-w-[58ch] rounded-sm text-body-md text-fg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring"
       >
         <strong className="font-semibold">{asSentence(n.sentTitle)}</strong>{" "}
         {format(n.sentBody, { email: email.trim() })}
-      </p>
+      </output>
     );
   }
 
