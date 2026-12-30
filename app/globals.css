@@ -642,3 +642,28 @@ picture {
     width: calc(100% + 16rem);
   }
 }
+
+/* The signature of a chapter, in blue ink: one shade for each theme (founder 2026-12-30). */
+:root {
+  --bl-ink: hsl(224 100% 78%);
+}
+html.light {
+  --bl-ink: hsl(226 72% 38%);
+}
+.bl-sign {
+  display: grid;
+  gap: 0.75rem;
+  max-width: var(--bl-measure);
+  margin-bottom: 3rem;
+}
+.bl-sign svg {
+  width: 11rem;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--bl-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(-3deg);
+}

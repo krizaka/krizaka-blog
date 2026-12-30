@@ -14,6 +14,7 @@ import { ArticleTitle } from "./ArticleTitle";
 import { CoverImage } from "./CoverImage";
 import { mdxComponentsFor } from "./mdx";
 import { formatPeriod } from "./PostList";
+import { Signature } from "./Signature";
 import { asSentence } from "@/lib/as-sentence";
 import { basicsInOrder, splitBasics } from "@/lib/basics";
 import { blurUrl } from "@/lib/blur";
@@ -133,7 +134,7 @@ export function ReadingHead({ text }: Readonly<{ text: Chapter | Post }>) {
   );
 }
 
-/** What comes after the text: the texts around it and the way back, the books, the newsletter. */
+/** What comes after the text: the signature of a chapter, the texts around it and the way back, the books, the newsletter. */
 export function ReadingEnd({ text }: Readonly<{ text: Chapter | Post }>) {
   const { locale } = text;
   const tc = getDictionary(locale).chapter;
@@ -141,6 +142,7 @@ export function ReadingEnd({ text }: Readonly<{ text: Chapter | Post }>) {
   return (
     <>
       <Section spacing="sm" reveal={false}>
+        {"chapter" in text && <Signature locale={locale} />}
         <nav aria-label={nav}>
           {(prev || next) && (
             <div className="grid border-y border-border-default sm:grid-cols-2 sm:gap-x-16">
