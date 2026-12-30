@@ -485,6 +485,20 @@ test("the notice gives a title and a contact, never a name", async () => {
   }
 });
 
+test("the form leads to the notice of its language: in the page on the newsletter's, by its address elsewhere", async () => {
+  const formLinks = async (...page) =>
+    linksOf(/<form\b[\s\S]*?<\/form>/.exec(await renderAt(...page))[0]).map((link) => link.href);
+  const endOfText = "app/components/newsletter/NewsletterSection.tsx";
+  for (const [locale, dir] of Object.entries(PAGES)) {
+    assert.deepEqual(await formLinks(`${dir}/page.tsx`, `/${locale}/newsletter/`), ["#confidentialite"], locale);
+    assert.deepEqual(
+      await formLinks(endOfText, `/${locale}/story/why-krizaka/`, { locale }, "NewsletterSection"),
+      [`/${locale}/newsletter/#confidentialite`],
+      locale,
+    );
+  }
+});
+
 test("the four status pages have one way on and are not indexed", async () => {
   const next = {
     confirmed: "/",

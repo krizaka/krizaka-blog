@@ -31,8 +31,9 @@ test("the shelf's four posts are in content/posts in both languages, without a s
   }
 });
 
-test("the shelf's posts are served at /en/basics/<slug>/ and /fr/basics/<slug>/, and the index above them", () => {
-  assert.match(read("lib/seo.ts"), /export const postPath = \(slug: string\) => `\/basics\/\$\{slug\}`;/);
+test("the shelf's posts are served at /en/basics/<slug>/ and /fr/basics/<slug>/, and the index above them", async () => {
+  const { postPath } = await import("@/lib/seo");
+  assert.equal(postPath(SHELF[0]), `/basics/${SHELF[0]}`);
   assert.ok(existsSync(new URL("../app/(en)/en/basics/[slug]/page.tsx", import.meta.url)), "EN post route");
   assert.ok(existsSync(new URL("../app/fr/basics/[slug]/page.tsx", import.meta.url)), "FR post route");
   assert.ok(existsSync(new URL("../app/(en)/en/basics/page.tsx", import.meta.url)), "EN index");
