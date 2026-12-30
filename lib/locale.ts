@@ -7,10 +7,18 @@ export type Locale = "en" | "fr";
 export const LOCALES: readonly Locale[] = ["en", "fr"];
 export const DEFAULT_LOCALE: Locale = "en";
 
+/** The language as an address writes it: a value of this list, never the one a page was given. */
+const SEGMENTS = new Map<string, Locale>(LOCALES.map((locale) => [locale, locale]));
+export function localeSegment(locale: Locale): Locale {
+  const segment = SEGMENTS.get(locale);
+  if (segment) return segment;
+  throw new Error(`${JSON.stringify(locale)} is not a language of the blog`);
+}
+
 /** The URL of a path in a language: English under /en, French under /fr. `path` starts with "/" (the home is "/"). */
 export function localizedPath(locale: Locale, path: string): string {
   const clean = path === "/" ? "" : path.replace(/\/$/, "");
-  return `/${locale}${clean}/`;
+  return `/${localeSegment(locale)}${clean}/`;
 }
 
 /** The language of a URL path, and the path without its language prefix. An address without one is an old English address
