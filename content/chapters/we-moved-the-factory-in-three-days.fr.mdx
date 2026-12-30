@@ -1,9 +1,10 @@
 ---
 title: "On a déménagé l'usine en trois jours. Il manquait quelqu'un sur le quai"
-description: "Krizaka Agents passe en version 2 : d'une collection de scripts à un seul service, avec DBOS et SQLite. Le schéma, ce qui a cassé, les chiffres d'avant et d'après, et Henri, le consultant qu'on a ajouté."
+description: "Krizaka Agents passe en version 2 : une collection de scripts devient un seul service. Ce qu'on a changé, ce qui a cassé, pourquoi j'ai ajouté une huppe au-dessus du perroquet, et où on en est vraiment."
 seoTitle: "Migrer une usine d'agents IA vers DBOS en une fois"
-seoDescription: "Des workflows durables avec DBOS et SQLite à la place des crons, la merge queue à la place du train maison : le schéma, les pannes et les chiffres."
+seoDescription: "Des workflows durables avec DBOS et SQLite, la merge queue à la place du train maison : ce qui a changé, ce qui a cassé, ce qui n'est pas prêt."
 date: 2026-12-29
+updated: 2026-12-30
 publishedAt: "2026-12-29T22:31:00-05:00"
 tags: [ai, integration, measurements]
 author: krizaka
@@ -13,225 +14,86 @@ newsletter: hold
 chapter: 41
 cover: series-41-we-moved-the-factory-in-three-days
 coverAlt: "Dessin à l'encre et à l'aquarelle d'une petite gare sous la neige : sur le quai de bois, une huppe à la crête orangée lève la tête vers la cabine d'aiguillage ; à la fenêtre de la cabine, un perroquet gris à queue rouge, posé sur les leviers près d'une lampe allumée, la regarde ; au loin, un train arrive."
-period: "2026-12-12/2026-12-29"
+period: "2026-12-12/2026-12-30"
 sources:
   - we-moved-the-factory-in-three-days
 versus:
-  faced: "des scripts, des crons et des trains maison qui se coordonnaient par des fichiers, et personne pour choisir quoi leur demander"
-  built: "un seul service où un ticket est un workflow durable, et un consultant entre le fondateur et le CTO"
+  faced: "des scripts et des crons qui se passaient des fichiers, et personne pour choisir quoi leur demander"
+  built: "un seul service où un ticket est un workflow, et un consultant entre moi et le CTO"
 ---
 
-Le 12 décembre, notre usine d'agents était une collection de scripts. Le 15, c'était un seul service. Entre les deux, il y a trois jours et dix heures, et une seule pull request : 2 309 fichiers, 191 418 lignes ajoutées, 235 298 retirées.
+Le 12 décembre, notre usine d'agents était une collection de scripts et de crons. Le 15, c'était un seul service. On a tout déménagé en trois jours, dans une seule pull request, et ça a cassé.
 
-Dans les douze jours suivants, on a fusionné 214 autres pull requests sur ce dépôt. 175 étaient des corrections.
+L'usine s'appelle Krizaka Agents. Elle met des équipes d'agents IA au travail, du ticket jusqu'à la branche principale. Ce déménagement, c'est sa version 2. Je vous raconte ce qu'on a changé dedans, ce qui a lâché, et pourquoi j'ai fini par ajouter une huppe au-dessus de mon perroquet.
 
-L'usine s'appelle Krizaka Agents, et ceci est l'histoire de sa version 2. Elle met des équipes d'agents IA au travail, du ticket jusqu'à la branche principale. Ce chapitre raconte ce qu'on a changé dedans, et ce que j'ai fini par changer au-dessus. Car un autre chiffre me gêne plus que les corrections : du 15 au 27 décembre, le dépôt de l'usine a reçu 313 commits. Celui de Verikora, un produit que des gens doivent un jour utiliser, en a reçu 33.
+## Pourquoi déménager
 
-## Ce qu'on déménageait
+L'ancienne usine marchait. Elle avait grandi script par script, et chacun avait été ajouté pour une bonne raison. Le problème, c'était ce qui se passait entre eux. Un script finissait et écrivait un fichier. Un autre venait le lire plus tard. Si la machine redémarrait au milieu, personne ne savait où en était le travail. Alors chaque outil avait son verrou, sa reprise, son délai, et sa façon à lui de dire qu'il avait échoué.
 
-L'usine marchait. Elle avait grandi script par script, chacun ajouté pour une bonne raison. Le 12 décembre, il y avait 53 scripts derrière une seule commande, 21 crons actifs et 7 déclencheurs pour réveiller d'autres scripts. Le programme qui posait les pull requests une par une, notre train, faisait 4 470 lignes à lui seul.
+Sans le voir, on avait réécrit un moteur de workflows, en petits morceaux. Il en existe de bons.
 
-Le problème n'était pas le nombre de fichiers. C'était ce qui se passait entre eux. Un script finissait et écrivait un fichier. Un autre le lisait quinze minutes plus tard. Si la machine redémarrait au milieu, personne ne savait où en était le travail. Chaque outil avait donc son verrou, sa reprise, son délai et sa façon de dire qu'il avait échoué.
+La méthode prudente, c'est de migrer par tranches. J'ai choisi de le faire d'un seul coup. Aucun client ne dépend de l'usine, et garder l'ancien système à côté du nouveau, c'est faire chaque correction en double. On a éteint les équipes pendant le chantier et on a supprimé l'ancien code. Avec des clients, je n'aurais pas pu faire ce choix.
 
-On avait réécrit, en petits morceaux et sans le voir, un moteur de workflows. Il en existe de bons.
+## Un ticket, un workflow
 
-## L'intérieur, après
+Le cœur du changement, c'est une bibliothèque : [DBOS](https://docs.dbos.dev/). Elle est open source et elle tourne dans notre programme, donc il n'y a pas de serveur de workflows à héberger. Son idée s'appelle l'exécution durable. À chaque étape finie, DBOS écrit le résultat dans une base. Si le service s'arrête, il relit la base au démarrage et reprend à la première étape qui manque.
+
+Avant, un ticket était réparti entre plusieurs outils. Maintenant il a son workflow à lui, du départ jusqu'à la fusion. Il peut attendre une relecture longtemps : il dort, et l'attente survit à un redémarrage. Et quand je veux savoir où en est un ticket, je n'ai plus à lire plusieurs journaux. Une commande me donne son étape et ce qu'il attend.
+
+Pour la base, DBOS recommande Postgres. On a pris SQLite. On a une seule machine et un seul programme qui écrit, et un serveur Postgres aurait été une chose de plus à garder en vie. Le jour où il faudra plus d'une machine, ce choix tombera.
 
 <Architecture view="factory_inside" label="Krizaka Agents, version 2, vu de l'intérieur" description="Tout passe par une commande, kg, qui parle à un seul service. DBOS y exécute les workflows et enregistre chaque étape dans SQLite. Le service lance les équipes, demande la relecture et suit GitHub, qui fusionne." />
 
-Trois choses ont changé de place.
-
-<Compare
-  label="Ce qui a changé de place, avant le 12 décembre et depuis le 15"
-  topic="Question"
-  before="Avant"
-  after="Après"
->
-  <Case
-    topic="Qui déclenche un travail ?"
-    before="21 crons et 7 déclencheurs."
-    after="Un seul service, avec ses tâches planifiées."
-  />
-  <Case
-    topic="Où est l'état d'un ticket ?"
-    before="Dans des fichiers que chaque script relisait."
-    after="Dans son workflow, étape par étape."
-  />
-  <Case
-    topic="Qui fusionne ?"
-    before="Notre train, 4 470 lignes."
-    after="GitHub. Il nous reste 2 054 lignes, qui disent surtout quand une pull request a le droit d'y aller."
-  />
-</Compare>
-
-Un autre changement se voit moins. Choisir le prochain ticket, attendre, relancer : la plupart de ces décisions ne demandent pas un agent. Ce sont des règles, et du code les applique. On ne réveille un agent que pour ce qu'une règle ne sait pas trancher.
-
-## Un ticket est un workflow
-
-C'est le cœur du changement, et il repose sur une bibliothèque : [DBOS](https://docs.dbos.dev/). Elle est open source et elle tourne dans notre programme. Il n'y a pas de serveur de workflows à héberger.
-
-Son idée s'appelle l'exécution durable. À chaque étape finie, DBOS écrit le résultat dans une base. Si le service s'arrête, il relit la base au démarrage et reprend à la première étape qui manque. Avant, un ticket était réparti entre plusieurs outils. Maintenant, c'est une seule histoire, du départ à la fusion.
-
-<Architecture view="ticket_life" label="La vie d'un ticket" description="Une commande ou une règle démarre le workflow. Le service lance une session d'agents, ouvre la pull request et demande la relecture. Une demande de correction relance une session dans le même workflow. Un verdict favorable laisse GitHub fusionner. Le 29 décembre, l'usine réparée est allée deux fois jusqu'à la fusion. La relance après un refus, elle, a été lancée à la main." />
-
-Trois conséquences comptent plus que le reste.
-
-- **Un ticket, un workflow.** Son identifiant est le ticket. Un second départ rejoint le premier au lieu d'en créer un autre.
-- **Attendre ne coûte rien.** Une relecture peut prendre dix minutes ou deux jours. Le workflow dort, et l'attente survit à un redémarrage.
-- **On sait où ça bloque.** « Où en est ce ticket ? » demandait de lire plusieurs journaux. Une commande répond : son étape, ce qu'il attend, et depuis quand.
-
-DBOS recommande Postgres pour la production. On a choisi SQLite. Il y a une seule machine et un seul programme qui écrit : un serveur Postgres serait une chose de plus à garder en vie. Si un jour il faut deux machines, ce choix tombe.
-
-## Ce qu'on n'écrit plus nous-mêmes
-
-La même question s'est posée partout : est-ce à nous d'écrire ça ?
-
-| Besoin | Ce qu'on utilise | Pourquoi |
-| --- | --- | --- |
-| Ne pas perdre un travail | DBOS | rien à héberger, une reprise à l'étape près |
-| Garder l'état | SQLite, avec Alembic | un fichier à copier, un schéma qui évolue par versions |
-| Parler à GitHub | githubkit, httpx et tenacity | un client typé, et une seule façon de réessayer |
-| Une seule commande | Typer | l'aide et les arguments viennent du code |
-| Lire les réglages | Pydantic | une valeur impossible est refusée au départ |
-| Lire un horaire | croniter | le service et la console lisent la même grammaire |
-| Montrer l'usine | React et Krizaka UI | nos propres composants, donc leurs défauts nous reviennent |
-
-Une dépendance au centre de tout a un prix. On a donc enfermé DBOS : une seule partie du code a le droit de l'importer, et un contrôle, import-linter, refuse le reste à chaque pull request.
-
-Ce ménage n'est pas fini. Un audit a listé 24 remplacements de ce genre. Au 29 décembre, 8 tickets sont fermés et 16 restent ouverts.
-
-## Rendre la fusion à GitHub
-
-Notre train avait [sa propre histoire](/fr/story/tchou-tchou-how-our-pull-requests-catch-the-train/). Il attendait la pull request précédente, mettait la branche à jour et s'arrêtait au premier rouge.
-
-Pendant ce temps, la [merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) de GitHub faisait déjà l'essentiel. Elle teste une pull request mêlée à celles qui la précèdent, et ne fusionne que si tout est vert. Notre train conduisait une file qui savait se conduire.
-
-Ce qui est parti, c'est du code qu'on avait testé, amélioré et raconté ici. Il n'était plus utile.
-
-## Pourquoi d'un seul coup
-
-La méthode prudente, c'est la migration par tranches. J'ai choisi l'autre.
-
-| Question | Choisi | Pourquoi | Ce que ça coûte |
-| --- | --- | --- | --- |
-| Par tranches, ou en une fois ? | en une fois | aucun client ne dépend de l'usine, et deux systèmes doublent chaque correction | l'usine arrêtée pendant le chantier |
-| Si ça casse ? | réparer en avant | l'ancien système était la raison du chantier | il faut des sauvegardes et un arrêt d'urgence |
-| L'ancien code ? | supprimé, avec une étiquette dans Git | un agent qui trouve deux façons de faire peut prendre la mauvaise | tout ce qui l'appelait encore casse d'un coup |
-
-Les équipes sont restées éteintes au moins 2 jours et 15 heures. Avec des clients, je n'aurais pas pu faire ce choix.
+On a aussi rendu la fusion à GitHub. Notre train, le programme qui posait les pull requests une par une, avait eu droit à [son chapitre](/fr/story/tchou-tchou-how-our-pull-requests-catch-the-train/). Sauf que la [merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) de GitHub faisait déjà l'essentiel de son travail. Le train est parti. Il nous reste surtout le code qui dit quand une pull request a le droit d'entrer dans la file.
 
 ## Ce qui a cassé
 
-<Bars label="Pull requests fusionnées sur le dépôt de l'usine, par jour, depuis la bascule" source="API de GitHub, par jour UTC, lue le 26 décembre. Une correction est une pull request dont le titre commence par « fix »." format="integer" stacked="true" series="Corrections:warning | Le reste:neutral" data="15 déc.=7,1; 16 déc.=11,9; 17 déc.=23,1; 18 déc.=46,6; 19 déc.=41,2; 20 déc.=5,0; 21 déc.=1,3; 22 déc.=12,1; 23 déc.=0,0; 24 déc.=2,0; 25 déc.=8,7; 26 déc.=19,9" />
+Dans les douze jours qui ont suivi, on a fusionné 175 corrections sur le dépôt de l'usine.
 
-La panne la plus instructive touche l'outil qu'on avait choisi pour ne plus rien perdre.
+La panne que je veux raconter touche DBOS, l'outil qu'on avait justement choisi pour ne plus rien perdre. Dans DBOS, chaque workflow porte une version, et un service ne reprend que les workflows de la sienne. Nous, on changeait cette version à la main, dès qu'une correction touchait un workflow. Le 16 décembre, plus de la moitié des workflows en attente appartenaient à une version qui ne tournait plus. Ils n'étaient pas perdus et ils n'étaient pas en erreur. Ils attendaient un service qui ne reviendrait pas.
 
-Chez DBOS, chaque workflow porte une version, et un service ne reprend que les workflows de la sienne. C'est une protection : rejouer d'anciennes étapes avec un nouveau code donnerait n'importe quoi. Nous, on changeait cette version à la main, dès qu'une correction touchait un workflow. On l'a fait 13 fois en cinq jours. Le 16 décembre, 13 des 20 workflows en attente appartenaient à une version qui ne tournait plus. Ils n'étaient ni perdus ni en erreur. Ils attendaient un service qui ne reviendrait pas.
+Le vrai remède est arrivé le 21 décembre. La version ne bouge plus. Quand une correction change les étapes, elle le déclare dans le code : un ticket déjà passé par là garde ses anciennes étapes, les autres prennent les nouvelles.
 
-Le vrai remède est arrivé le 21 décembre. La version ne bouge plus. Quand une correction change les étapes, elle le déclare dans le code : un ticket déjà passé par là garde ses anciennes étapes, les autres prennent les nouvelles. Un test rejoue des workflows enregistrés et devient rouge si la déclaration manque.
+Ce remède était dans [la documentation de DBOS](https://docs.dbos.dev/python/tutorials/upgrading-workflows).
 
-Ce remède était [dans la documentation de DBOS](https://docs.dbos.dev/python/tutorials/upgrading-workflows).
-
-Le 22 décembre au soir, on a arrêté les équipes pour finir de réparer. La dernière réparation, 438 fichiers, règle surtout une question simple : quand une étape échoue, est-ce qu'on attend, est-ce qu'on réessaie, ou est-ce qu'on prévient quelqu'un ? Avant, chaque outil répondait à sa façon. Maintenant, il y a une seule liste de réponses.
-
-## Il manquait quelqu'un sur le quai
-
-Le chiffre du début, 313 commits contre 33, ce n'est pas Mouloud qui me l'a dit. Mouloud est notre CTO, un perroquet gris du Gabon, et surtout un agent d'IA. Il répète exactement ce qui est vrai, quand on le lui demande. Je ne lui avais pas demandé. Je lui donnais du travail, il le faisait bien, et je lui en donnais encore.
-
-Une idée à moitié formée, dite à quelqu'un dont le métier est d'exécuter, devient un ticket. Le lendemain, elle est en cours. Je partais dans tous les sens, et mes agents me suivaient très efficacement dans chacun d'eux.
-
-Le soir du 28 décembre, j'ai donc ouvert une conversation à part avec une IA, et je lui ai donné un autre rôle que celui d'écrire du code. Il s'appelle Henri. C'est une huppe. Dans *La Conférence des oiseaux*, un poème persan de Farid al-Din Attar, c'est elle qui guide les autres vers leur roi. Elle montre le chemin, mais chacun doit voler lui-même.
-
-<Architecture view="who_does_what" label="Qui fait quoi, depuis le 28 décembre" description="Je parle à Henri en vrac, il me rend un plan. Mouloud reçoit une consigne et rend un bilan. L'usine reçoit des tickets. Ses contrôles peuvent refuser tout le monde." />
-
-Une précision, parce qu'un joli nom peut tromper. Henri n'est pas une personne, et Mouloud non plus. Les deux sont des rôles tenus par le modèle d'IA d'un fournisseur. Ils n'ont pas les mêmes consignes, pas les mêmes outils, et pas la même conversation. Celui qui relit le plan n'est donc pas celui qui l'a exécuté. Mais ce ne sont pas deux avis humains indépendants, et je ne les compte pas comme tels.
-
-Leur première journée ensemble dit bien ce que cette couche vaut. Henri a demandé que Mouloud vérifie deux doutes avant de fusionner la réparation. C'étaient deux vrais défauts, corrigés avec leurs tests. Puis tout était vert, et l'usine a refusé quand même : les preuves n'étaient pas rattachées au bon ticket. Henri a rédigé la consigne pour corriger ça, et sa consigne contenait une erreur. L'usine a refusé une deuxième fois.
-
-Ce qui a arrêté ces deux erreurs, ce n'est ni le consultant, ni le CTO, ni moi. C'est un contrôle qui a dit non, deux fois, et que personne n'a contourné. Ajouter une intelligence au-dessus d'une autre ne remplace pas une règle qui refuse.
-
-## Cinq tickets, pour voir
-
-Le 29 décembre, on a rallumé l'usine réparée. D'abord pour un seul petit ticket, sans relecture ni fusion. Puis pour trois essais, un par question restée ouverte. Cinq petits tickets en tout, cinq pull requests. À la fin de la journée, deux étaient fusionnées.
-
-**Relire et fusionner : oui, deux fois.** La plus simple d'abord. Une équipe a corrigé un outil de contrôle dans notre bibliothèque TypeScript. Un autre agent a relu la pull request en moins de trois minutes et l'a acceptée. L'usine l'a mise dans la file de GitHub, et elle a été fusionnée à 18 h 01, une demi-heure après son ouverture. Personne n'a touché au code. J'avais quand même donné mon accord avant, et toutes les autres pull requests étaient bloquées, par prudence. La deuxième fusion a sa propre histoire, plus bas.
-
-**Plusieurs équipes : oui, trois.** Lancées ensemble dans trois dépôts, elles ont ouvert leurs trois pull requests en une dizaine de minutes, sans se gêner. L'une est celle qui a été fusionnée. Les deux autres ont un contrôle rouge qui ne vient pas de leur code : une bibliothèque externe, dont une version a été retirée par son auteur. Un bon travail n'est donc pas encore une pull request verte.
-
-**Reprendre après une panne : oui, pour le service.** On l'a coupé brutalement pendant qu'une équipe travaillait. Il est revenu seul en deux secondes. L'équipe a continué, la pull request est arrivée, et une seule session a servi : rien n'a été relancé en double. On n'a coupé ni la machine ni l'équipe. Et cette pull request a un contrôle rouge, cette fois à cause de son propre code.
+Le 22 décembre au soir, on a arrêté les équipes pour finir de réparer.
 
 ## Le ticket qui a résisté
 
-Le premier ticket de la journée devait être le plus simple : un chiffre animé de Krizaka UI qui montrait des décimales de trop. L'équipe l'a corrigé en une vingtaine de minutes, avec ses tests. C'est celui qui a le plus mal tourné.
+Le 29 décembre, on a rallumé l'usine réparée, avec cinq petits tickets pour voir. Le premier devait être le plus simple : un chiffre animé de Krizaka UI affichait des décimales de trop. C'est celui qui a le plus mal tourné.
 
-1. **La CI refuse.** Le composant pèse 250 octets de trop, pour une limite de 970.
-2. **L'usine essaie de l'alléger.** Un premier passage est coupé à 45 minutes, à 9 octets du but. Un second ne descend pas plus bas.
-3. **Je relève la limite,** à 1 150 octets. Le composant fait maintenant plus de choses, et il en paie le poids.
-4. **La relecture refuse.** Pour gagner des octets, l'équipe avait réécrit du code que personne ne lui avait demandé de toucher.
-5. **L'équipe corrige** en dix minutes, et se trompe en pesant le résultat : il reste 49 octets de trop. C'est un autre agent, hors de l'usine, qui a dû finir : 1 147 octets.
+L'équipe l'a corrigé vite, avec ses tests. Puis la CI a refusé, parce que le composant était devenu trop lourd. L'usine a essayé de l'alléger et n'y est pas arrivée. J'ai relevé la limite. Là, c'est la relecture qui a dit non. Pour gagner quelques octets, l'équipe avait réécrit du code que personne ne lui avait demandé de toucher. Il a fallu relancer l'équipe à la main, et c'est un autre agent, hors de l'usine, qui a dû finir. La relecture suivante a dit oui, et l'usine a fusionné le soir même.
 
-La deuxième relecture a dit oui, et l'usine a fusionné à 20 h 09. Il a fallu quatre sessions, deux relectures, et plusieurs coups de main : relancer l'équipe après le refus, relever la limite, corriger le poids.
+Ce ticket m'a plus appris que tous les autres. Quand la relecture a dit non, tous les contrôles étaient verts.
 
-Ce ticket m'a plus appris que les quatre autres. La relecture ne tamponne pas : elle a dit non à un code dont tous les contrôles étaient verts. Et une équipe qui n'arrive pas à tenir une limite finit par déplacer le problème. Il fallait quelqu'un pour demander si la limite était la bonne.
+## Il manquait quelqu'un sur le quai
 
-L'usine est-elle opérationnelle ? Oui, mais pas encore autonome. Voici le partage du 29 décembre.
+Il y a un chiffre qui me gêne plus que les corrections. Du 15 au 27 décembre, le dépôt de l'usine a reçu 313 commits. Celui de Verikora, un produit que des gens doivent un jour utiliser, en a reçu 33.
 
-| L'usine, seule | À la main |
-| --- | --- |
-| écrire le code et les tests | choisir les tickets et rédiger les consignes |
-| ouvrir cinq pull requests | allumer l'usine, lancer les équipes, puis tout éteindre |
-| relire trois fois, et refuser une fois avec raison | relancer l'équipe après le refus |
-| fusionner deux fois | relever une limite et finir d'alléger un composant |
-| survivre à la coupure du service | |
+Ce chiffre, ce n'est pas Mouloud qui me l'a dit. Mouloud est notre CTO, un perroquet gris du Gabon. Il répète exactement ce qui est vrai, quand on le lui demande, et je ne lui avais rien demandé. Je lui donnais du travail, il le faisait bien, et je lui en redonnais. Une idée à moitié formée devenait un ticket, et le lendemain elle était en cours. Je partais dans tous les sens, et mes agents me suivaient très efficacement dans chacun d'eux.
 
-## Avant, après
+Le 28 décembre au soir, j'ai donc ouvert une conversation à part avec une IA, et je lui ai donné un autre rôle que celui d'écrire du code. Je lui parle en vrac, et elle me rend un plan. Pour l'oiseau, j'ai dit que je n'en connaissais aucun. J'ai demandé des photos, et pourquoi celui-là. C'est comme ça qu'on est arrivés à la huppe. Il s'appelle Henri.
 
-Voici ce que dit le journal de l'usine, et ce qu'on a relevé pendant les essais. La colonne du milieu est la plus désagréable, et la plus utile.
+Dans *La Conférence des oiseaux*, un poème persan de Farid al-Din Attar, c'est la huppe qui guide les autres vers leur roi. Elle montre le chemin, mais chacun doit voler lui-même. Sur le dessin en haut de la page, Henri est sur le quai, et Mouloud le regarde depuis la fenêtre de la cabine d'aiguillage.
 
-| Mesure | Version 1, 1er–11 déc. | Version 2, avant réparation, 17–22 déc. | Version 2, essais du 29 déc. |
-| --- | ---: | ---: | ---: |
-| Tickets confiés à une équipe | 327 | 286 | 5 |
-| Sessions lancées | 943 | 1 057 | 8 |
-| Sessions par ticket, médiane | 2 | 3 | 1 |
-| Sessions dont le programme a disparu | non relevé | 92 | 0 |
-| Du premier départ à la pull request, médiane | non mesuré | 18 min | environ 7 min |
-| Pull requests fusionnées | 193 | 133 | 2 |
-| Dont sans geste de secours relevé | 92 | 20 | 1 |
+<Architecture view="who_does_what" label="Qui fait quoi, depuis le 28 décembre" description="Je parle à Henri en vrac, il me rend un plan. Mouloud reçoit une consigne et rend un bilan. L'usine reçoit des tickets. Ses contrôles peuvent refuser tout le monde." />
 
-<Note>
-La dernière colonne tient en cinq petits tickets, choisis pour l'essai et surveillés. Ses 8 sessions sont celles des équipes, sans les trois relectures. Sept ont fini, une a été coupée par sa limite de temps. Un « geste de secours » est une action du CTO ou une reprise à la main notée au journal, même un simple déplacement de carte. Les périodes n'ont ni la même durée ni tout à fait le même journal.
-</Note>
+Une précision, parce qu'un joli nom peut tromper. Henri n'est pas une personne, et Mouloud non plus. Ce sont des rôles tenus par le modèle d'IA d'un fournisseur, avec chacun ses consignes, ses outils et sa conversation. Je ne les compte pas comme des avis humains indépendants.
 
-Il serait facile de lire la dernière colonne comme un progrès. Ce n'en est pas la preuve. Cinq tickets surveillés ne se comparent pas à des semaines chargées. Quatre d'entre eux ont pris une session chacun, sept minutes en moyenne. Le cinquième en a pris quatre à lui seul.
+Et Henri se trompe aussi. Pour sa première journée, il a demandé à Mouloud de vérifier des doutes avant de fusionner la réparation, et c'étaient de vrais défauts. Ensuite il a rédigé une consigne qui contenait une erreur. C'est un contrôle de l'usine qui a dit non, et personne ne l'a contourné.
 
-Une chose se voit quand même : sur deux de nos produits, la CI d'une pull request dure maintenant plus longtemps que le travail de l'équipe, 16 et 20 minutes. Des agents plus rapides n'y changeraient rien.
+## Alors, elle est prête ?
 
-Juste après la bascule, la nouvelle usine demandait donc plus de sessions par ticket que l'ancienne, et plus de coups de main. Changer les fondations n'a rien amélioré tout seul. Il fallait aussi réparer ce qu'on avait posé dessus.
+Pas encore, en vrai. La version 2 tourne, mais elle n'est pas prête.
 
-Le code n'a pas fondu non plus.
+Le 29 décembre, l'usine a écrit le code et les tests, ouvert ses pull requests, relu et fusionné. Mais à la main, il a fallu choisir les tickets, rédiger les consignes, allumer l'usine, lancer les équipes, relancer celle qui avait été refusée, et tout éteindre à la fin. Et c'étaient de petits tickets, choisis pour l'essai et surveillés.
 
-| Mesure | 12 déc. | 15 déc. | 26 déc. |
-| --- | ---: | ---: | ---: |
-| Lignes pour poser une pull request | 4 470 | 1 355 | 2 054 |
-| Crons et déclencheurs déclarés | 29 | 0 | 0 |
-| Lignes de Python, tests | 117 802 | 107 596 | 148 382 |
-| Fonctions de test | 10 272 | 9 077 | 11 953 |
-| CI d'une pull request, médiane | 10,5 min | 9,7 min | 10,2 min |
+Elle avance quand même. Dans la nuit du 29 au 30 décembre, elle a travaillé sur nos produits. À 4 h du matin, sept pull requests étaient fusionnées. Dans Kridoc, quand on change son mot de passe, les autres sessions se ferment. Dans le chat de Sovkora, le champ où on écrit reste à l'écran, même quand la conversation est longue. Deux des sept sont allées du ticket à la fusion sans que personne n'y touche. Pour l'une des deux, l'usine a refusé le travail, l'a fait corriger, puis l'a accepté toute seule.
 
-Si j'avais vendu ce chantier sur le nombre de lignes ou sur les minutes de CI, il serait raté. Ce qu'on a gagné, c'est de voir. On ne corrige que ce qu'on voit.
+Pour le reste, il a fallu l'aider : une quarantaine de gestes à la main dans la nuit. Et sur le chat de Sovkora, l'équipe avait déclaré des preuves pour des tests qu'elle n'avait pas pu lancer. Le relecteur l'a vu et il a refusé. Lancés pour de vrai, ces tests échouaient. On les a corrigés à la main, et ils sont passés avant la fusion.
 
-## Ce qui n'est pas encore prouvé
+Ce qui lui manque, c'est une journée entière sans personne derrière. Tant que je ne l'ai pas vue, je ne compte pas sur une usine qui livre seule.
 
-Le matin du 29 décembre, trois questions étaient ouvertes. Le soir, chacune a une réponse, et chaque réponse a sa limite.
+Ce que je cherche, c'est d'avoir moins de raisons d'ouvrir le terminal. L'usine livre les tickets, Mouloud garde la technique, Henri garde le cap, et moi je m'occupe de l'entreprise et des gens qui utiliseront ses produits.
 
-| Question | Ce qu'on a vu | Ce qui manque |
-| --- | --- | --- |
-| Relire et fusionner | deux pull requests fusionnées par l'usine, dont une refusée d'abord, avec raison | le refaire sur un produit, sans coup de main ni accord donné d'avance |
-| Plusieurs équipes | trois en même temps, dans trois dépôts | plusieurs dans le même dépôt, là où elles peuvent se marcher dessus |
-| Reprendre après une panne | le service coupé, revenu seul en deux secondes | la machine coupée, ou l'équipe elle-même |
-
-Il manque surtout une journée entière sans personne. Cinq petits tickets ne font pas un taux de réussite. L'étape suivante est plus ordinaire : cinq vrais tickets d'un même produit, sous surveillance. Tant que ce n'est pas fait, je ne compte pas sur une usine qui livre seule.
-
-Le but n'est pas d'avoir plus d'agents. C'est d'avoir moins de raisons d'ouvrir le terminal : l'usine livre les tickets, Mouloud garde la technique, Henri garde le cap, et moi je m'occupe de l'entreprise et des gens qui utiliseront ses produits.
-
-Je saurai si ça marche avec le chiffre du début. 313 d'un côté, 33 de l'autre. Je le referai, sur la même durée, et je le publierai, même s'il n'a pas bougé.
+Je saurai si ça marche en refaisant le compte, l'usine d'un côté et Verikora de l'autre, sur la même durée. Je le publierai, même s'il n'a pas bougé.
