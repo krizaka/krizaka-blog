@@ -32,7 +32,7 @@ export function Figure({
         className="bl-img"
         src={(srcs.find((s) => s.w >= 960) ?? best).url}
         srcSet={srcs.map((s) => `${s.url} ${s.w}w`).join(", ")}
-        sizes="(min-width: 48rem) 704px, calc(100vw - 32px)"
+        sizes="(min-width: 48rem) 768px, calc(100vw - 32px)"
         width={m.width}
         height={m.height}
         alt={alt}

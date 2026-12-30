@@ -158,23 +158,33 @@ html::view-transition-new(.kz-page) {
   background-size: cover;
   border-radius: var(--kz-radius-lg, 16px);
 }
-/* Gap S9: TocLayout puts the contents in a narrow column on the left. The text starts on the page's left edge and they stand on its
-   right; under 64rem they are a row of chips above it. Until krizaka-internal#8095. */
+/* Gap S9: from 64rem the contents stand on the left, where TocLayout puts them: a narrower column, a wider gap, a scroll of their own
+   and lighter links; under 64rem they are a row of chips above the text. Until krizaka-internal#8095. */
 @media (min-width: 64rem) {
   .bl-reading.kz-toc-layout {
-    grid-template-columns: minmax(0, 1fr) 14rem;
-    column-gap: 4rem;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    column-gap: 4.5rem;
   }
   .bl-reading > .kz-toc-aside {
-    order: 2;
     max-height: calc(100dvh - var(--kz-anchor-offset) - 2rem);
     overflow-y: auto;
     scrollbar-width: thin;
+  }
+  .bl-reading .kz-toc a {
+    min-height: 2.25rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .bl-reading .kz-toc a[aria-current] {
+    font-weight: 600;
   }
 }
 @media (max-width: 63.999rem) {
   .bl-reading.kz-toc-layout {
     row-gap: 1.5rem;
+  }
+  .bl-reading .kz-toc a {
+    min-height: 2.75rem;
   }
 }
 /* Gap S11: the label of the contents is set in the typewriter face. */
@@ -186,12 +196,25 @@ html::view-transition-new(.kz-page) {
   text-transform: none;
   color: var(--kz-text-secondary);
 }
-.bl-reading .kz-toc a {
-  min-height: 2.75rem;
-}
-/* Gap S10: no reading column for a long text. One measure for the head and the text, the token of a long read from 48rem. */
+/* Gap S10: no reading column for a long text. The measure of the head, and from 64rem 38rem for the words: a figure, a table and a wide
+   drawing go past them. The token of a long read from 48rem. */
 .bl-article {
   max-width: var(--bl-measure);
+}
+@media (min-width: 64rem) {
+  .bl-article {
+    max-width: none;
+  }
+  .bl-article > .bl-draft,
+  .bl-prose > * {
+    max-width: 38rem;
+  }
+  .bl-prose > :is(.bl-frame, .bl-table) {
+    max-width: 48rem;
+  }
+  .bl-prose > .bl-arch[data-wide="true"] {
+    max-width: none;
+  }
 }
 .bl-prose {
   font-size: var(--kz-type-body-md-size);
@@ -319,7 +342,6 @@ html::view-transition-new(.kz-page) {
   hyphens: auto;
 }
 .bl-prose .bl-table {
-  max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--kz-border-subtle);
   border-radius: var(--kz-radius-md, 12px);
@@ -617,8 +639,8 @@ picture {
   padding-inline: 0.125em;
 }
 
-/* An architecture view (ArchitectureView): the drawing is @krizaka/ui's ArchitectureDiagram. A wide view leaves the text column
-   on a large screen (up to the page's width): the post's column has room on its right only (its contents sit on the left). */
+/* An architecture view (ArchitectureView): the drawing is @krizaka/ui's ArchitectureDiagram. A wide view goes past the words
+   on a large screen, up to the edge of the page (above, with the words' measure). */
 .bl-arch {
   margin: 2.25rem 0;
 }
@@ -637,11 +659,6 @@ picture {
   font-family: inherit;
   line-height: 1.55;
 }
-@media (min-width: 88rem) {
-  .bl-arch[data-wide="true"] {
-    width: calc(100% + 16rem);
-  }
-}
 
 /* The signature of a chapter, in blue ink: one shade for each theme (founder 2026-12-30). */
 :root {
@@ -655,6 +672,12 @@ html.light {
   gap: 0.75rem;
   max-width: var(--bl-measure);
   margin-bottom: 3rem;
+}
+/* Under the text, past the column of the contents and its gap. */
+@media (min-width: 64rem) {
+  main:has(.bl-reading) .bl-sign {
+    margin-inline-start: 17rem;
+  }
 }
 .bl-sign svg {
   width: 11rem;
