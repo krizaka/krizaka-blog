@@ -1,15 +1,15 @@
 {
   "books": {
     "en/story": {
-      "source": "e8daffff17e7",
+      "source": "d7597728ad74",
       "files": {
         "epub": {
-          "hash": "3ed5b3c4ad",
-          "bytes": 10053526
+          "hash": "2dfadcb97d",
+          "bytes": 10053520
         },
         "pdf": {
-          "hash": "97685de804",
-          "bytes": 15400633
+          "hash": "ba4a1eb8bc",
+          "bytes": 15400632
         }
       }
     },
@@ -170,15 +170,15 @@
       }
     },
     "en/sovkora-v2-the-architecture-we-build": {
-      "source": "7756c5228f0c",
+      "source": "4926ff99dfc7",
       "files": {
         "epub": {
-          "hash": "e8bb7aacb4",
-          "bytes": 816854
+          "hash": "454c90acab",
+          "bytes": 813858
         },
         "pdf": {
-          "hash": "e4e856cd75",
-          "bytes": 1274940
+          "hash": "933c1a8fb0",
+          "bytes": 1280193
         }
       }
     },
@@ -287,15 +287,15 @@
       }
     },
     "fr/story": {
-      "source": "c038de1fbd7d",
+      "source": "e10d0a9362df",
       "files": {
         "epub": {
-          "hash": "b694c0b908",
-          "bytes": 10121195
+          "hash": "68251df2a4",
+          "bytes": 10121191
         },
         "pdf": {
-          "hash": "05109043ec",
-          "bytes": 15667279
+          "hash": "cf262b6989",
+          "bytes": 15667278
         }
       }
     },
@@ -456,15 +456,15 @@
       }
     },
     "fr/sovkora-v2-the-architecture-we-build": {
-      "source": "0575d6bc079e",
+      "source": "347408335a05",
       "files": {
         "epub": {
-          "hash": "34780dac09",
-          "bytes": 823823
+          "hash": "bdc76696d9",
+          "bytes": 820828
         },
         "pdf": {
-          "hash": "25d530212f",
-          "bytes": 1305108
+          "hash": "b5724e1a5a",
+          "bytes": 1310611
         }
       }
     },
@@ -573,28 +573,28 @@
       }
     },
     "en/how-sovkora-made-our-brand-film": {
-      "source": "f8af0fe4fad7",
+      "source": "3cc61868bf65",
       "files": {
         "epub": {
-          "hash": "5c7375fbe1",
-          "bytes": 1014294
+          "hash": "0687ced739",
+          "bytes": 1010875
         },
         "pdf": {
-          "hash": "a102af879f",
-          "bytes": 1330038
+          "hash": "8d86e409ec",
+          "bytes": 1335577
         }
       }
     },
     "fr/how-sovkora-made-our-brand-film": {
-      "source": "178e9171dd23",
+      "source": "2a2b47ce45a3",
       "files": {
         "epub": {
-          "hash": "a5ad7ccac6",
-          "bytes": 1030629
+          "hash": "fa1ee65d6a",
+          "bytes": 1027806
         },
         "pdf": {
-          "hash": "2913ffe154",
-          "bytes": 1359427
+          "hash": "338ae33cf9",
+          "bytes": 1365349
         }
       }
     },
