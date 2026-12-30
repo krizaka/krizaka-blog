@@ -274,5 +274,13 @@
   "five-ergonomics-choices-on-our-real-screens": {
     "en": "/story/five-ergonomics-choices-on-our-real-screens/",
     "fr": "/fr/story/five-ergonomics-choices-on-our-real-screens/"
+  },
+  "page:/story/how-orazaka-made-our-brand-film/": {
+    "en": "/story/how-sovkora-made-our-brand-film/",
+    "fr": "/fr/story/how-sovkora-made-our-brand-film/"
+  },
+  "page:/story/orazaka-v2-the-architecture-we-build/": {
+    "en": "/story/sovkora-v2-the-architecture-we-build/",
+    "fr": "/fr/story/sovkora-v2-the-architecture-we-build/"
   }
 }

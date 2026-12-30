@@ -18,7 +18,10 @@ test("old slugs redirect", () => {
     }
     assert.ok(storyStubSlugs(live).includes(old), `/story/${old}/ is built as a stub`);
   }
-  assert.ok(!storyStubSlugs(new Set(Object.keys(RENAMED))).length, "a live chapter never has a stub at its own address");
+  assert.ok(
+    !storyStubSlugs(new Set(Object.keys(RENAMED))).length,
+    "a live chapter never has a stub at its own address",
+  );
 });
 
 /* The app spec: no ingress redirect for a post merged into a chapter. Its old address is a static stub page built from

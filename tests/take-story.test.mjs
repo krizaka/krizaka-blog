@@ -166,7 +166,8 @@ export const isDrawn = (id, made) =>
 test("every chapter of the series but the 10th wears its series cover, and each cover is a media entry sold in every size", () => {
   const picked = series.chapters.map((c, i) => {
     const n = String(i + 1).padStart(2, "0");
-    return { ...c, id: `series-${n}-${c.post}` };
+    /* a chapter renamed after its cover was made says it (krizaka-internal#8578): the picture keeps its name */
+    return { ...c, id: c.cover ?? `series-${n}-${c.post}` };
   });
   for (const c of picked) {
     if (c.post === KEEPS || OWN_COVERS.includes(c.post)) continue;

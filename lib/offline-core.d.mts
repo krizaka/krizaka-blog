@@ -1,4 +1,4 @@
-export type OfflineEntry = { slug: string; title: string; url: string; assets: string[] };
+export type OfflineEntry = { slug: string; title: string; url: string; former?: string[]; assets: string[] };
 export type OfflineManifest = { build: string; chapters: Record<"en" | "fr", OfflineEntry[]> };
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 export const SAVED_PREFIX: string;
