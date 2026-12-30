@@ -92,7 +92,7 @@ test("a wrong address is refused on the page", () =>
 test("an accepted address moves the focus to the status line", () =>
   open("/fr/newsletter/", { answers: [{ status: 202 }] }, async (page, received) => {
     await send(page, ADDRESS);
-    const line = page.locator("main p[role=status]");
+    const line = page.locator("main output");
     await line.waitFor();
     assert.match(await line.innerText(), /^Regardez votre boîte de réception\. .*reader@example\.com/);
     assert.ok(await line.evaluate((element) => element === document.activeElement), "the line has the focus");
@@ -113,7 +113,7 @@ test("a refused request can be sent again", () =>
       await send(page, ADDRESS);
       await said.filter({ hasText: "Quelque chose n’a pas marché." }).waitFor();
       await send(page, ADDRESS);
-      await page.locator("main p[role=status]").waitFor();
+      await page.locator("main output").waitFor();
       assert.equal(received.length, 3);
     },
   ));
