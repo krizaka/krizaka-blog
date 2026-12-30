@@ -59,7 +59,21 @@ export function SubscribeForm({ id, submit, privacyHref }: Readonly<SubscribeFor
     setCaptchaKey((key) => key + 1);
   }
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function send(website: FormDataEntryValue | null) {
+    const res = await fetch(SUBSCRIBE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim(), locale, captchaToken: captcha, website: website ?? "" }),
+    });
+    if (res.ok) {
+      setStatus("sent");
+      return;
+    }
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    refuse(n.errors[SUBSCRIBE_ERROR_KEYS[body.error ?? ""] ?? "other"]);
+  }
+
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setTouched(true);
     if (!EMAIL.test(email.trim())) {
@@ -71,24 +85,9 @@ export function SubscribeForm({ id, submit, privacyHref }: Readonly<SubscribeFor
       setError(n.errors.captcha);
       return;
     }
-    const website = (new FormData(e.currentTarget).get("website") as string) ?? "";
     setStatus("sending");
     setError(null);
-    try {
-      const res = await fetch(SUBSCRIBE_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), locale, captchaToken: captcha, website }),
-      });
-      if (res.ok) {
-        setStatus("sent");
-        return;
-      }
-      const body = (await res.json().catch(() => ({}))) as { error?: string };
-      refuse(n.errors[SUBSCRIBE_ERROR_KEYS[body.error ?? ""] ?? "other"]);
-    } catch {
-      refuse(n.errors.other);
-    }
+    send(new FormData(e.currentTarget).get("website")).catch(() => refuse(n.errors.other));
   }
 
   if (status === "sent") {
