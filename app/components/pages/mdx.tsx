@@ -209,13 +209,13 @@ export function mdxComponentsFor(locale: Locale) {
     },
     Tab: ({ children }: { children: ReactNode }) => <>{children}</>,
     table: (props: ComponentProps<"table">) => (
-      <section
+      <figure
         className="bl-table"
         tabIndex={0}
         aria-label={columnsOf(props.children) || getDictionary(locale).post.table}
       >
         <table {...props} />
-      </section>
+      </figure>
     ),
     Note: ({ children }: { children: React.ReactNode }) => <aside className="bl-note">{children}</aside>,
     Figure: (props: { id: string; alt: string; caption?: React.ReactNode }) => <Figure {...props} locale={locale} />,
