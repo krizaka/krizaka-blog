@@ -202,6 +202,16 @@ test("lib/downloads.json names current EPUB and PDF files for the series and eve
   assert.deepEqual(problems, []);
 });
 
+test("an English book links to its new address and keeps its old identifier", async () => {
+  const { bookIdentifier, chapterUrl } = await import("../scripts/gen-downloads.mjs");
+  assert.equal(chapterUrl({ locale: "en", slug: "one" }), "https://blog.krizaka.com/en/story/one/");
+  assert.equal(chapterUrl({ locale: "fr", slug: "one" }), "https://blog.krizaka.com/fr/story/one/");
+  assert.equal(bookIdentifier("en", "one"), "https://blog.krizaka.com/story/one/");
+  assert.equal(bookIdentifier("en"), "https://blog.krizaka.com/");
+  assert.equal(bookIdentifier("fr", "one"), "https://blog.krizaka.com/fr/story/one/");
+  assert.equal(bookIdentifier("fr"), "https://blog.krizaka.com/fr/");
+});
+
 test("the site links the downloads on each chapter, on the home and in the three feeds; CI makes and checks them", () => {
   assert.match(
     read("app/components/pages/ChapterPage.tsx"),

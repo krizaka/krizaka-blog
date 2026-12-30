@@ -13,7 +13,7 @@ const text = llmsText({ chapters, posts });
 
 test("llms.txt lists every chapter in reading order, per language, at its /story/ address", () => {
   for (const [l, prefix, heading] of [
-    ["en", "", "## The story (English)"],
+    ["en", "/en", "## The story (English)"],
     ["fr", "/fr", "## L'histoire (français)"],
   ]) {
     const section = text.slice(text.indexOf(heading), text.indexOf("\n## ", text.indexOf(heading) + 3));
@@ -29,8 +29,7 @@ test("llms.txt lists every chapter in reading order, per language, at its /story
 });
 
 test("llms.txt lists the basics at /basics/, never a removed address, and passes the family's audit", () => {
-  for (const p of posts)
-    assert.ok(text.includes(`https://blog.krizaka.com${p.locale === "fr" ? "/fr" : ""}/basics/${p.slug}/`), p.slug);
+  for (const p of posts) assert.ok(text.includes(`https://blog.krizaka.com/${p.locale}/basics/${p.slug}/`), p.slug);
   assert.doesNotMatch(text, /\/(tags|series|search|saved|posts)\/|\/feed\//);
   assert.match(text, /one page, the story/);
   assert.deepEqual(auditLlms(text, { host: "https://blog.krizaka.com" }), []);
@@ -42,7 +41,7 @@ test("llms-full.txt gives each chapter its sections and figures, in reading orde
   const full = llmsFullText({ chapters, posts });
   assert.match(full, /^# Krizaka Blog/);
   for (const [l, prefix, heading] of [
-    ["en", "", "(English)"],
+    ["en", "/en", "(English)"],
     ["fr", "/fr", "(français)"],
   ]) {
     const section = full.slice(full.indexOf(heading));
@@ -85,4 +84,14 @@ test("llmsFullText formats chapters both with and without a period", () => {
   });
   assert.ok(full.includes("/story/dated/ (Oct 2026)"));
   assert.ok(full.includes("/story/undated/\nDesc 2"));
+});
+
+test("llms.txt lists the pages under their language", () => {
+  const full = llmsFullText({ chapters, posts });
+  const ROOT_FILES = ["/feed.xml", "/atom.xml"];
+  for (const [name, body] of Object.entries({ "llms.txt": text, "llms-full.txt": full })) {
+    const paths = [...body.matchAll(/https:\/\/blog\.krizaka\.com(\/[^\s),]*)/g)].map((m) => m[1].replace(/\.$/, ""));
+    assert.ok(paths.length > chapters.length, name);
+    for (const path of paths) assert.ok(/^\/(en|fr)\//.test(path) || ROOT_FILES.includes(path), `${name}: ${path}`);
+  }
 });

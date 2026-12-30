@@ -13,8 +13,8 @@ const arg = (name, fallback) => {
 };
 const base = arg("base", "http://localhost:3000");
 const out = arg("out", "out");
-const chapter = readdirSync(join(out, "story"), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(join(out, "story", d.name, "index.html")))
+const chapter = readdirSync(join(out, "en/story"), { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(join(out, "en/story", d.name, "index.html")))
   .map((d) => d.name)
   .sort((a, b) => a.localeCompare(b))[0];
 
@@ -22,7 +22,7 @@ const browser = await chromium.launch();
 const problems = [];
 const warnings = [];
 const warnedUrls = new Set();
-for (const path of ["/", `/story/${chapter}/`]) {
+for (const path of ["/en/", `/en/story/${chapter}/`]) {
   const page = await (await browser.newContext()).newPage();
   const seen = [];
   page.on("console", (m) => seen.push(m.text()));
@@ -47,5 +47,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `console check: / and /story/${chapter}/ have no CORS error (${warnings.length} unused-preload warning(s) reported)`,
+  `console check: /en/ and /en/story/${chapter}/ have no CORS error (${warnings.length} unused-preload warning(s) reported)`,
 );

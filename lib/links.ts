@@ -105,7 +105,18 @@ function openingBracket(source: string, closing: number): number {
 
 const REFERENCE = /\]\((repo|site):([^)\s]+)\)/g;
 const BARE_REFERENCE = /\{\{(repo|site):([^}\s]+)\}\}/g;
+/** A link to a page of the blog, by its path: `](/story/x/#part)`. */
+const PAGE_LINK = /\]\((\/(?!\/)[^)\s]*)/g;
+/** The first folder of an address that is no English page to come: a language, or a folder that stays at the root. */
+const ROOT_FOLDERS = new Set(["en", "fr", "admin", "api", "audits", "og"]);
 const ADDRESS = /https?:\/\/[^\s)"'`>\]]+/g;
+
+/** The path of an internal link, in a language: English when it names none (krizaka-internal#8118). A file keeps its address. */
+function inLanguage(path: string): string {
+  const segments = path.split(/[?#]/)[0].split("/").filter(Boolean);
+  const isFile = segments.at(-1)?.includes(".") ?? false;
+  return isFile || ROOT_FOLDERS.has(segments[0]) ? path : `/en${path}`;
+}
 
 /** The functions over one set of settings. The blog uses them over `SETTINGS`; a test or a settings service brings its own. */
 export function linksFrom(settings: LinkSettings) {
@@ -173,10 +184,9 @@ export function linksFrom(settings: LinkSettings) {
    * build instead of shipping a dead link.
    */
   function resolveLinks(source: string): string {
-    return withLinksResolved(source).replace(
-      BARE_REFERENCE,
-      (whole: string, kind: string, ref: string) => target(kind, ref) ?? whole,
-    );
+    return withLinksResolved(source)
+      .replace(BARE_REFERENCE, (whole: string, kind: string, ref: string) => target(kind, ref) ?? whole)
+      .replace(PAGE_LINK, (_, path: string) => `](${inLanguage(path)}`);
   }
 
   /** The registrable domains of the org's sites: `ui.krizaka.com` and `www.krizaka.com` are both `krizaka.com`. */

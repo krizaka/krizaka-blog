@@ -16,7 +16,7 @@ test("a published post with no link on the home page is reported, by language", 
   );
 });
 
-test("the English home links posts without a language prefix", () => {
-  assert.deepEqual(missingFromHome('<a href="/basics/a-post/">a</a>', "en", ["a-post"]), []);
+test("the English home links posts under /en", () => {
+  assert.deepEqual(missingFromHome('<a href="/en/basics/a-post/">a</a>', "en", ["a-post"]), []);
   assert.deepEqual(missingFromHome('<a href="/fr/basics/a-post/">a</a>', "en", ["a-post"]), ["a-post"]);
 });

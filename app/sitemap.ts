@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 
 /* Every page in both languages; a page that exists in both names the other (hreflang), a post in one language names itself.
    The blog is one page (krizaka-blog#123): the home (the story), its chapters, « The basics » and their posts, À propos and the
-   newsletter. A removed address is a stub (lib/retired.ts), never in the sitemap. */
+   newsletter. An old address is a stub (scripts/write-stubs.mjs), never in the sitemap. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const built = allPosts()[0]?.updated ?? allPosts()[0]?.date ?? new Date().toISOString().slice(0, 10);
   const both = ["/", "/basics", "/about", "/newsletter"].flatMap((path) => {

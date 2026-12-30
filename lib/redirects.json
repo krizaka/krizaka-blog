@@ -1,278 +1,278 @@
 {
   "why-krizaka-builds-sovereign-ai-in-montreal": {
-    "en": "/story/why-krizaka/",
+    "en": "/en/story/why-krizaka/",
     "fr": "/fr/story/why-krizaka/"
   },
   "local-first-ai-platform-spring-ai-2-and-the-mac": {
-    "en": "/story/an-engine-on-a-laptop/",
+    "en": "/en/story/an-engine-on-a-laptop/",
     "fr": "/fr/story/an-engine-on-a-laptop/"
   },
   "orazaka-from-one-mac-to-anywhere": {
-    "en": "/story/an-engine-on-a-laptop/#from-a-monolith-to-services",
+    "en": "/en/story/an-engine-on-a-laptop/#from-a-monolith-to-services",
     "fr": "/fr/story/an-engine-on-a-laptop/#du-monolithe-aux-services"
   },
   "measured-not-promised": {
-    "en": "/story/what-a-gpu-costs/",
+    "en": "/en/story/what-a-gpu-costs/",
     "fr": "/fr/story/what-a-gpu-costs/"
   },
   "the-real-economics-of-sovereign-ai": {
-    "en": "/story/what-a-gpu-costs/",
+    "en": "/en/story/what-a-gpu-costs/",
     "fr": "/fr/story/what-a-gpu-costs/"
   },
   "what-image-and-video-generation-costs": {
-    "en": "/story/what-a-gpu-costs/",
+    "en": "/en/story/what-a-gpu-costs/",
     "fr": "/fr/story/what-a-gpu-costs/"
   },
   "real-cost-of-an-image-paying-for-intent": {
-    "en": "/story/what-a-gpu-costs/#the-price-of-a-result-you-keep",
+    "en": "/en/story/what-a-gpu-costs/#the-price-of-a-result-you-keep",
     "fr": "/fr/story/what-a-gpu-costs/#le-prix-dun-résultat-quon-garde"
   },
   "choosing-providers-when-every-app-has-its-own-trade": {
-    "en": "/story/what-a-gpu-costs/#picking-providers-then-a-price",
+    "en": "/en/story/what-a-gpu-costs/#picking-providers-then-a-price",
     "fr": "/fr/story/what-a-gpu-costs/#choisir-ses-fournisseurs-puis-un-prix"
   },
   "why-we-moved-our-15-november-date": {
-    "en": "/story/what-a-gpu-costs/#why-i-moved-15-november",
+    "en": "/en/story/what-a-gpu-costs/#why-i-moved-15-november",
     "fr": "/fr/story/what-a-gpu-costs/#pourquoi-jai-déplacé-le-15-novembre"
   },
   "how-we-generate-cinematic-videos-with-ai": {
-    "en": "/story/from-a-clip-to-a-film/#what-i-saw-and-heard",
+    "en": "/en/story/from-a-clip-to-a-film/#what-i-saw-and-heard",
     "fr": "/fr/story/from-a-clip-to-a-film/#ce-que-jai-vu-et-entendu"
   },
   "krizaka-ui-one-kit-three-platforms": {
-    "en": "/story/one-interface-everywhere/",
+    "en": "/en/story/one-interface-everywhere/",
     "fr": "/fr/story/one-interface-everywhere/"
   },
   "getting-out-of-the-ai-look-in-ui-design": {
-    "en": "/story/one-interface-everywhere/#count-first-judge-later",
+    "en": "/en/story/one-interface-everywhere/#count-first-judge-later",
     "fr": "/fr/story/one-interface-everywhere/#dabord-compter-ensuite-juger"
   },
   "krizaka-motion-our-animation-lab": {
-    "en": "/story/one-interface-everywhere/#the-bug-that-taught-us-to-test",
+    "en": "/en/story/one-interface-everywhere/#the-bug-that-taught-us-to-test",
     "fr": "/fr/story/one-interface-everywhere/#le-bug-qui-nous-a-appris-à-tester"
   },
   "why-orazaka-has-a-mac-app": {
-    "en": "/story/one-interface-everywhere/#why-orazaka-has-a-mac-app",
+    "en": "/en/story/one-interface-everywhere/#why-orazaka-has-a-mac-app",
     "fr": "/fr/story/one-interface-everywhere/#pourquoi-orazaka-a-une-app-mac"
   },
   "one-interface-web-mac-android": {
-    "en": "/story/one-interface-everywhere/#the-same-interface-not-the-same-layout",
+    "en": "/en/story/one-interface-everywhere/#the-same-interface-not-the-same-layout",
     "fr": "/fr/story/one-interface-everywhere/#la-même-interface-pas-la-même-mise-en-page"
   },
   "how-we-build-yomizaka": {
-    "en": "/story/the-first-products/",
+    "en": "/en/story/the-first-products/",
     "fr": "/fr/story/the-first-products/"
   },
   "plugging-a-product-into-an-ai-engine": {
-    "en": "/story/the-first-products/#a-product-never-talks-to-a-model",
+    "en": "/en/story/the-first-products/#a-product-never-talks-to-a-model",
     "fr": "/fr/story/the-first-products/#un-produit-ne-parle-jamais-à-un-modèle"
   },
   "yomizaka-where-we-are": {
-    "en": "/story/the-first-products/#a-whole-building-in-one-upload",
+    "en": "/en/story/the-first-products/#a-whole-building-in-one-upload",
     "fr": "/fr/story/the-first-products/#tout-un-immeuble-en-un-seul-dépôt"
   },
   "krizaka-books-on-akinaza-contracts-on-yomizaka": {
-    "en": "/story/the-first-products/#our-books-on-akinaza-our-contracts-on-yomizaka",
+    "en": "/en/story/the-first-products/#our-books-on-akinaza-our-contracts-on-yomizaka",
     "fr": "/fr/story/the-first-products/#nos-livres-sur-akinaza-nos-contrats-sur-yomizaka"
   },
   "running-an-agent-on-the-users-machine": {
-    "en": "/story/an-empty-result-is-not-a-success/",
+    "en": "/en/story/an-empty-result-is-not-a-success/",
     "fr": "/fr/story/an-empty-result-is-not-a-success/"
   },
   "censored-and-uncensored-models": {
-    "en": "/story/an-empty-result-is-not-a-success/#the-one-rule-nobody-can-change",
+    "en": "/en/story/an-empty-result-is-not-a-success/#the-one-rule-nobody-can-change",
     "fr": "/fr/story/an-empty-result-is-not-a-success/#la-seule-règle-quon-ne-peut-pas-changer"
   },
   "orazaka-admin-console-who-can-open-it": {
-    "en": "/story/an-empty-result-is-not-a-success/#the-admin-console",
+    "en": "/en/story/an-empty-result-is-not-a-success/#the-admin-console",
     "fr": "/fr/story/an-empty-result-is-not-a-success/#la-console-dadministration"
   },
   "orazaka-engine-v2": {
-    "en": "/story/an-empty-result-is-not-a-success/#the-output-contract",
+    "en": "/en/story/an-empty-result-is-not-a-success/#the-output-contract",
     "fr": "/fr/story/an-empty-result-is-not-a-success/#le-contrat-de-sortie"
   },
   "from-vibe-coding-to-agentic-engineering": {
-    "en": "/story/building-with-agents/",
+    "en": "/en/story/building-with-agents/",
     "fr": "/fr/story/building-with-agents/"
   },
   "accounts-and-keys-of-a-one-person-company": {
-    "en": "/story/building-with-agents/#the-mistakes-that-taught-me",
+    "en": "/en/story/building-with-agents/#the-mistakes-that-taught-me",
     "fr": "/fr/story/building-with-agents/#les-erreurs-qui-mont-appris"
   },
   "automate-running-your-company-with-scripts": {
-    "en": "/story/building-with-agents/#a-task-done-three-times-becomes-a-script",
+    "en": "/en/story/building-with-agents/#a-task-done-three-times-becomes-a-script",
     "fr": "/fr/story/building-with-agents/#une-tâche-faite-trois-fois-devient-un-script"
   },
   "coding-agents-one-night": {
-    "en": "/story/building-with-agents/#thirty-coding-agents-in-one-night",
+    "en": "/en/story/building-with-agents/#thirty-coding-agents-in-one-night",
     "fr": "/fr/story/building-with-agents/#une-trentaine-dagents-en-une-nuit"
   },
   "understanding-ai-before-you-start": {
-    "en": "/basics/understanding-ai-before-you-start/",
+    "en": "/en/basics/understanding-ai-before-you-start/",
     "fr": "/fr/basics/understanding-ai-before-you-start/"
   },
   "ai-model-families-and-why-you-need-a-gpu": {
-    "en": "/basics/ai-model-families-and-why-you-need-a-gpu/",
+    "en": "/en/basics/ai-model-families-and-why-you-need-a-gpu/",
     "fr": "/fr/basics/ai-model-families-and-why-you-need-a-gpu/"
   },
   "anatomy-of-an-ai-prompt": {
-    "en": "/basics/anatomy-of-an-ai-prompt/",
+    "en": "/en/basics/anatomy-of-an-ai-prompt/",
     "fr": "/fr/basics/anatomy-of-an-ai-prompt/"
   },
   "is-that-ai-model-really-open-source": {
-    "en": "/basics/is-that-ai-model-really-open-source/",
+    "en": "/en/basics/is-that-ai-model-really-open-source/",
     "fr": "/fr/basics/is-that-ai-model-really-open-source/"
   },
   "payments-and-high-risk-industries": {
-    "en": "/basics/",
+    "en": "/en/basics/",
     "fr": "/fr/basics/"
   },
   "series:building-krizaka": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "series:building-orazaka": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "series:measured": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "series:basics": {
-    "en": "/basics/",
+    "en": "/en/basics/",
     "fr": "/fr/basics/"
   },
   "page:/story/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/series/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/tags/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/search/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/saved/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/feed/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/posts/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/tags/sovereignty/": {
-    "en": "/story/why-krizaka/",
+    "en": "/en/story/why-krizaka/",
     "fr": "/fr/story/why-krizaka/"
   },
   "page:/tags/ai/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/tags/montreal/": {
-    "en": "/story/why-krizaka/",
+    "en": "/en/story/why-krizaka/",
     "fr": "/fr/story/why-krizaka/"
   },
   "page:/tags/costs/": {
-    "en": "/story/what-a-gpu-costs/",
+    "en": "/en/story/what-a-gpu-costs/",
     "fr": "/fr/story/what-a-gpu-costs/"
   },
   "page:/tags/orazaka/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/tags/measurements/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/tags/yomizaka/": {
-    "en": "/story/the-first-products/",
+    "en": "/en/story/the-first-products/",
     "fr": "/fr/story/the-first-products/"
   },
   "page:/tags/documents/": {
-    "en": "/story/the-first-products/",
+    "en": "/en/story/the-first-products/",
     "fr": "/fr/story/the-first-products/"
   },
   "page:/tags/law/": {
-    "en": "/story/the-first-products/",
+    "en": "/en/story/the-first-products/",
     "fr": "/fr/story/the-first-products/"
   },
   "page:/tags/prompts/": {
-    "en": "/basics/anatomy-of-an-ai-prompt/",
+    "en": "/en/basics/anatomy-of-an-ai-prompt/",
     "fr": "/fr/basics/anatomy-of-an-ai-prompt/"
   },
   "page:/tags/payments/": {
-    "en": "/basics/",
+    "en": "/en/basics/",
     "fr": "/fr/basics/"
   },
   "page:/tags/basics/": {
-    "en": "/basics/",
+    "en": "/en/basics/",
     "fr": "/fr/basics/"
   },
   "page:/tags/ui/": {
-    "en": "/story/one-interface-everywhere/",
+    "en": "/en/story/one-interface-everywhere/",
     "fr": "/fr/story/one-interface-everywhere/"
   },
   "page:/tags/security/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/tags/integration/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/basics/payments-and-high-risk-industries/": {
-    "en": "/basics/",
+    "en": "/en/basics/",
     "fr": "/fr/basics/"
   },
   "page:/tags/sovkora/": {
-    "en": "/",
+    "en": "/en/",
     "fr": "/fr/"
   },
   "page:/tags/verikora/": {
-    "en": "/story/the-first-products/",
+    "en": "/en/story/the-first-products/",
     "fr": "/fr/story/the-first-products/"
   },
   "cette-semaine-2026-w46": {
-    "en": "/story/every-agent-starts-in-the-same-world/#what-changed-for-you-this-week",
+    "en": "/en/story/every-agent-starts-in-the-same-world/#what-changed-for-you-this-week",
     "fr": "/fr/story/every-agent-starts-in-the-same-world/#ce-qui-a-changé-pour-vous-cette-semaine"
   },
   "why-sovkora-loads-no-plugin-in-the-jvm": {
-    "en": "/story/why-sovkora-loads-no-plugin-in-the-jvm/",
+    "en": "/en/story/why-sovkora-loads-no-plugin-in-the-jvm/",
     "fr": "/fr/story/why-sovkora-loads-no-plugin-in-the-jvm/"
   },
   "how-our-agent-teams-talk": {
-    "en": "/story/how-our-agent-teams-talk/",
+    "en": "/en/story/how-our-agent-teams-talk/",
     "fr": "/fr/story/how-our-agent-teams-talk/"
   },
   "let-me-show-you-the-machine": {
-    "en": "/story/let-me-show-you-the-machine/",
+    "en": "/en/story/let-me-show-you-the-machine/",
     "fr": "/fr/story/let-me-show-you-the-machine/"
   },
   "agents-under-a-coordinator": {
-    "en": "/story/agents-under-a-coordinator/",
+    "en": "/en/story/agents-under-a-coordinator/",
     "fr": "/fr/story/agents-under-a-coordinator/"
   },
   "the-architecture-of-krizaka-agents": {
-    "en": "/story/the-architecture-of-krizaka-agents/",
+    "en": "/en/story/the-architecture-of-krizaka-agents/",
     "fr": "/fr/story/the-architecture-of-krizaka-agents/"
   },
   "design-choices-for-architects": {
-    "en": "/story/design-choices-for-architects/",
+    "en": "/en/story/design-choices-for-architects/",
     "fr": "/fr/story/design-choices-for-architects/"
   },
   "five-ergonomics-choices-on-our-real-screens": {
-    "en": "/story/five-ergonomics-choices-on-our-real-screens/",
+    "en": "/en/story/five-ergonomics-choices-on-our-real-screens/",
     "fr": "/fr/story/five-ergonomics-choices-on-our-real-screens/"
   }
 }

@@ -5,7 +5,7 @@
    - `sources`: the slugs of those posts (every paragraph is Oussama's own sentence from one of them);
    - `versus`: the two labels of its head, what I faced and what we built;
    - `stats`: at most four figures the body already gives, each with the heading of the section it comes from.
-   A chapter lives at /story/<slug>/ (EN) and /fr/story/<slug>/ (FR); the rules are scripts/content-rules.mjs chapterProblems. */
+   A chapter lives at /en/story/<slug>/ (EN) and /fr/story/<slug>/ (FR); the rules are scripts/content-rules.mjs chapterProblems. */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import matter from "gray-matter";

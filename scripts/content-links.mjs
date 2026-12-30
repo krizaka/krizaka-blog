@@ -6,7 +6,7 @@
 import { isUnreachableRepo, privateRepoNames, resolveLinks, writtenOwnedAddresses } from "../lib/links.ts";
 import { FILE } from "./content-names.mjs";
 
-/** Links between posts (`/basics/<slug>` and `/fr/basics/<slug>`, the shelf's addresses): each one leads to a post of that language, and a published
+/** Links between posts (`/basics/<slug>`, read as English, and `/fr/basics/<slug>`): each one leads to a post of that language, and a published
     post never links to a draft (the reader would land on a 404). `posts` is [{ file, data, body }]. */
 export function linkProblems(posts) {
   const out = [];
@@ -16,8 +16,8 @@ export function linkProblems(posts) {
     if (m) known.set(`${m[2]}:${m[1]}`, p.data.draft === true);
   }
   for (const p of posts) {
-    for (const l of p.body.matchAll(/\]\((\/fr)?\/(?:posts|basics)\/([a-z0-9-]+)\/?(?:#[^)]*)?\)/g)) {
-      const key = `${l[1] ? "fr" : "en"}:${l[2]}`;
+    for (const l of p.body.matchAll(/\]\((?:\/(en|fr))?\/(?:posts|basics)\/([a-z0-9-]+)\/?(?:#[^)]*)?\)/g)) {
+      const key = `${l[1] ?? "en"}:${l[2]}`;
       if (!known.has(key)) out.push(`${p.file}: links to ${l[0].slice(2, -1)}, which is not a post`);
       else if (p.data.draft !== true && known.get(key))
         out.push(`${p.file}: a published post links to the draft ${l[0].slice(2, -1)}`);
@@ -35,8 +35,8 @@ export function internalLinkProblems(file, body, known, sourceDraft = false) {
   const out = [];
   for (const l of body.matchAll(/\]\((\/[^)\s#]*)(?:#[^)]*)?\)/g)) {
     const path = l[1];
-    const m = path.match(/^(\/fr)?\/(?:(posts|basics|story)\/([a-z0-9-]+)|([a-z-]*))\/?$/);
-    const locale = m?.[1] ? "fr" : "en";
+    const m = path.match(/^(?:\/(en|fr)(?=\/))?\/(?:(posts|basics|story)\/([a-z0-9-]+)|([a-z-]*))\/?$/);
+    const locale = m?.[1] ?? "en";
     const kind = m?.[2] === "basics" ? "posts" : m?.[2];
     const key = kind ? `${kind}:${locale}:${m[3]}` : undefined;
     const ok =

@@ -55,15 +55,18 @@ const okFetch =
     log.push(url);
     return { ok: true, status: 200, json: async () => ({}) };
   };
-const entry = (slug, assets = []) => ({ slug, title: slug, url: `/story/${slug}/`, assets });
+const entry = (slug, assets = []) => ({ slug, title: slug, url: `/en/story/${slug}/`, assets });
 
 test("the newsletter, the admin and the api are never cached, in both languages", () => {
-  for (const p of ["/newsletter/", "/fr/newsletter/confirmed/", "/admin/", "/api/x"]) assert.ok(isNeverCached(p), p);
-  for (const p of ["/story/a/", "/fr/story/a/", "/offline/", "/newsletterish/"]) assert.ok(!isNeverCached(p), p);
+  for (const p of ["/newsletter/", "/en/newsletter/", "/fr/newsletter/confirmed/", "/admin/", "/api/x"])
+    assert.ok(isNeverCached(p), p);
+  for (const p of ["/story/a/", "/en/story/a/", "/fr/story/a/", "/en/offline/", "/newsletterish/"])
+    assert.ok(!isNeverCached(p), p);
 });
 
 test("a page that is not saved falls back to the offline page of its language", () => {
-  assert.equal(offlineUrl("/story/a/"), "/offline/");
+  assert.equal(offlineUrl("/en/story/a/"), "/en/offline/");
+  assert.equal(offlineUrl("/story/a/"), "/en/offline/", "an old address is English");
   assert.equal(offlineUrl("/fr/story/a/"), "/fr/offline/");
 });
 
@@ -82,9 +85,9 @@ test("a saved chapter is cached with what it draws, once per file, in the cache 
   assert.deepEqual([...caches.store.keys()], [savedCacheName("b1")]);
   assert.equal(log.filter((u) => u === "/_next/static/x.js").length, 1, "a shared script is fetched once");
   const manifest = { build: "b1", chapters: { en: [e1, e2], fr: [] } };
-  assert.deepEqual((await listSaved(caches, manifest)).sort(), ["/story/a/", "/story/b/"]);
-  await removeSaved(caches, ["/story/a/"]);
-  assert.deepEqual(await listSaved(caches, manifest), ["/story/b/"]);
+  assert.deepEqual((await listSaved(caches, manifest)).sort(), ["/en/story/a/", "/en/story/b/"]);
+  await removeSaved(caches, ["/en/story/a/"]);
+  assert.deepEqual(await listSaved(caches, manifest), ["/en/story/b/"]);
 });
 
 test("a quota error stops the save and is reported; a missing cover does not", async () => {
@@ -113,9 +116,35 @@ test("a new build re-saves what the reader had saved and drops the old cache; on
     url === "/offline-manifest.json" ? { ok: true, json: async () => next } : okFetch(log)(url, init);
   assert.equal(await migrate(caches, fetchFn), 1);
   assert.deepEqual(await caches.keys(), [savedCacheName("new")]);
-  assert.deepEqual(await listSaved(caches, next), ["/story/a/"], "b was never saved, gone is no longer published");
+  assert.deepEqual(await listSaved(caches, next), ["/en/story/a/"], "b was never saved, gone is no longer published");
   assert.ok(log.includes("/_next/static/n.js"), "the new page's files are saved with it");
   assert.equal(await migrate(caches, fetchFn), 0, "nothing to do the second time");
+});
+
+test("a chapter saved at its old address is kept at the new one", async () => {
+  const caches = fakeCaches();
+  const before = [
+    { ...entry("a"), url: "/story/a/" },
+    { ...entry("a"), url: "/fr/story/a/" },
+  ];
+  await saveEntries(caches, "old", before, okFetch());
+  const next = {
+    build: "new",
+    chapters: { en: [entry("a"), entry("b")], fr: [{ ...entry("a"), url: "/fr/story/a/" }] },
+  };
+  assert.deepEqual((await listSaved(caches, next)).sort(), ["/en/story/a/", "/fr/story/a/"], "read as its twin");
+  const fetchFn = async (url, init) =>
+    url === "/offline-manifest.json" ? { ok: true, json: async () => next } : okFetch()(url, init);
+  assert.equal(await migrate(caches, fetchFn), 2);
+  assert.deepEqual(await caches.keys(), [savedCacheName("new")]);
+  assert.deepEqual([...caches.store.get(savedCacheName("new")).keys()].sort(), ["/en/story/a/", "/fr/story/a/"]);
+});
+
+test("a chapter removed before the move leaves its old address too", async () => {
+  const caches = fakeCaches();
+  await saveEntries(caches, "old", [{ ...entry("a"), url: "/story/a/" }], okFetch());
+  await removeSaved(caches, ["/en/story/a/"]);
+  assert.deepEqual([...caches.store.get(savedCacheName("old")).keys()], []);
 });
 
 test("pageAssets reads the files a page draws, not its metadata, its videos or its JSON-LD", () => {
@@ -150,9 +179,9 @@ function fixture({ dropFont = false } = {}) {
   if (!dropFont) put("_next/static/media/f.woff2", "f");
   const page = (t) =>
     `<html><link rel="stylesheet" href="/_next/static/chunks/a.css"/><script src="/_next/static/chunks/a.js"></script><h1>${t}</h1></html>`;
-  put("story/one/index.html", page("one"));
+  put("en/story/one/index.html", page("one"));
   put("fr/story/un/index.html", page("un"));
-  put("offline/index.html", page("offline"));
+  put("en/offline/index.html", page("offline"));
   put("fr/offline/index.html", page("hors ligne"));
   return out;
 }
@@ -161,7 +190,7 @@ const chapters = [
   { slug: "un", locale: "fr", title: "Un", chapter: 1 },
 ];
 const fakeSw = (extra = "") =>
-  `(()=>{var p=[{url:"/offline/",revision:"a"},{url:"/fr/offline/",revision:"b"},{url:"/offline-manifest.json",revision:"c"},{url:"/_next/static/chunks/a.js",revision:null}${extra}]})()`;
+  `(()=>{var p=[{url:"/en/offline/",revision:"a"},{url:"/fr/offline/",revision:"b"},{url:"/offline-manifest.json",revision:"c"},{url:"/_next/static/chunks/a.js",revision:null}${extra}]})()`;
 
 test("the manifest lists every chapter with its page, its script, its style and the font the style draws", () => {
   const out = fixture();
@@ -175,7 +204,7 @@ test("the manifest lists every chapter with its page, its script, its style and 
   assert.equal(m.chapters.fr[0].url, "/fr/story/un/");
   assert.equal(buildManifest(out, chapters).build, m.build, "the same text is the same build");
   const shell = shellEntries(out, JSON.stringify(m)).map((e) => e.url);
-  for (const u of ["/offline/", "/fr/offline/", "/offline-manifest.json", "/_next/static/media/f.woff2"])
+  for (const u of ["/en/offline/", "/fr/offline/", "/offline-manifest.json", "/_next/static/media/f.woff2"])
     assert.ok(shell.includes(u), u);
 });
 
@@ -191,7 +220,7 @@ test("the build check names a chapter missing from the manifest, a file that is 
   const manifest = buildManifest(out, chapters);
   manifest.chapters.fr = [];
   writeFileSync(join(out, "offline-manifest.json"), JSON.stringify(manifest));
-  writeFileSync(join(out, "sw.js"), `import {x} from "y";\nself.__WB_MANIFEST;[{url:"/offline/"}]`);
+  writeFileSync(join(out, "sw.js"), `import {x} from "y";\nself.__WB_MANIFEST;[{url:"/en/offline/"}]`);
   const problems = offlineProblems(out, chapters).join("\n");
   assert.match(problems, /chapter fr\/un is not in offline-manifest\.json/);
   assert.match(problems, /f\.woff2 is listed but not in the build/);
@@ -202,11 +231,11 @@ test("the build check names a chapter missing from the manifest, a file that is 
 test("the build check refuses the newsletter in the manifest or in the precache", () => {
   const out = fixture();
   const manifest = buildManifest(out, chapters);
-  manifest.chapters.en.push({ slug: "x", title: "x", url: "/newsletter/", assets: [] });
+  manifest.chapters.en.push({ slug: "x", title: "x", url: "/en/newsletter/", assets: [] });
   writeFileSync(join(out, "offline-manifest.json"), JSON.stringify(manifest));
   writeFileSync(join(out, "sw.js"), fakeSw(',{url:"/fr/newsletter/",revision:"z"}'));
   const problems = offlineProblems(out, chapters).join("\n");
-  assert.match(problems, /\/newsletter\/: the newsletter and the admin are never saved/);
+  assert.match(problems, /\/en\/newsletter\/: the newsletter and the admin are never saved/);
   assert.match(problems, /sw\.js precaches \/fr\/newsletter\/, which is never cached/);
 });
 

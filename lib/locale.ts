@@ -7,16 +7,19 @@ export type Locale = "en" | "fr";
 export const LOCALES: readonly Locale[] = ["en", "fr"];
 export const DEFAULT_LOCALE: Locale = "en";
 
-/** The URL of a path in a language: English at the root, French under /fr. `path` starts with "/" (the root is "/"). */
+/** The URL of a path in a language: English under /en, French under /fr. `path` starts with "/" (the home is "/"). */
 export function localizedPath(locale: Locale, path: string): string {
   const clean = path === "/" ? "" : path.replace(/\/$/, "");
-  return `${locale === "en" ? "" : "/fr"}${clean}/`;
+  return `/${locale}${clean}/`;
 }
 
-/** The language of a URL path, and the path without its language prefix. */
+/** The language of a URL path, and the path without its language prefix. An address without one is an old English address
+    (krizaka-internal#8118). */
 export function splitLocale(pathname: string): { locale: Locale; path: string } {
-  const m = /^\/fr(\/.*)?$/.exec(pathname);
-  return m ? { locale: "fr", path: m[1] ?? "/" } : { locale: "en", path: pathname || "/" };
+  const locale = LOCALES.find((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
+  return locale
+    ? { locale, path: pathname.slice(`/${locale}`.length) || "/" }
+    : { locale: DEFAULT_LOCALE, path: pathname || "/" };
 }
 
 /**
@@ -29,3 +32,7 @@ export function languageSwitchPath(other: Locale, path: string, translated: read
   if (post) return translated.includes(post[1]) ? localizedPath(other, clean) : localizedPath(other, "/");
   return localizedPath(other, clean);
 }
+
+/** The prefix of the files that stay where readers and networks hold them (the feeds, the Open Graph images): the root for English
+    (krizaka-internal#8118). The pages are under /en and /fr (localizedPath). */
+export const filePrefix = (locale: Locale) => (locale === "en" ? "" : "/fr");

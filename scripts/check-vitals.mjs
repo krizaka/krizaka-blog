@@ -25,9 +25,9 @@ const isStub = (file) => isRedirectStub(readFileSync(file, "utf8"));
 
 /** The pages measured: the home in both languages, then the first real post and chapter (never a stub) of the build output. */
 export function pagesToMeasure(postsDir) {
-  const paths = ["/", "/fr/"];
+  const paths = ["/en/", "/fr/"];
   if (!postsDir) return paths;
-  for (const prefix of ["", "fr/"])
+  for (const prefix of ["en/", "fr/"])
     for (const section of ["basics", "story"]) {
       const dir = join(postsDir, prefix, section);
       if (!existsSync(dir)) continue;

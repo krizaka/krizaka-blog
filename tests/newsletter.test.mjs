@@ -168,7 +168,7 @@ test("every e-mail says who sends it, why, where to read what is kept (CASL, Loi
   assert.match(c.text, /Technologies Krizaka Inc\./);
   assert.match(c.text, /1 rue X, Montréal/);
   assert.match(c.text, /subscription form of blog\.krizaka\.com/);
-  assert.match(c.text, /blog\.krizaka\.com\/newsletter\//);
+  assert.match(c.text, /blog\.krizaka\.com\/en\/newsletter\//);
   const p = nl.newPostEmail(
     { email: "a@b.co", locale: "fr", consentedAt: "2026-10-16T12:00:00Z" },
     { title: "T", description: "D", url: "https://blog.krizaka.com/fr/posts/t/" },
@@ -208,7 +208,7 @@ test("confirm: an address already on the list, or a link opened twice, lands on 
   for (let i = 0; i < 2; i++)
     assert.equal(
       (await confirm({ t }, ENV, db.sql, now + 1000)).headers.Location,
-      "https://blog.krizaka.com/newsletter/confirmed/",
+      "https://blog.krizaka.com/en/newsletter/confirmed/",
     );
   assert.equal(db.subs.size, 1);
   assert.equal(db.subs.get("a@b.co").locale, "en", "the renewed consent keeps one row");
@@ -218,14 +218,14 @@ test("confirm: only a genuine link past its date says expired; a forged one says
   const now = Date.UTC(2026, 9, 28);
   const t = nl.makeToken({ email: "a@b.co", locale: "en", purpose: "c", now }, ENV.MAIL_TOKEN_SECRET);
   const late = (await confirm({ t }, ENV, fakeDb().sql, now + nl.CONFIRM_TTL_MS + 1)).headers.Location;
-  assert.equal(late, "https://blog.krizaka.com/newsletter/expired/");
+  assert.equal(late, "https://blog.krizaka.com/en/newsletter/expired/");
   assert.equal(
     (await confirm({ t: t.slice(0, -2) + "xx" }, ENV, fakeDb().sql, now)).headers.Location,
-    "https://blog.krizaka.com/newsletter/link-invalid/",
+    "https://blog.krizaka.com/en/newsletter/link-invalid/",
   );
   assert.equal(
     (await confirm({ t: undefined }, ENV, fakeDb().sql, now)).headers.Location,
-    "https://blog.krizaka.com/newsletter/link-invalid/",
+    "https://blog.krizaka.com/en/newsletter/link-invalid/",
   );
   const down = async () => Promise.reject(new Error("db"));
   const failed = await confirm({ t }, ENV, down, now);
@@ -262,7 +262,7 @@ test("unsubscribe: one click by link (303) or by the mail client (RFC 8058 POST,
   const t = nl.makeToken({ email: "a@b.co", locale: "en", purpose: "u" }, ENV.MAIL_TOKEN_SECRET);
   const db = fakeDb({ subscribers: [{ email: "a@b.co", locale: "en" }] });
   const r = await unsubscribe({ t }, ENV, db.sql);
-  assert.equal(r.headers.Location, "https://blog.krizaka.com/newsletter/unsubscribed/");
+  assert.equal(r.headers.Location, "https://blog.krizaka.com/en/newsletter/unsubscribed/");
   assert.equal(db.subs.size, 0);
   assert.equal(
     (await unsubscribe({ t, __ow_method: "post", "List-Unsubscribe": "One-Click" }, ENV, db.sql)).statusCode,
@@ -405,9 +405,9 @@ test("a story chapter is sent when it goes from draft to published, at /story/, 
   assert.deepEqual(publishedBetween(Object.keys(after), read), ["ch", "p"]);
   const v = versionsOf("ch", (p) => after[p] ?? null);
   assert.deepEqual(Object.keys(v).sort(), ["en", "fr"]);
-  assert.equal(v.en.url, "https://blog.krizaka.com/story/ch/");
+  assert.equal(v.en.url, "https://blog.krizaka.com/en/story/ch/");
   assert.equal(v.fr.url, "https://blog.krizaka.com/fr/story/ch/");
-  assert.equal(versionsOf("p", (p) => after[p] ?? null).en.url, "https://blog.krizaka.com/basics/p/");
+  assert.equal(versionsOf("p", (p) => after[p] ?? null).en.url, "https://blog.krizaka.com/en/basics/p/");
 });
 
 test("no slug is shared by a post and a chapter (they are claimed once, by slug)", () => {
@@ -435,7 +435,7 @@ test("versionsOf reads only the published versions of a post", () => {
 });
 
 test("the pages of the form and of the e-mail links exist in both languages; the landing pages are noindex", () => {
-  for (const dir of ["app/(en)/newsletter", "app/fr/newsletter"]) {
+  for (const dir of ["app/(en)/en/newsletter", "app/fr/newsletter"]) {
     assert.match(readFileSync(new URL(`../${dir}/page.tsx`, import.meta.url), "utf8"), /NewsletterPage/);
     for (const s of ["confirmed", "expired", "unsubscribed"]) {
       const src = readFileSync(new URL(`../${dir}/${s}/page.tsx`, import.meta.url), "utf8");
@@ -445,6 +445,17 @@ test("the pages of the form and of the e-mail links exist in both languages; the
   }
   for (const s of ["confirmed", "expired", "unsubscribed"])
     assert.ok(nl.pageUrl("fr", `/newsletter/${s}/`).endsWith(`/fr/newsletter/${s}/`));
+});
+
+test("the landing pages of the mails are under the reader's language", async () => {
+  const landing = async (email, locale) => {
+    const t = nl.makeToken({ email, locale, purpose: "c" }, ENV.MAIL_TOKEN_SECRET);
+    return (await confirm({ t, l: locale }, ENV, fakeDb().sql)).headers.Location;
+  };
+  assert.equal(await landing("en@x.co", "en"), "https://blog.krizaka.com/en/newsletter/confirmed/");
+  assert.equal(await landing("fr@x.co", "fr"), "https://blog.krizaka.com/fr/newsletter/confirmed/");
+  assert.match(nl.WORDS.en.privacy, /blog\.krizaka\.com\/en\/newsletter\/$/);
+  assert.match(nl.WORDS.fr.privacy, /blog\.krizaka\.com\/fr\/newsletter\/$/);
 });
 
 test("the form is on the home and at the end of every post; it posts to the subscribe action", () => {
@@ -547,7 +558,7 @@ test("the e-mail's link unsubscribes in one click; a forged one lands on a clear
   const confirmToken = nl.makeToken({ email: "a@b.co", locale: "fr", purpose: "c" }, ENV.MAIL_TOKEN_SECRET);
   assert.equal(
     (await unsubscribe({ t: confirmToken }, ENV, fakeDb().sql)).headers.Location,
-    "https://blog.krizaka.com/newsletter/link-invalid/",
+    "https://blog.krizaka.com/en/newsletter/link-invalid/",
     "an expired-or-other-purpose token is not an unsubscribe link",
   );
   const viaPost = await unsubscribe(
@@ -562,14 +573,14 @@ test("no lookup form: no unsubscribe-request action or page; the notice says the
   const { existsSync } = require("node:fs");
   assert.ok(!existsSync(new URL("../functions/packages/newsletter/unsubscribe-request", import.meta.url)));
   assert.ok(!existsSync(new URL("../app/fr/newsletter/unsubscribe", import.meta.url)));
-  assert.ok(!existsSync(new URL("../app/(en)/newsletter/unsubscribe", import.meta.url)));
+  assert.ok(!existsSync(new URL("../app/(en)/en/newsletter/unsubscribe", import.meta.url)));
   const form = readFileSync(new URL("../app/components/newsletter/SubscribeForm.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(form, /\/newsletter\/unsubscribe/);
   assert.match(form, /n\.submitCompact/, "the button's words carry the consent (« M'abonner »)");
   assert.doesNotMatch(form, /<Select|<h2|<h3/, "one line and one row");
   const fr = JSON.parse(readFileSync(new URL("../messages/fr.json", import.meta.url), "utf8")).newsletter;
   assert.match(fr.compactConsent, /Vous pourrez vous désabonner en un clic depuis chaque courriel/);
-  for (const dir of ["app/(en)/newsletter", "app/fr/newsletter"]) {
+  for (const dir of ["app/(en)/en/newsletter", "app/fr/newsletter"]) {
     for (const page of ["unsubscribed", "link-invalid"])
       assert.match(
         readFileSync(new URL(`../${dir}/${page}/page.tsx`, import.meta.url), "utf8"),

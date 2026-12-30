@@ -270,6 +270,7 @@ async function checkExternalPool(ctx, soft) {
 export async function crawl({ base, host, external, fetchImpl = fetch, wait = 1500 }) {
   const start = [
     "/",
+    "/en/",
     "/fr/",
     "/feed.xml",
     "/atom.xml",

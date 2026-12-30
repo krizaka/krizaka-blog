@@ -2,6 +2,7 @@
    it names the other language only when that page exists (hreflang). English is also x-default. */
 import type { Metadata } from "next";
 import { getDictionary, localizedPath, type Locale } from "./i18n";
+import { filePrefix } from "./locale.ts";
 import type { Post } from "./posts";
 import { seriesNode } from "./series.ts";
 import { faqOf, metaDescription, titleTag } from "./reading.ts";
@@ -11,9 +12,8 @@ export const absoluteUrl = (locale: Locale, path: string) => `${SITE_URL}${local
 export const postPath = (slug: string) => `/basics/${slug}`;
 /** A chapter of the story (lib/chapters.ts). */
 export const chapterPath = (slug: string) => `/story/${slug}`;
-export const ogUrl = (locale: Locale, slug: string) => `${SITE_URL}${locale === "en" ? "" : "/fr"}/og/${slug}.png`;
-export const chapterOgUrl = (locale: Locale, slug: string) =>
-  `${SITE_URL}${locale === "en" ? "" : "/fr"}/og/story/${slug}.png`;
+export const ogUrl = (locale: Locale, slug: string) => `${SITE_URL}${filePrefix(locale)}/og/${slug}.png`;
+export const chapterOgUrl = (locale: Locale, slug: string) => `${SITE_URL}${filePrefix(locale)}/og/story/${slug}.png`;
 export const DEFAULT_OG = `${SITE_URL}/og/site.png`;
 
 export function pageMetadata(opts: {
@@ -48,9 +48,9 @@ export function pageMetadata(opts: {
         ...(langs.includes("en") ? { "x-default": absoluteUrl("en", path) } : {}),
       },
       types: {
-        "application/rss+xml": `${SITE_URL}${locale === "en" ? "" : "/fr"}/feed.xml`,
-        "application/atom+xml": `${SITE_URL}${locale === "en" ? "" : "/fr"}/atom.xml`,
-        "application/feed+json": `${SITE_URL}${locale === "en" ? "" : "/fr"}/feed.json`,
+        "application/rss+xml": `${SITE_URL}${filePrefix(locale)}/feed.xml`,
+        "application/atom+xml": `${SITE_URL}${filePrefix(locale)}/atom.xml`,
+        "application/feed+json": `${SITE_URL}${filePrefix(locale)}/feed.json`,
       },
     },
     openGraph: {

@@ -24,7 +24,7 @@ import { coverOf, withRenderedEmails } from "./newsletter-email.mjs";
 
 const SITE = siteUrl("blog");
 const LOCALES = ["en", "fr"];
-const pageUrl = (locale, path) => `${SITE}${locale === "fr" ? "/fr" : ""}${path}`;
+const pageUrl = (locale, path) => `${SITE}/${locale}${path}`;
 /* A post lives at /basics/<slug>/, a story chapter (content/chapters) at /story/<slug>/; both are e-mailed once, keyed by slug
    (a test guards that no slug is shared by a post and a chapter). */
 const FILE = /^content\/(?:posts|chapters)\/([a-z0-9]+(?:-[a-z0-9]+)*)\.(en|fr)\.mdx$/;

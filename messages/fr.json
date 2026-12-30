@@ -272,14 +272,9 @@
     "invalidTitle": "Ce lien n'est plus valide",
     "invalidLead": "Il a peut-être été copié en partie. Utilisez le lien de désabonnement au bas du dernier courriel reçu."
   },
-  "retired": {
-    "lead": "Ce billet fait maintenant partie de l'histoire de Krizaka.",
-    "link": "Lire le chapitre : {title}",
-    "linkPost": "Lire le billet : {title}",
-    "linkStory": "Lire l'histoire de Krizaka",
-    "leadBasics": "Ce billet vit maintenant dans « Les bases ».",
-    "leadPage": "Cette page n’existe plus : le blogue tient maintenant sur une seule page, l’histoire de Krizaka.",
-    "linkBasics": "Lire « Les bases »"
+  "moved": {
+    "lead": "Cette page a changé d’adresse :",
+    "language": "Français"
   },
   "curve": {
     "title": "Les tickets de l'organisation krizaka, en cumul",

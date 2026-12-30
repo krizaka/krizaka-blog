@@ -60,13 +60,13 @@ test("a cover without a srcset, an AVIF source, a high priority or a preload is 
 
 test("a draft basics page does not need a cover; a published one does (krizaka-blog#2912)", () => {
   const draftBasics = page({ body: '<h1>Title</h1><p class="bl-draft">Draft notice</p>' });
-  assert.deepEqual(pageProblems(draftBasics, "basics/my-post/"), [], "draft basics: no cover required");
+  assert.deepEqual(pageProblems(draftBasics, "en/basics/my-post/"), [], "draft basics: no cover required");
   assert.deepEqual(pageProblems(draftBasics, "fr/basics/my-post/"), [], "FR draft basics: no cover required");
-  assert.match(pageProblems(page(), "basics/my-post/").join(), /cover/, "published basics: cover required");
+  assert.match(pageProblems(page(), "en/basics/my-post/").join(), /cover/, "published basics: cover required");
   assert.match(pageProblems(page(), "fr/basics/my-post/").join(), /cover/, "FR published basics: cover required");
 });
 
-/* A retired post's stub (app/components/pages/RetiredPost.tsx, exported as the static page at the old address): it has no title,
+/* A retired post's stub (scripts/write-stubs.mjs): it has no title,
    no description and no h1, so it is checked as a stub: a 0-second refresh, a canonical to the same address, noindex, and a
    visible link. The article checks stay on every live post. */
 const stub = (
@@ -121,7 +121,7 @@ const homeHtml = ({
 
 test("the built home: the sentence, one Featured card (the newest), the others newest first, Featured not repeated", () => {
   assert.deepEqual(homeProblems(homeHtml()), []);
-  assert.deepEqual(pageProblems(homeHtml(), ""), []);
+  assert.deepEqual(pageProblems(homeHtml(), "en/"), []);
   assert.deepEqual(pageProblems(homeHtml(), "fr/"), []);
   assert.match(homeProblems(homeHtml({ sentence: "" })).join(), /sentence/);
   assert.match(homeProblems(homeHtml({ rows: [row(1), row(2)] })).join(), /newest first/);
@@ -133,7 +133,7 @@ test("the built home: the sentence, one Featured card (the newest), the others n
     homeProblems(homeHtml().replace(/<section aria-labelledby="featured"[\s\S]*?<\/section>/, "")).join(),
     /no Featured/,
   );
-  assert.match(pageProblems(homeHtml({ rows: [] }), "").join(), /no chapter/);
+  assert.match(pageProblems(homeHtml({ rows: [] }), "en/").join(), /no chapter/);
 });
 
 test("the built home: a start line links chapter 1 and the basics, and there are exactly three h2 (krizaka-internal#3600)", () => {
@@ -200,12 +200,14 @@ test("removed addresses: the sections with anything after, the two indexes exact
   for (const href of [
     "/tags/",
     "/tags/ai/",
+    "/en/tags/ai/",
     "/fr/series/x",
     "/search/",
     "/saved/",
     "/feed/",
     "/fr/feed/",
     "/story/",
+    "/en/story/",
     "/fr/story/",
     "/posts/",
   ])
@@ -214,6 +216,7 @@ test("removed addresses: the sections with anything after, the two indexes exact
     "/story/why/",
     "/basics/",
     "/basics/x/",
+    "/en/story/why/",
     "/feed.xml",
     "/atom.xml",
     "/",

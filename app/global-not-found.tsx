@@ -43,7 +43,7 @@ export default function GlobalNotFound() {
               actions={
                 <div className="kz-404-actions">
                   <Button asChild variant="primary" size="md">
-                    <a href="/">{en.back}</a>
+                    <a href="/en/">{en.back}</a>
                   </Button>
                   <Button asChild variant="ghost" size="md">
                     <a href="/fr/" lang="fr">

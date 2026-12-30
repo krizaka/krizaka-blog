@@ -40,8 +40,8 @@ export function postPageProblems(html, { signs, hasOther }) {
     navigation, at least one chapter (`/story/<slug>/`) and the story index (the home of its language). */
 export function bookProblems(html, { locale }) {
   const page = readHtml(html);
-  const home = locale === "fr" ? "/fr/" : "/";
-  const chapter = new RegExp(`^${locale === "fr" ? "/fr" : ""}/story/[^/]+/$`);
+  const home = `/${locale}/`;
+  const chapter = new RegExp(`^/${locale}/story/[^/]+/$`);
   const navs = page.tags("nav");
   const links = (nav) => page.tags("a").filter((a) => a.startIndex > nav.startIndex && a.endIndex < nav.endIndex);
   const book = navs.some(
@@ -74,7 +74,7 @@ function builtPost(dir, out, file, signing) {
   const { data } = matter(readFileSync(join(dir, file), "utf8"));
   if (data.draft) return null;
   const [, slug, locale] = m;
-  const page = join(out, locale === "en" ? "" : "fr", "basics", slug, "index.html");
+  const page = join(out, locale, "basics", slug, "index.html");
   if (!existsSync(page)) return null;
   return {
     id: `${locale}/${slug}`,
@@ -91,7 +91,7 @@ function builtChapter(root, out, file) {
   if (!m) return null;
   const { data } = matter(readFileSync(join(root, "content/chapters", file), "utf8"));
   const [, slug, locale] = m;
-  const page = join(out, locale === "en" ? "" : "fr", "story", slug, "index.html");
+  const page = join(out, locale, "story", slug, "index.html");
   if (data.draft || !existsSync(page)) return null;
   return { id: `${locale}/story/${slug}`, locale, html: readFileSync(page, "utf8") };
 }

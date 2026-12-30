@@ -107,7 +107,7 @@ function stripTrailingSlashes(value) {
   return value.slice(0, end);
 }
 
-/* A retired post's stub (app/components/pages/RetiredPost.tsx): no title, description or h1, but a 0-second refresh, a canonical to
+/* The file at an old address (scripts/write-stubs.mjs): no description or h1, but a 0-second refresh, a canonical to
    the same address, noindex and a visible link to it. The problems; an empty list when it is fine. */
 export function stubProblems(html) {
   const out = [];
@@ -148,7 +148,7 @@ const isInside = (el, ancestor) => {
   return false;
 };
 
-/** The home (`/`, `/fr/`): the sentence, one Featured card (the newest chapter), and the other chapters newest first, Featured not repeated. */
+/** The home (`/en/`, `/fr/`): the sentence, one Featured card (the newest chapter), and the other chapters newest first, Featured not repeated. */
 export function homeProblems(html) {
   const out = [];
   const page = readHtml(html);
@@ -193,7 +193,7 @@ export const REMOVED_INDEXES = ["/story/", "/posts/"];
 
 /** True when an address (`/tags/ai/`, `/fr/story/`) is one the one-page blog removed. */
 export function isRemovedAddress(href) {
-  const path = href.startsWith("/fr/") ? href.slice(3) : href;
+  const path = href.replace(/^\/(en|fr)(?=\/)/, "");
   return REMOVED_INDEXES.includes(path) || REMOVED_SECTIONS.some((section) => path.startsWith(`/${section}/`));
 }
 
@@ -211,15 +211,15 @@ export function removedLinkProblems(html) {
 export function pageProblems(html, rel) {
   if (/http-equiv="refresh"/i.test(html)) return stubProblems(html);
   const out = [...metaProblems(html), ...removedLinkProblems(html)];
-  if (rel === "" || rel === "fr/") out.push(...homeProblems(html));
+  if (rel === "en/" || rel === "fr/") out.push(...homeProblems(html));
   if (rel && CHAPTER.test(rel)) out.push(...coverProblems(html));
   if (rel && BASICS.test(rel) && !html.includes('class="bl-draft"')) out.push(...coverProblems(html));
   return out;
 }
-/** `story/x/` or `fr/story/x/`: a chapter, which carries a cover always, draft or not (krizaka-blog#280). */
-const CHAPTER = /^(fr\/)?story\/[^/]+\/$/;
-/** `basics/x/` or `fr/basics/x/`: a shelf post, which carries a cover only when published (not a draft). */
-const BASICS = /^(fr\/)?basics\/[^/]+\/$/;
+/** `en/story/x/` or `fr/story/x/`: a chapter, which carries a cover always, draft or not (krizaka-blog#280). */
+const CHAPTER = /^(en|fr)\/story\/[^/]+\/$/;
+/** `en/basics/x/` or `fr/basics/x/`: a shelf post, which carries a cover only when published (not a draft). */
+const BASICS = /^(en|fr)\/basics\/[^/]+\/$/;
 
 /** The folders of the build that are not pages to check: the editor, the private preview, assets, the 404. */
 export const SKIPPED = ["admin", "preview", "_next", "og", "fr/og", "404", "_not-found"];

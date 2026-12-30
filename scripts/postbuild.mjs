@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* After `next build`: llms.txt (llmstxt.org) written next to the pages in out/. The blog is one page, the story
+/* After `next build`: the files at the old addresses (write-stubs.mjs), and llms.txt (llmstxt.org) next to the pages in out/. The blog is one page, the story
    (krizaka-blog#123): llms.txt says so, lists the chapters in reading order (1 → N) in each language, then « The basics », then
    the family. The text is `llmsText`, pure and tested (tests/llms.test.mjs). */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -9,6 +9,7 @@ import matter from "gray-matter";
 import { publicRepoUrl, resolveLinks, siteUrl } from "../lib/links.ts";
 import { writeOffline } from "./offline.mjs";
 import { buildInfo } from "./build-info.mjs";
+import { writeStubs } from "./write-stubs.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const SITE = siteUrl("blog");
@@ -39,22 +40,21 @@ export function readEntries(dir, show = false) {
 
 /** llms.txt: the story's chapters in reading order, then the basics (newest first), per language, then the family. */
 export function llmsText({ chapters, posts }) {
-  const prefix = (l) => (l === "fr" ? "/fr" : "");
   const story = (l) =>
     chapters
       .filter((c) => c.locale === l)
       .sort((a, b) => a.chapter - b.chapter)
-      .map((c) => `${c.chapter}. [${c.title}](${SITE}${prefix(l)}/story/${c.slug}/): ${c.description}`)
+      .map((c) => `${c.chapter}. [${c.title}](${SITE}/${l}/story/${c.slug}/): ${c.description}`)
       .join("\n") || "- (no chapter published yet)";
   const basics = (l) =>
     posts
       .filter((p) => p.locale === l)
       .sort((a, b) => b.date.localeCompare(a.date))
-      .map((p) => `- [${p.title}](${SITE}${prefix(l)}/basics/${p.slug}/): ${p.description}`)
+      .map((p) => `- [${p.title}](${SITE}/${l}/basics/${p.slug}/): ${p.description}`)
       .join("\n") || "- (no post published yet)";
   return `# Krizaka Blog
 
-> The building notes of Krizaka (${siteUrl("www")}), told by its founder in Montréal: one page, the story, in chapters you read in order, and a few basics to understand them. English at ${SITE}/, French at ${SITE}/fr/. Feeds: ${SITE}/feed.xml, ${SITE}/atom.xml.
+> The building notes of Krizaka (${siteUrl("www")}), told by its founder in Montréal: one page, the story, in chapters you read in order, and a few basics to understand them. English at ${SITE}/en/, French at ${SITE}/fr/. Feeds: ${SITE}/feed.xml, ${SITE}/atom.xml.
 
 ## The story (English), in reading order
 
@@ -83,12 +83,11 @@ ${basics("fr")}
 
 /** llms-full.txt: the same story with what each chapter holds (its period, the sections it walks through, the figures it gives), so a model can choose a chapter without opening them all. */
 export function llmsFullText({ chapters, posts }) {
-  const prefix = (l) => (l === "fr" ? "/fr" : "");
   const chapter = (c) => {
     const periodSuffix = c.period ? ` (${c.period})` : "";
     return [
       `### ${c.chapter}. ${c.title}`,
-      `${SITE}${prefix(c.locale)}/story/${c.slug}/${periodSuffix}`,
+      `${SITE}/${c.locale}/story/${c.slug}/${periodSuffix}`,
       c.description,
       c.headings.length ? `Sections: ${c.headings.join(" / ")}` : "",
       ...c.stats.map((s) => `- ${s.value} ${s.label}`),
@@ -121,5 +120,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(join(root, "out/llms-full.txt"), llmsFullText({ chapters, posts }));
   writeFileSync(join(root, "out/build.json"), JSON.stringify(buildInfo(process.env.APP_COMMIT)) + "\n");
   if (!process.env.APP_PREVIEW_PATH) await writeOffline(join(root, "out"), chapters);
-  console.log(`postbuild: llms.txt, llms-full.txt (${chapters.length} chapters, ${posts.length} posts)`);
+  const stubs = writeStubs(join(root, "out"), { previewPath: process.env.APP_PREVIEW_PATH });
+  console.log(
+    `postbuild: llms.txt, llms-full.txt (${chapters.length} chapters, ${posts.length} posts), ${stubs} old addresses`,
+  );
 }

@@ -13,14 +13,14 @@ import { isRedirectStub } from "../lib/retired-core.mjs";
 
 const args = process.argv.slice(2);
 const base = (args[args.indexOf("--base") + 1] || "http://localhost:3000").replace(/\/$/, "");
-const paths = ["/", "/fr/"];
+const paths = ["/en/", "/fr/"];
 args.forEach((a, i) => a === "--path" && paths.push(args[i + 1]));
-/* --posts <out dir>: every post and every chapter the build wrote, in both languages (out/basics/<slug>/, out/fr/story/<slug>/…),
+/* --posts <out dir>: every post and every chapter the build wrote, in both languages (out/en/basics/<slug>/, out/fr/story/<slug>/…),
    minus the redirect stubs: they leave at once for another page (check-meta checks them), krizaka-internal#4029. */
 const isLayoutPage = (file) => existsSync(file) && !isRedirectStub(readFileSync(file, "utf8"));
 const postsDir = args.includes("--posts") ? args[args.indexOf("--posts") + 1] : undefined;
 if (postsDir) {
-  for (const prefix of ["", "fr/"])
+  for (const prefix of ["en/", "fr/"])
     for (const section of ["basics", "story"]) {
       const dir = join(postsDir, prefix, section);
       if (existsSync(dir))
@@ -260,7 +260,7 @@ const ring = () => {
 const problems = [];
 const browser = await chromium.launch();
 try {
-  for (const path of ["/basics/", "/fr/basics/", "/", "/fr/"]) {
+  for (const path of ["/en/basics/", "/fr/basics/", "/en/", "/fr/"]) {
     const page = await browser.newPage({ viewport: { width: BASICS_FIT.width, height: BASICS_FIT.height } });
     await page.goto(base + path, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
@@ -268,7 +268,7 @@ try {
       problems.push(`${path} @${BASICS_FIT.width}: ${p}`);
     await page.close();
   }
-  for (const path of ["/", "/fr/"])
+  for (const path of ["/en/", "/fr/"])
     for (const screen of FIRST_SCREENS) {
       const page = await browser.newPage({ viewport: screen });
       await page.goto(base + path, { waitUntil: "load" });

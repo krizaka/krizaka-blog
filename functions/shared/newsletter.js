@@ -58,8 +58,7 @@ function readToken(token, purpose, secret, now = Date.now()) {
   return { email: normalizeEmail(body.e), locale: pickLocale(body.l) };
 }
 
-const localePrefix = (locale) => (locale === "fr" ? "/fr" : "");
-const pageUrl = (locale, path) => `${SITE}${localePrefix(locale)}${path}`;
+const pageUrl = (locale, path) => `${SITE}/${locale}${path}`;
 /** An action link. `l` (the language) only chooses the page an expired link lands on; the token carries the rest. */
 const actionUrl = (action, token, locale) =>
   `${SITE}/api/newsletter/${action}?t=${encodeURIComponent(token)}${locale === "fr" ? "&l=fr" : ""}`;
@@ -79,7 +78,7 @@ const WORDS = {
     whyConfirm:
       "You receive this e-mail because this address was entered in the subscription form of blog.krizaka.com.",
     unsubscribe: (link) => `Unsubscribe in one click: ${link}`,
-    privacy: `What we keep and why: ${SITE}/newsletter/`,
+    privacy: `What we keep and why: ${SITE}/en/newsletter/`,
     sender: (address) =>
       `Sent by Technologies Krizaka Inc. (Krizaka), ${address}. Contact: https://www.krizaka.com/contact`,
   },
