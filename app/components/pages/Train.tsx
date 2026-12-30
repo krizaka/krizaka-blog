@@ -112,7 +112,7 @@ export function Train({ frames, labels, label }: Readonly<{ frames: Frame[]; lab
 
   return (
     <FigureFrame caption={caption}>
-      <div className="overflow-x-auto p-4" tabIndex={0} role="group" aria-label={caption}>
+      <section className="overflow-x-auto p-4" tabIndex={0} aria-label={caption}>
         <svg
           className="mx-auto block h-auto w-full min-w-136"
           viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
@@ -136,7 +136,7 @@ export function Train({ frames, labels, label }: Readonly<{ frames: Frame[]; lab
             <Car key={car.id} name={car.name} car={placed.get(car.id)} labels={labels} />
           ))}
         </svg>
-      </div>
+      </section>
       <div className="bl-inset p-4">
         <output className="block min-h-12">
           {format(labels.controls.progress, { k: String(at + 1), n: String(frames.length) })} ·{" "}

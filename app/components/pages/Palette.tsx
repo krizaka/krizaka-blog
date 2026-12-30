@@ -45,7 +45,7 @@ export function Palette({ label, locale, words }: Readonly<{ label: string; loca
   const number = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return (
     <FigureFrame caption={label} bare>
-      <ProseTable label={t.post.table}>
+      <ProseTable label={label}>
         <thead>
           <tr>
             <th scope="col">{t.palette.product}</th>

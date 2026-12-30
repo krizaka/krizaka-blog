@@ -8,8 +8,8 @@ export function ProseTable({
   children,
 }: Readonly<{ label: string; flush?: boolean; children: ReactNode }>) {
   return (
-    <div className={flush ? "bl-table bl-flush" : "bl-table"} tabIndex={0} role="group" aria-label={label}>
+    <section className={flush ? "bl-table bl-flush" : "bl-table"} tabIndex={0} aria-label={label}>
       <table>{children}</table>
-    </div>
+    </section>
   );
 }

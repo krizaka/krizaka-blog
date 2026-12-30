@@ -175,3 +175,23 @@ test("the reading page passes axe in both themes", async () => {
         assert.deepEqual(found, [], `${path} ${theme} @${viewport.width}`);
       }
 });
+
+test("a table of a text is named by its columns", async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(`${site.base}/en/story/we-moved-the-factory-in-three-days/`);
+    const named = await page
+      .locator(".bl-table")
+      .evaluateAll((tables) =>
+        tables.map((table) => [
+          table.getAttribute("aria-label"),
+          [...table.querySelectorAll("thead th")].map((cell) => cell.textContent.trim()).join(", "),
+        ]),
+      );
+    assert.ok(named.length > 3);
+    for (const [name, columns] of named) assert.equal(name, columns);
+    assert.equal(new Set(named.map(([name]) => name)).size, named.length, "each table has its own name");
+  } finally {
+    await page.close();
+  }
+});

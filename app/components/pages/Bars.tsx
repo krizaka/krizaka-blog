@@ -68,7 +68,7 @@ export function Bars({
           labels={labels}
         />
       </div>
-      <ProseTable label={t.post.table} flush>
+      <ProseTable label={label} flush>
         <thead>
           <tr>
             <th scope="col">{t.bars.category}</th>

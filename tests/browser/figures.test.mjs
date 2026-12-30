@@ -23,7 +23,7 @@ after(async () => {
   site?.close();
 });
 
-/** What axe refuses on a page, and what makes the page or one of its figures scroll sideways, but code, a box the keyboard reaches and a chart (it holds its words for screen readers in one pixel). */
+/** What axe refuses on a page, and what makes the page or one of its figures scroll sideways, but code, a box or a row of tabs the keyboard moves in and a chart (it holds its words for screen readers in one pixel). */
 async function problemsOf({ path, width, theme }) {
   const context = await browser.newContext({
     serviceWorkers: "block",
@@ -42,7 +42,7 @@ async function problemsOf({ path, width, theme }) {
       const cut = [...document.querySelectorAll(".bl-frame, .bl-frame :not(pre, pre *)")]
         .filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline")
         .filter((el) => !el.querySelector("pre") && el.tabIndex < 0 && !el.closest(".kzc"))
-        .filter((el) => !el.closest('[tabindex="0"]'))
+        .filter((el) => !el.closest('[tabindex="0"], [role="tablist"]'))
         .map((el) => `${el.tagName} « ${el.textContent.slice(0, 40)} » scrolls`);
       const { violations } = await globalThis.axe.run();
       return [...wide, ...cut, ...violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target}`))];
