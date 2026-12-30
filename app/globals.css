@@ -142,27 +142,12 @@ html::view-transition-new(.kz-page) {
   box-shadow: none;
 }
 
-/* ─── Reading pages: the article, its meta line, its prose ─── */
-.bl-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-  color: var(--kz-text-secondary);
+/* ─── Reading pages: the head, the cover, the text with its contents (ReadingPage) ─── */
+.bl-reading-head .kz-hero-title {
+  max-width: 24ch;
 }
-.bl-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  list-style: none;
-}
-.bl-article {
-  max-width: 68ch;
-  margin-inline: auto;
-}
-.bl-post-layout .bl-article {
-  margin-inline: 0;
+.bl-reading-head .kz-hero-lead {
+  max-width: var(--bl-measure);
 }
 .bl-cover {
   display: block;
@@ -170,32 +155,85 @@ html::view-transition-new(.kz-page) {
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
+  background-size: cover;
   border-radius: var(--kz-radius-lg, 16px);
-  border: 1px solid var(--kz-border-default);
-  margin-bottom: 2rem;
+}
+/* Gap S9: TocLayout puts the contents in a narrow column on the left. The text starts on the page's left edge and they stand on its
+   right; under 64rem they are a row of chips above it. Until krizaka-internal#8095. */
+@media (min-width: 64rem) {
+  .bl-reading.kz-toc-layout {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    column-gap: 4rem;
+  }
+  .bl-reading > .kz-toc-aside {
+    order: 2;
+    max-height: calc(100dvh - var(--kz-anchor-offset) - 2rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 63.999rem) {
+  .bl-reading.kz-toc-layout {
+    row-gap: 1.5rem;
+  }
+}
+/* Gap S11: the label of the contents is set in the typewriter face. */
+.bl-reading .kz-toc .kz-label {
+  font-family: var(--kz-font-sans);
+  font-size: var(--kz-type-body-sm-size);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--kz-text-secondary);
+}
+.bl-reading .kz-toc a {
+  min-height: 2.75rem;
+}
+/* Gap S10: no reading column for a long text. One measure for the head and the text, the token of a long read from 48rem. */
+.bl-article {
+  max-width: var(--bl-measure);
 }
 .bl-prose {
-  font-size: 1.0938rem;
-  line-height: 1.78;
+  font-size: var(--kz-type-body-md-size);
+  line-height: 1.6;
+  letter-spacing: var(--kz-type-body-md-tracking);
   color: var(--kz-text-primary);
 }
+@media (min-width: 48rem) {
+  .bl-prose {
+    font-size: var(--kz-type-body-lg-size);
+    line-height: var(--kz-type-body-lg-line-height);
+    letter-spacing: var(--kz-type-body-lg-tracking);
+  }
+}
 .bl-prose > * + * {
-  margin-top: 1.25rem;
+  margin-top: 1.1em;
+}
+.bl-prose :is(h2, h3) {
+  font-family: var(--kz-font-display);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--kz-text-title, var(--kz-text-primary));
 }
 .bl-prose h2 {
-  font-family: var(--kz-font-display);
-  font-size: 1.625rem;
+  font-size: 1.45em;
   line-height: 1.25;
-  font-weight: 400;
-  margin-top: 2.75rem;
-  letter-spacing: -0.02em;
 }
 .bl-prose h3 {
-  font-family: var(--kz-font-display);
-  font-size: 1.25rem;
+  font-size: 1.15em;
   line-height: 1.3;
-  font-weight: 400;
-  margin-top: 2rem;
+}
+/* In `em` of the title itself, which is larger than the text. */
+.bl-prose > * + h2 {
+  margin-top: 1.65em;
+}
+.bl-prose > * + h3 {
+  margin-top: 1.55em;
+}
+/* The contents mark the title that crosses a band 15 % to 30 % down the window (@krizaka/ui/toc): a title a link leads to stops
+   inside it, never above. */
+.bl-prose :is(h2, h3)[id] {
+  scroll-margin-top: max(0px, 15vh - var(--kz-anchor-offset) + 1px);
 }
 .bl-prose p,
 .bl-prose li {
@@ -466,88 +504,6 @@ picture {
   }
 }
 
-/* ─── The series box ─── */
-.bl-series {
-  margin-bottom: 2rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--kz-border-default);
-  border-inline-start: 3px solid var(--kz-accent);
-  border-radius: 0;
-  background: var(--kz-surface-1);
-  font-size: 0.9375rem;
-}
-.bl-series-title {
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-  color: var(--kz-text-secondary);
-  margin-bottom: 0.5rem;
-}
-.bl-series-title a,
-.bl-series li a {
-  color: var(--kz-accent-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.bl-series ol {
-  padding-inline-start: 1.5rem;
-  display: grid;
-  gap: 0.25rem;
-  list-style: decimal;
-}
-.bl-series li[aria-current="page"] {
-  font-weight: 650;
-  color: var(--kz-text-primary);
-}
-/* Share (app/components/engage): Krizaka UI buttons in wrapping rows, nothing past the column on a phone. */
-.bl-engage {
-  margin-top: 2.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--kz-border-subtle);
-  display: grid;
-  gap: 0.75rem;
-}
-.bl-engage-title {
-  font-family: var(--kz-font-display);
-  font-size: 1.125rem;
-  font-weight: 400;
-  color: var(--kz-text-primary);
-}
-.bl-share {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-}
-/* Every item of the share row is the one discreet link: no border, no background, the secondary text, an underline on hover
-   (krizaka-internal#3907); the two <button>s keep their semantics and the focus ring. */
-.bl-share > :is(a, button) {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 1.5rem;
-  padding: 0 0.25rem;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  font: inherit;
-  font-size: 0.875rem;
-  line-height: 1.5rem;
-  color: var(--kz-text-secondary);
-  text-decoration: none;
-  border-radius: 2px;
-  cursor: pointer;
-}
-.bl-share > :is(a, button):hover {
-  color: var(--kz-text-primary);
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-.bl-share > :is(a, button):focus-visible {
-  outline: 2px solid var(--kz-accent);
-  outline-offset: 2px;
-}
-
 /* ─── The utilisation calculator ─── */
 .bl-calc {
   margin: 2rem 0;
@@ -600,189 +556,7 @@ picture {
   line-height: 1.5;
 }
 
-/* ─── Reading progress: a hairline under the bar that follows the scroll (CSS scroll timeline, no script). Browsers
-   without scroll timelines show nothing; under reduced motion it still tracks the position (it is not an animation the
-   reader watches, it is where they are). ─── */
-.bl-progress {
-  display: none;
-}
-@supports (animation-timeline: scroll()) {
-  .bl-progress {
-    display: block;
-    position: fixed;
-    inset: 0 0 auto 0;
-    height: 2px;
-    z-index: 60;
-    pointer-events: none;
-    background: var(--kz-accent);
-    transform-origin: 0 50%;
-    transform: scaleX(0);
-    animation: bl-progress linear both;
-    animation-timeline: scroll(root block);
-  }
-  @keyframes bl-progress {
-    to {
-      transform: scaleX(1);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bl-progress {
-      animation-duration: auto !important;
-    }
-  }
-}
-
-/* ─── The post's title block ─── */
-.bl-eyebrow {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.625rem;
-}
-.bl-eyebrow a {
-  color: inherit;
-  text-decoration: none;
-}
-.bl-eyebrow a:hover {
-  color: var(--kz-text-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.bl-eyebrow a + a::before {
-  content: "·";
-  margin-inline-end: 0.625rem;
-  color: var(--kz-text-secondary);
-}
-.bl-post-hero .kz-hero-title {
-  max-width: 22ch;
-}
-.bl-byline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  margin-top: 0.5rem;
-  /* The text column: the hero's extra slot shrink-wraps its child, which left the link mid-row. The row fills the column and stops at
-     the lead's measure (42.5rem = the hero lead's 680px) so the link sits at the lead's right edge (krizaka-internal#3907). */
-  width: 100%;
-  max-width: 42.5rem;
-}
-.bl-byline-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  border: 1px solid var(--kz-border-default);
-  background: var(--kz-surface-1);
-  overflow: hidden;
-}
-.bl-byline-mark img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.bl-byline-text {
-  display: grid;
-  gap: 0.125rem;
-  /* flex-basis 0: the text shares the row with the avatar and wraps inside itself; with `auto` its full one-line width pushed
-     the whole block under the avatar on a phone (krizaka-internal#3880). */
-  flex: 1 1 0;
-  min-width: 0;
-}
-.bl-byline-mark {
-  flex: none;
-}
-.bl-byline-name {
-  line-height: 1.5rem;
-  font-weight: 650;
-  color: var(--kz-text-primary);
-  font-size: 0.9375rem;
-}
-.bl-byline-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.5rem;
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-  color: var(--kz-text-secondary);
-}
-.bl-byline-time {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-/* The post's actions (other language, read later): one row, the same Button size, centred on the author block; on a
-   phone they wrap under the author line, aligned left. */
-.bl-byline-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-inline-start: auto;
-  /* On the name's line: the avatar stays centred on the two lines, the link takes the name's line box. */
-  align-self: flex-start;
-}
-/* The other language: a discreet text link, not a button (founder 2026-11-15). */
-.bl-byline-other {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 1.5rem;
-  font-size: 0.875rem;
-  line-height: 1.5rem;
-  color: var(--kz-text-secondary);
-  text-decoration: none;
-  border-radius: 2px;
-}
-.bl-byline-other:hover {
-  color: var(--kz-text-primary);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-.bl-byline-other:focus-visible {
-  outline: 2px solid var(--kz-accent);
-  outline-offset: 2px;
-}
-@media (max-width: 40rem) {
-  .bl-byline-actions {
-    flex-basis: 100%;
-    margin-inline-start: 0;
-    align-self: auto;
-  }
-}
-
-/* ─── The body: the reading measure beside a sticky contents column (desktop); no contents row on a phone ─── */
-.bl-post-layout {
-  grid-template-columns: 13rem minmax(0, 1fr);
-  gap: clamp(2rem, 4vw, 4rem);
-}
-@media (max-width: 63.99rem) {
-  .bl-post-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .bl-post-layout > .kz-toc-aside {
-    display: none;
-  }
-}
-.bl-post-layout .kz-toc-aside {
-  max-height: calc(100dvh - var(--kz-anchor-offset) - 2rem);
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.bl-post-layout .kz-toc a {
-  font-weight: 500;
-  line-height: 1.35;
-  padding-block: 6px;
-}
-.bl-prose h2 {
-}
-.bl-prose > p:first-child {
-  font-size: 1.1875rem;
-  line-height: 1.7;
-  color: var(--kz-text-primary);
-}
-.bl-prose figure,
+.bl-prose figure:not(.bl-table),
 .bl-prose .bl-figure {
   margin-block: 2.25rem;
 }
@@ -1283,24 +1057,6 @@ picture {
   margin-top: 0;
 }
 
-/* Text links: an underline on hover, never a glow. */
-.bl-eyebrow a:hover,
-.bl-byline-lang:hover,
-.bl-series-title a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  box-shadow: none;
-}
-
-/* Following a post: e-mail first (the newsletter form, #subscribe), the RSS feed as a quiet second. */
-.bl-follow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin-top: 2rem;
-}
-
 /* ═══ The reading page in the Cahier (krizaka-ui ADR-004, #417) ═══════════════════════════════════════════════════════
    Calm long-form: every figure (image, clip) numbered in its caption, set in the typewriter like a plate's legend;
    the footnotes (GFM `[^1]`) set as a book's notes under a short rule; every figure of a statistic or a table in lining,
@@ -1369,229 +1125,6 @@ picture {
   font-size: 0.75em;
   text-decoration: none;
   padding-inline: 0.125em;
-}
-
-/* A chapter of the story (ChapterPage): sober head and foot (ChapterHead, ChapterFoot of @krizaka/ui); the arcade stays in
-   the round markers and the stats, never inside the reading column's text. Colours are the tokens'; story.css carries the light rules. */
-/* The head is the first screen: it clears the bar as a PageHero does. */
-.bl-chapter-top {
-  padding-top: var(--kz-hero-top);
-}
-.bl-chapter-cover {
-  width: 100%;
-  max-width: 56rem;
-  margin: 1.5rem 0 0;
-}
-.bl-prose .bl-round {
-  margin-top: 2.75rem;
-}
-.bl-prose .bl-round + h2 {
-  margin-top: 0.5rem;
-}
-.bl-chapter-stats {
-  margin-top: 3rem;
-}
-.bl-chapter-stats .kzs-banner.kzs-arcade[data-size="lg"] .kzs-banner-title {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-}
-.bl-chapter-stats .bl-num a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-/* The author's name leads to his story (/about/): ink, a hairline under it, the accent on hover. */
-.bl-byline-story {
-  color: var(--kz-text-primary);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--kz-border-strong, currentColor);
-}
-.bl-byline-story:hover {
-  color: var(--kz-accent);
-  text-decoration-color: currentColor;
-}
-
-.bl-take-label {
-  margin: 0;
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--kz-text-primary);
-}
-.bl-take-size {
-  font-family: var(--kz-font-mono);
-  font-size: 0.6875rem;
-  font-weight: 400;
-  color: var(--kz-text-secondary);
-}
-
-/* The books at the end of a chapter (krizaka-internal#2002): two scopes in plain text, « This chapter » and « The whole story », each with
-   its EPUB · PDF links. */
-.bl-take-line {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--kz-border-subtle);
-  font-size: 0.875rem;
-  color: var(--kz-text-secondary);
-}
-.bl-take-head {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.bl-take-scopes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2.5rem;
-}
-.bl-take-scope {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  align-items: last baseline;
-  gap: 0.5rem 0.75rem;
-}
-.bl-take-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-.bl-take-for b {
-  color: var(--kz-text-primary);
-  font-weight: 600;
-}
-.bl-take-count {
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-}
-.bl-take-dot {
-  color: var(--kz-border-strong);
-}
-.bl-take-link {
-  color: var(--kz-text-primary);
-  font-weight: 550;
-  text-decoration: underline;
-  text-decoration-color: var(--kz-border-strong);
-  text-underline-offset: 4px;
-}
-.bl-take-link:hover,
-.bl-take-link:focus-visible {
-  color: var(--kz-accent-text);
-  text-decoration-color: var(--kz-accent-text);
-}
-@media (max-width: 36rem) {
-  .bl-take-scopes {
-    flex-direction: column;
-  }
-}
-@media print {
-  .bl-take-line {
-    display: none;
-  }
-}
-
-/* Signature (founder 2026-10-31): the founder's line and his pen signature at the end of his chapters. A page of the notebook:
-   the line in the display serif, tilted a hair like a note written in the margin; the strokes in ink (currentColor), the
-   underline in the accent. They draw themselves once, one after the other, when the block arrives; still under reduced motion. */
-.bl-sign {
-  display: grid;
-  gap: 1rem;
-  justify-items: end;
-  max-width: 42rem;
-  margin: 0.5rem auto 0;
-  padding: 1.5rem 0 0.5rem;
-  border-top: 1px dashed var(--kz-border-default);
-  color: var(--kz-text-primary);
-}
-.bl-sign-quote {
-  margin: 0;
-  justify-self: stretch;
-  font-family: var(--kz-font-display);
-  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
-  line-height: 1.45;
-  color: var(--kz-text-secondary);
-  transform: rotate(-0.6deg);
-  transform-origin: left center;
-}
-.bl-sign-quote p::before {
-  content: "« ";
-}
-.bl-sign-quote p::after {
-  content: " »";
-}
-.bl-sign-quote:lang(en) p::before {
-  content: "“";
-}
-.bl-sign-quote:lang(en) p::after {
-  content: "”";
-}
-.bl-sign-hand {
-  margin: 0;
-  display: grid;
-  justify-items: center;
-  gap: 0.125rem;
-}
-.bl-sign-svg {
-  width: clamp(9.5rem, 40vw, 13rem);
-  height: auto;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transform: rotate(-3deg);
-}
-.bl-sign-flourish {
-  stroke: var(--kz-accent);
-  stroke-width: 1.6;
-}
-.bl-sign-name {
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  color: var(--kz-text-tertiary, var(--kz-text-secondary));
-}
-/* The author's GitHub, beside his name. */
-.bl-sign-github {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  color: var(--kz-text-secondary);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-.bl-sign-github:hover {
-  color: var(--kz-text-primary, var(--kz-text-secondary));
-}
-.bl-sign-github:focus-visible {
-  outline: 2px solid var(--kz-ring);
-  outline-offset: 2px;
-}
-.bl-sign.kz-in .bl-sign-svg path {
-  stroke-dasharray: 1;
-  animation: bl-sign-draw 0.42s cubic-bezier(0.5, 0, 0.3, 1) calc(0.25s + var(--i) * 0.3s) both;
-}
-@keyframes bl-sign-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bl-sign.kz-in .bl-sign-svg path {
-    animation: none;
-  }
-}
-@media print {
-  .bl-sign-svg path {
-    animation: none !important;
-  }
 }
 
 /* The merge train (app/components/pages/Train.tsx): cars on a yard drawn from the tokens, moved between beats by a CSS

@@ -222,10 +222,7 @@ test("a renamed chapter keeps its book's identifier", async () => {
 });
 
 test("the site links the downloads on each chapter, on the home and in the three feeds; CI makes and checks them", () => {
-  assert.match(
-    read("app/components/pages/ChapterPage.tsx"),
-    /<TakeStory locale=\{locale\} bookKey=\{chapter\.slug\} compact \/>/,
-  );
+  assert.match(read("app/components/pages/ReadingPage.tsx"), /<TakeStory locale=\{locale\} bookKey=\{bookKey\} \/>/);
   assert.match(read("app/components/pages/HomePage.tsx"), /<TakeStory locale=\{locale\} \/>/);
   const feeds = read("lib/feeds.ts");
   assert.match(feeds, /<enclosure url=/);

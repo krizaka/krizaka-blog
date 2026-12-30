@@ -40,9 +40,12 @@ test("the theme follows the system, and the browser's frame has the paper of the
   assert.ok(css.includes(`--kz-text-secondary: light-dark(${INK.secondary}`), "the second ink is the library's");
 });
 
-test("an anchor lands under the bar: the window keeps its height, and nothing adds to it", () => {
+test("an anchor lands under the bar: the window keeps its height, and only a title of a text adds to it, to be the one marked", () => {
   const css = read("app/globals.css");
   assert.match(css, /--kz-anchor-offset: 6rem;/);
   assert.match(css, /scroll-padding-top: var\(--kz-anchor-offset\);/);
-  assert.deepEqual(css.match(/scroll-margin-top: [^;]+/g), ["scroll-margin-top: 0"]);
+  assert.deepEqual(css.match(/scroll-margin-top: [^;]+/g), [
+    "scroll-margin-top: 0",
+    "scroll-margin-top: max(0px, 15vh - var(--kz-anchor-offset) + 1px)",
+  ]);
 });

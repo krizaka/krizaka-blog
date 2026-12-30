@@ -57,6 +57,13 @@ test("a repository made private is one line: its links keep their words and lose
   assert.equal(after.isUnreachableRepo("kit"), true);
 });
 
+test("a public repository the blog sends nobody to keeps the words of its links, and is not a private one", () => {
+  const links = linksFrom(settings({ kit: { status: "unlinked" } }));
+  assert.equal(links.resolveLinks("see [the kit](repo:kit/pull/7) now"), "see the kit now");
+  assert.equal(links.repoUrl("kit"), null);
+  assert.equal(links.isUnreachableRepo("kit"), false);
+});
+
 test("a repository renamed is one line: every reference follows", () => {
   const links = linksFrom(settings({ kit: { status: "public", github: "kit-next" } }));
   assert.equal(

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import PostPage from "./PostPage";
 import type { Locale } from "@/lib/i18n";
 import { postOf, postsOf, translationOf } from "@/lib/posts";
 import { postMetadata } from "@/lib/seo";
+import { ReadingPage } from "./ReadingPage";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -24,7 +24,7 @@ export function basicsRoute(locale: Locale) {
     Page: async ({ params }: Props) => {
       const post = postOf(locale, (await params).slug);
       if (!post) notFound();
-      return <PostPage post={post} />;
+      return <ReadingPage text={post} />;
     },
   };
 }

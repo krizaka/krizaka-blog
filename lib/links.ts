@@ -11,7 +11,9 @@
    nothing that calls the functions changes. No framework, no alias: scripts and tests import this file directly. */
 import { org } from "@krizaka/org";
 
-export type RepoStatus = "public" | "private";
+/** `unlinked`: public, but the blog does not send a reader there: a link to it keeps its words only. */
+const REPO_STATUSES = ["public", "unlinked", "private"] as const;
+export type RepoStatus = (typeof REPO_STATUSES)[number];
 
 export type Repo = {
   status: RepoStatus;
@@ -33,19 +35,19 @@ const GITHUB_ORG = "https://github.com/krizaka";
 const SETTINGS: LinkSettings = {
   githubOrg: GITHUB_ORG,
   repos: {
-    ".github": { status: "public" },
-    folioviv: { status: "public" },
-    "krizaka-blog": { status: "public" },
-    "krizaka-com": { status: "public" },
+    ".github": { status: "unlinked" },
+    folioviv: { status: "unlinked" },
+    "krizaka-blog": { status: "unlinked" },
+    "krizaka-com": { status: "unlinked" },
     "krizaka-java": { status: "public" },
-    "krizaka-lab": { status: "public" },
+    "krizaka-lab": { status: "unlinked" },
     "krizaka-rust": { status: "public" },
-    "krizaka-template": { status: "public" },
+    "krizaka-template": { status: "unlinked" },
     "krizaka-ts": { status: "public" },
     "krizaka-ui": { status: "public" },
-    "krizaka-ui-builder": { status: "public" },
-    sovkora: { status: "public" },
-    verikora: { status: "public" },
+    "krizaka-ui-builder": { status: "unlinked" },
+    sovkora: { status: "unlinked" },
+    verikora: { status: "unlinked" },
 
     "cla-signatures": { status: "private" },
     kridoc: { status: "private" },
@@ -68,6 +70,7 @@ const SETTINGS: LinkSettings = {
     /* What @krizaka/org does not list under its current name. */
     github: GITHUB_ORG,
     folioviv: "https://www.folioviv.com",
+    rust: "https://rust.krizaka.com",
     sovkora: "https://www.sovkora.com",
     "sovkora-dev": "https://dev.sovkora.com",
     verikora: "https://www.verikora.com",
@@ -81,7 +84,7 @@ export function settingsProblems(settings: LinkSettings = SETTINGS): string[] {
   const problems: string[] = [];
   for (const [name, repo] of Object.entries(settings.repos)) {
     if (!REPO_NAME.test(name)) problems.push(`repo "${name}": not a repository name`);
-    if (repo.status !== "public" && repo.status !== "private") problems.push(`repo "${name}": status "${repo.status}"`);
+    if (!REPO_STATUSES.includes(repo.status)) problems.push(`repo "${name}": status "${repo.status}"`);
     if (repo.github !== undefined && !REPO_NAME.test(repo.github))
       problems.push(`repo "${name}": github "${repo.github}"`);
   }
@@ -125,18 +128,11 @@ export function linksFrom(settings: LinkSettings) {
 
   const joined = (base: string, path: string): string => (path ? `${base}/${path.replace(/^\//, "")}` : base);
 
-  /** The address of a repository or of a path in it; `null` when it is private (a reader would get a 404). */
+  /** The address of a repository or of a path in it; `null` when no reader is sent there (private, or `unlinked`). */
   function repoUrl(name: string, path = ""): string | null {
     const repo = settings.repos[name];
     if (!repo) throw new Error(`lib/links.ts: unknown repository "${name}": add it to the settings`);
-    return repo.status === "private" ? null : joined(`${settings.githubOrg}/${repo.github ?? name}`, path);
-  }
-
-  /** The address of a repository the code itself depends on: it is a bug if that one is not public. */
-  function publicRepoUrl(name: string, path = ""): string {
-    const url = repoUrl(name, path);
-    if (url === null) throw new Error(`lib/links.ts: repository "${name}" is private and has no public address`);
-    return url;
+    return repo.status !== "public" ? null : joined(`${settings.githubOrg}/${repo.github ?? name}`, path);
   }
 
   /** The address of a site of the org, or of a path on it. */
@@ -163,7 +159,7 @@ export function linksFrom(settings: LinkSettings) {
     return kind === "repo" ? repoUrl(name, path.join("/")) : siteUrl(name, path.join("/"));
   }
 
-  /** Each `](repo:…)` or `](site:…)` becomes its address; a link to a private repository keeps its words and loses the link. */
+  /** Each `](repo:…)` or `](site:…)` becomes its address; a link to a repository no reader is sent to keeps its words and loses the link. */
   function withLinksResolved(source: string): string {
     let out = source;
     for (const m of [...source.matchAll(REFERENCE)].reverse()) {
@@ -213,7 +209,6 @@ export function linksFrom(settings: LinkSettings) {
 
   return {
     repoUrl,
-    publicRepoUrl,
     siteUrl,
     privateRepoNames,
     isUnreachableRepo,
@@ -222,12 +217,5 @@ export function linksFrom(settings: LinkSettings) {
   };
 }
 
-export const {
-  repoUrl,
-  publicRepoUrl,
-  siteUrl,
-  privateRepoNames,
-  isUnreachableRepo,
-  resolveLinks,
-  writtenOwnedAddresses,
-} = linksFrom(SETTINGS);
+export const { repoUrl, siteUrl, privateRepoNames, isUnreachableRepo, resolveLinks, writtenOwnedAddresses } =
+  linksFrom(SETTINGS);

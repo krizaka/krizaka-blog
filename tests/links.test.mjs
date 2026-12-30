@@ -34,17 +34,32 @@ test("next/link never points at a file that is not a page (feeds, images, text)"
 });
 
 test("the Mac-app section of chapter 5 cites the historical scope source, not the removed main-branch file", () => {
-  const source =
-    "https://github.com/krizaka/sovkora/blob/5d8704b0af6e751cb56aedbc0b07f6c68a379714/apps/desktop/src-tauri/src/scope.rs";
+  const source = "repo:sovkora/blob/5d8704b0af6e751cb56aedbc0b07f6c68a379714/apps/desktop/src-tauri/src/scope.rs";
   for (const locale of ["en", "fr"]) {
-    const post = resolveLinks(
-      readFileSync(join(root, `content/chapters/one-interface-everywhere.${locale}.mdx`), "utf8"),
-    );
-    const citations = [
-      ...post.matchAll(/\]\((https:\/\/github\.com\/krizaka\/sovkora\/blob\/[^)]+\/scope\.rs)\)/g),
-    ].map((m) => m[1]);
+    const post = readFileSync(join(root, `content/chapters/one-interface-everywhere.${locale}.mdx`), "utf8");
+    const citations = [...post.matchAll(/\]\((repo:sovkora\/blob\/[^)]+\/scope\.rs)\)/g)].map((m) => m[1]);
     assert.deepEqual(citations, [source], locale);
   }
+});
+
+test("only the four public libraries keep a repository link", () => {
+  const LIBRARIES = ["krizaka-java", "krizaka-rust", "krizaka-ts", "krizaka-ui"];
+  assert.equal(resolveLinks("see [the PR](repo:sovkora/pull/412) there"), "see the PR there");
+  assert.equal(
+    resolveLinks("see [the PR](repo:krizaka-ui/pull/12) there"),
+    "see [the PR](https://github.com/krizaka/krizaka-ui/pull/12) there",
+  );
+  const linked = walk(join(root, "content"))
+    .filter((f) => f.endsWith(".mdx"))
+    .flatMap((f) => [
+      ...resolveLinks(readFileSync(f, "utf8")).matchAll(/\]\(https:\/\/github\.com\/krizaka\/([\w.-]+)/g),
+    ])
+    .map((m) => m[1]);
+  assert.ok(linked.length > 0);
+  assert.deepEqual(
+    [...new Set(linked)].filter((name) => !LIBRARIES.includes(name)),
+    [],
+  );
 });
 
 test("an internal link without a language is read as English", () => {
@@ -192,6 +207,16 @@ test("srcsetUrls strips trailing commas from URL candidates without backtracking
     "https://cdn/a.webp",
     "https://cdn/b.webp",
   ]);
+});
+
+test("the checker gives its name and no address: openjdk.org answers 403 to the blog's", async () => {
+  const names = [];
+  const fetchImpl = async (_url, { headers }) => {
+    names.push(headers["User-Agent"]);
+    return { status: 200, headers: new Map(), body: null };
+  };
+  await checkExternal("https://example.com/", { fetchImpl, wait: 1 });
+  assert.deepEqual(names, ["krizaka-blog-link-check"]);
 });
 
 test("checkExternal falls back to GET on HEAD refusal, cancels bodies, and classifies network errors", async () => {

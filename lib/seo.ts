@@ -66,7 +66,7 @@ export function pageMetadata(opts: {
         ? {
             publishedTime: opts.published,
             modifiedTime: opts.modified ?? opts.published,
-            authors: [absoluteUrl(locale, "/")],
+            authors: [KRIZAKA_URL],
             tags: opts.tags,
           }
         : {}),
@@ -82,10 +82,9 @@ export function pageMetadata(opts: {
   };
 }
 
-const org = { "@id": ORGANIZATION_ID };
-const publisher = { "@type": "Organization", "@id": ORGANIZATION_ID, name: "Krizaka", url: KRIZAKA_URL };
+/** Who writes, publishes and answers for every page: Krizaka, whatever the front matter of a text says. */
+export const publisher = { "@type": "Organization", "@id": ORGANIZATION_ID, name: "Krizaka", url: KRIZAKA_URL };
 export const blogId = (locale: Locale) => `${absoluteUrl(locale, "/")}#blog`;
-export const authorId = (author: string) => `${SITE_URL}/#author-${author}`;
 
 /** The metadata of a post's page: the short title tag and description when the post gives them, the full title in Open Graph. */
 export function postMetadata(
@@ -110,21 +109,8 @@ export function postMetadata(
   });
   return {
     ...meta,
-    authors: [{ name: (t.authors as Record<string, string>)[post.author] ?? post.author }],
+    authors: [{ name: publisher.name, url: publisher.url }],
     keywords: post.tags,
-  };
-}
-
-/** The writer of a post: Oussama is a Person who founded Krizaka; « the Krizaka team » is the Organization itself. */
-function authorNode(post: Post) {
-  const t = getDictionary(post.locale);
-  if (post.author === "krizaka") return publisher;
-  return {
-    "@type": "Person",
-    "@id": authorId(post.author),
-    name: (t.authors as Record<string, string>)[post.author] ?? post.author,
-    url: absoluteUrl(post.locale, "/"),
-    worksFor: org,
   };
 }
 
@@ -175,7 +161,7 @@ export function postJsonLd(
         "@id": url,
         breadcrumb: { "@id": `${url}#breadcrumb` },
         isPartOf: { "@id": blogId(post.locale) },
-        publisher: org,
+        publisher: { "@id": ORGANIZATION_ID },
       },
       inLanguage: post.locale,
       datePublished: post.publishedAt ?? post.date,
@@ -184,14 +170,14 @@ export function postJsonLd(
       keywords: post.tags.join(", "),
       wordCount: post.body.split(/\s+/).filter(Boolean).length,
       timeRequired: `PT${post.readingMinutes}M`,
-      author: authorNode(post),
+      author: publisher,
       isPartOf: [
         {
           "@type": "Blog",
           "@id": blogId(post.locale),
           name: t.site.name,
           url: absoluteUrl(post.locale, "/"),
-          publisher: org,
+          publisher: { "@id": ORGANIZATION_ID },
         },
         ...(series ? [seriesNode(post.locale, series, ORGANIZATION_ID)] : []),
       ],

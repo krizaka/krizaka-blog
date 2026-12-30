@@ -37,23 +37,11 @@ test("the feed page is gone: /feed/ is a retired address in both languages, and 
 });
 
 test("every human-facing RSS link names the file (/feed.xml), never the removed /feed/ page", () => {
-  const post = read("app/components/pages/PostPage.tsx");
   const footer = read("app/components/SiteFooter.tsx");
-  assert.match(post, /\/feed\.xml`/, "PostPage links /feed.xml");
-  assert.doesNotMatch(post, /\/feed\/`|localizedPath\(locale, "\/feed"\)/, "PostPage does not link /feed/");
   assert.match(footer, /\$\{files\}\/feed\.xml/, "the footer links /feed.xml");
   assert.doesNotMatch(footer, /\/feed\/?["`]/, "the footer does not link /feed/");
   assert.doesNotMatch(read("app/components/TopBar.tsx"), /\/feed/, "the bar carries no feed");
   assert.match(footer, /\$\{files\}\/atom\.xml/, "the Atom file stays a file, for readers");
-});
-
-test("on a post, « Subscribe » goes to the e-mail form and the feed is a secondary link", () => {
-  const page = read("app/components/pages/PostPage.tsx");
-  const form = read("app/components/newsletter/NewsletterSection.tsx");
-  assert.match(page, /variant="primary"[^]*?href="#subscribe"/);
-  assert.match(page, /variant="ghost"[^]*?\/feed\.xml`/);
-  assert.match(form, /id="subscribe"/);
-  assert.match(page, /<NewsletterSection locale=\{locale\} \/>/);
 });
 
 /* The feeds list the chapters of the story and the posts that remain, each at its own address (lib/feeds.ts feedEntriesOf).

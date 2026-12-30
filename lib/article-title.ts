@@ -3,3 +3,7 @@
     documents, each scrolled where it is, and one name for both would carry the title across the screen. */
 export const articleTitleName = (address: string): string =>
   ["article", ...address.split("/").filter(Boolean)].join("-");
+
+/** A title whose French punctuation stays with its word: « IA : ce que » never starts a line with the colon. */
+export const unbrokenTitle = (title: string): string =>
+  title.replace(/ (?=[:;?!»])/g, "\u00a0").replaceAll("« ", "«\u00a0");

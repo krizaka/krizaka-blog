@@ -179,22 +179,5 @@ export function seriesOf(locale: Locale): { series: string; posts: Post[] }[] {
     }))
     .sort((a, b) => b.posts.length - a.posts.length || a.series.localeCompare(b.series));
 }
-export const postsInSeries = (locale: Locale, series: string): Post[] =>
-  seriesOf(locale).find((s) => s.series === series)?.posts ?? [];
-
-/** The posts closest to one: same series first, then shared topics (most shared first), then the newest (by when it went out). Never the post itself. */
-export function relatedPosts(post: Post, limit = 3): Post[] {
-  const mine = new Set(post.tags.map(tagSlug));
-  return postsOf(post.locale)
-    .filter((p) => p.slug !== post.slug)
-    .map((p) => ({
-      p,
-      score: (p.series && p.series === post.series ? 10 : 0) + p.tags.map(tagSlug).filter((t) => mine.has(t)).length,
-    }))
-    .sort((a, b) => b.score - a.score || publishedTime(b.p) - publishedTime(a.p) || a.p.slug.localeCompare(b.p.slug))
-    .slice(0, limit)
-    .map((x) => x.p);
-}
-
 /** The posts the home puts first (three): pinned ones (`featured: true`), then the newest — lib/reading.ts featuredOrder. */
 export const featuredPosts = (locale: Locale, count = 3): Post[] => featuredOrder(postsOf(locale), count);

@@ -42,15 +42,47 @@ test("the story's series node is the same on every chapter of a language and nam
   assert.deepEqual(node.publisher, { "@id": "https://www.krizaka.com/#organization" });
 });
 
-test("only a chapter page passes a series and a position to the article", () => {
-  const seo = readFileSync(new URL("../lib/seo.ts", import.meta.url), "utf8");
-  assert.match(seo, /position: series\.position/);
-  assert.match(
-    readFileSync(new URL("../app/components/pages/ChapterPage.tsx", import.meta.url), "utf8"),
-    /position: chapter\.chapter/,
+const texts = async () => {
+  const { allChapters } = await import("../lib/chapters.ts");
+  const { allPosts } = await import("../lib/posts.ts");
+  return { chapters: allChapters(), basics: allPosts() };
+};
+
+test("only a chapter is a part of the story, at its place", async () => {
+  await import("./helpers/render.mjs"); // resolves the site's own imports
+  const { postJsonLd } = await import("../lib/seo.ts");
+  const { chapters, basics } = await texts();
+  assert.doesNotMatch(JSON.stringify(postJsonLd(basics[0])), /"position":\d+,"isPartOf"|CreativeWorkSeries/);
+  const series = { position: 7, name: "The story", url: "https://blog.krizaka.com/en/" };
+  assert.match(JSON.stringify(postJsonLd(chapters[0], undefined, "/story/x", undefined, series)), /CreativeWorkSeries/);
+});
+
+test("the author of every page is the Organization", async () => {
+  await import("./helpers/render.mjs"); // resolves the site's own imports
+  const { KRIZAKA_URL, ORGANIZATION_ID } = await import("../lib/site.ts");
+  const { postJsonLd, postMetadata } = await import("../lib/seo.ts");
+  const { atom, feedEntriesOf } = await import("../lib/feeds.ts");
+  const { chapters, basics } = await texts();
+  assert.ok(
+    chapters.some((c) => c.author === "oussama"),
+    "a text still names a person in its front matter",
   );
-  assert.doesNotMatch(
-    readFileSync(new URL("../app/components/pages/PostPage.tsx", import.meta.url), "utf8"),
-    /position:/,
-  );
+  for (const text of [...chapters, ...basics]) {
+    const data = JSON.stringify(postJsonLd(text));
+    assert.doesNotMatch(data, /"Person"|Oussama Abid/, text.slug);
+    const article = JSON.parse(data)
+      .flatMap((node) => node["@graph"] ?? node)
+      .find((node) => node.author);
+    assert.equal(article.author["@type"], "Organization", text.slug);
+    assert.equal(article.author["@id"], ORGANIZATION_ID, text.slug);
+    const meta = postMetadata(text, ["en", "fr"]);
+    assert.deepEqual(meta.authors, [{ name: "Krizaka", url: KRIZAKA_URL }], text.slug);
+    assert.deepEqual(meta.openGraph.authors, [KRIZAKA_URL], text.slug);
+  }
+  for (const locale of ["en", "fr"]) {
+    const feed = atom(locale, feedEntriesOf(locale));
+    const authors = [...feed.matchAll(/<author>(.*?)<\/author>/g)].map((m) => m[1]);
+    assert.ok(authors.length > 0);
+    assert.deepEqual([...new Set(authors)], ["<name>Krizaka</name>"], locale);
+  }
 });
