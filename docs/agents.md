@@ -16,7 +16,7 @@
   one sentence in Oussama's voice (these are his notes from building Krizaka), his byline, **Featured** (one card: the latest
   chapter), then **every chapter, newest first** (founder, 2026-10-24; number, title, what I faced → what we built, the period; the latest
   marked « New » — a timeline, never a feed; `lib/home.ts`), then « The basics » as quiet links, the newsletter line, the footer.
-  Each chapter keeps its page (`/story/<slug>/`), each basic its `/basics/<slug>/`; À propos and `/newsletter/` stay.
+  Each chapter keeps its page (`/<lang>/story/<slug>/`), each basic its `/<lang>/basics/<slug>/`; À propos and `/<lang>/newsletter/` stay.
 - **Addresses** (krizaka-internal#8118): the pages are under `/en/` and `/fr/` (`localizedPath`, `lib/locale.ts`). English was at the root
   before: feeds, mails, books and other sites hold those addresses for good. `scripts/write-stubs.mjs` (postbuild) writes a small file at
   each of them, read from the export: it keeps the reader's `?…` and `#…`. `/` opens the reader's language; `x-default` is `/en/…`. The

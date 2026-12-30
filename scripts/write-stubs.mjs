@@ -59,8 +59,7 @@ const rootPage = (title) =>
     locale: "en",
     title,
     target: "/en/",
-    script:
-      'location.replace((/^fr\\b/i.test((navigator.languages||[navigator.language])[0])?"/fr/":"/en/")+location.search+location.hash)',
+    script: String.raw`location.replace((/^fr\b/i.test((navigator.languages||[navigator.language])[0])?"/fr/":"/en/")+location.search+location.hash)`,
     body: `<p>${LOCALES.map(homeLink).join(" · ")}</p>`,
   });
 

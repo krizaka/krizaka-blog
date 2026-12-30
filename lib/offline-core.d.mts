@@ -21,5 +21,10 @@ export function saveEntries(
   onProgress?: (done: number, total: number) => void,
 ): Promise<void>;
 export function listSaved(cacheStorage: CacheStorage, manifest: OfflineManifest): Promise<string[]>;
+export function matchSaved(
+  cacheStorage: CacheStorage,
+  pathname: string,
+  manifest: OfflineManifest,
+): Promise<Response | undefined>;
 export function removeSaved(cacheStorage: CacheStorage, urls: string[]): Promise<void>;
 export function migrate(cacheStorage: CacheStorage, fetchFn: Fetch): Promise<number>;

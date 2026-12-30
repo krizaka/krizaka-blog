@@ -9,6 +9,7 @@ import {
   hasRoom,
   isNeverCached,
   listSaved,
+  matchSaved,
   migrate,
   offlineUrl,
   removeSaved,
@@ -47,6 +48,9 @@ function fakeCaches() {
     },
     async delete(name) {
       return store.delete(name);
+    },
+    async match(url) {
+      return [...store.values()].map((files) => files.get(String(url))).find(Boolean);
     },
   };
 }
@@ -164,6 +168,26 @@ test("a chapter saved at its former address is still saved", async () => {
     assert.equal(await migrate(caches, fetchFn), 1);
     assert.deepEqual([...caches.store.get(savedCacheName(next.build)).keys()], [`/${locale}/story/${now}/`]);
   }
+});
+
+test("a chapter whose move was interrupted still opens with no network, at each of its addresses", async () => {
+  const [[old, now]] = Object.entries(RENAMED);
+  const manifest = { chapters: { en: [entry("a"), { ...entry(now), former: [`/en/story/${old}/`] }], fr: [] } };
+  const caches = fakeCaches();
+  await saveEntries(caches, "old", [{ url: "/story/a/", assets: [] }], async () => ({ ok: true, page: "a" }));
+  await saveEntries(caches, "old", [{ url: `/story/${old}/`, assets: [] }], async () => ({ ok: true, page: now }));
+  for (const path of ["/story/a/", "/en/story/a/"])
+    assert.equal((await matchSaved(caches, path, manifest))?.page, "a", path);
+  for (const path of [`/story/${old}/`, `/en/story/${old}/`, `/en/story/${now}/`])
+    assert.equal((await matchSaved(caches, path, manifest))?.page, now, path);
+  assert.equal(await matchSaved(caches, "/en/story/b/", manifest), undefined, "not saved");
+  assert.equal(await matchSaved(caches, "/fr/story/a/", manifest), undefined, "saved in English only");
+});
+
+test("a chapter saved at its new address opens from its old one with no network", async () => {
+  const caches = fakeCaches();
+  await saveEntries(caches, "new", [entry("a")], async () => ({ ok: true, page: "a" }));
+  assert.equal((await matchSaved(caches, "/story/a/", { chapters: { en: [entry("a")] } }))?.page, "a");
 });
 
 /** A build that holds one chapter's page. */

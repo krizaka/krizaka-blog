@@ -6,7 +6,7 @@
    - a new build re-saves what the reader had saved, then drops the old cache (migrate). */
 import { matchPrecache, precacheAndRoute, cleanupOutdatedCaches } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";
-import { CDN_ORIGIN, isNeverCached, migrate, offlineUrl } from "../lib/offline-core.mjs";
+import { CDN_ORIGIN, MANIFEST_URL, isNeverCached, matchSaved, migrate, offlineUrl } from "../lib/offline-core.mjs";
 
 const NETWORK_TIMEOUT_MS = 4000;
 
@@ -27,6 +27,12 @@ globalThis.addEventListener("activate", (event) => {
   );
 });
 
+/** The chapter the reader saved, at any address it had; the build's manifest, precached, says which. */
+async function savedPage(pathname) {
+  const manifest = await matchPrecache(MANIFEST_URL);
+  return manifest && matchSaved(globalThis.caches, pathname, await manifest.json());
+}
+
 const timeout = (ms) => new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms));
 
 registerRoute(
@@ -38,6 +44,7 @@ registerRoute(
     } catch {
       return (
         (await globalThis.caches.match(request, { ignoreSearch: true })) ??
+        (await savedPage(url.pathname)) ??
         (await matchPrecache(offlineUrl(url.pathname))) ??
         Response.error()
       );
