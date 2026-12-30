@@ -31,6 +31,8 @@ test("the footer is FamilyFooter of the family, read from @krizaka/org", () => {
 
 test("the footer names the company without its NEQ (krizaka-internal#8485)", () => {
   const footer = read("app/components/SiteFooter.tsx");
+  assert.match(footer, /const \{ legalName, city, region \} = org\.company;/);
+  assert.match(footer, /const company = \{ legalName, city, region \};/);
   assert.match(footer, /company=\{company\}/);
   assert.doesNotMatch(footer, /company=\{org\.company\}|\bneq\b/);
 });
