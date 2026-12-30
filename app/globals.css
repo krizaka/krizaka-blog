@@ -957,7 +957,7 @@ picture {
 .bl-board-table th,
 .bl-board-table td {
   text-align: start;
-  padding: 0.5rem 0.625rem;
+  padding: 0.5rem 0.375rem;
   border-bottom: 1px solid var(--kz-border-default);
   vertical-align: middle;
 }

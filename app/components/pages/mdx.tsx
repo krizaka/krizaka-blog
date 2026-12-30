@@ -59,6 +59,17 @@ export function childProps<P>(children: ReactNode): P[] {
   return out;
 }
 
+/** What a table of the text is called where a page names its parts: its columns, which tell it from the next one. */
+function columnsOf(table: ReactNode): string {
+  type Holder = { children?: ReactNode };
+  const [head] = childProps<Holder>(table);
+  const cells = childProps<Holder>(head?.children).flatMap((row) => childProps<Holder>(row.children));
+  return cells
+    .map((cell) => textOf(cell.children).trim())
+    .filter(Boolean)
+    .join(", ");
+}
+
 /* What the MDX of a text may use. A block made of words reads as the text around it (krizaka-internal#8123): a list, a table or a figure in
    `FigureFrame`, its words in the page and nothing that moves. Props are strings: next-mdx-remote drops the rest. */
 export function mdxComponentsFor(locale: Locale) {
@@ -98,14 +109,12 @@ export function mdxComponentsFor(locale: Locale) {
     },
     /* The key figures of a passage: <Numbers><Num value label hint?/></Numbers>. */
     Numbers: ({ children }: { children: ReactNode }) => (
-      <div role="group" aria-label={t.keyNumbers}>
-        <Pairs
-          items={childProps<{ value: string; label: string; hint?: string }>(children).map((num) => ({
-            term: num.value,
-            details: [num.label, num.hint].filter(Boolean).join(", "),
-          }))}
-        />
-      </div>
+      <Pairs
+        items={childProps<{ value: string; label: string; hint?: string }>(children).map((num) => ({
+          term: num.value,
+          details: [num.label, num.hint].filter(Boolean).join(", "),
+        }))}
+      />
     ),
     Num: () => null,
     /* <Steps><Step title>…</Step></Steps>: what to do, in order. */
@@ -135,7 +144,7 @@ export function mdxComponentsFor(locale: Locale) {
       children: ReactNode;
     }) => (
       <FigureFrame caption={label} bare>
-        <ProseTable label={t.table}>
+        <ProseTable label={label}>
           <thead>
             <tr>
               {[topic, before, after].map((head) => (
@@ -187,7 +196,9 @@ export function mdxComponentsFor(locale: Locale) {
       );
     },
     Tab: ({ children }: { children: ReactNode }) => <>{children}</>,
-    table: ({ children }: ComponentProps<"table">) => <ProseTable label={t.table}>{children}</ProseTable>,
+    table: ({ children }: ComponentProps<"table">) => (
+      <ProseTable label={columnsOf(children) || t.table}>{children}</ProseTable>
+    ),
     Note: ({ children }: { children: ReactNode }) => <div className="bl-note">{children}</div>,
     Figure: (props: { id: string; alt: string; caption?: React.ReactNode }) => <Figure {...props} locale={locale} />,
     Clip: (props: { id: string; alt: string; caption?: React.ReactNode }) => <Clip {...props} locale={locale} />,
