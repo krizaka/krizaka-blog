@@ -143,7 +143,7 @@ export function mdxComponentsFor(locale: Locale) {
       children: ReactNode;
     }) => (
       <FigureFrame caption={label} bare>
-        <ProseTable label={label}>
+        <ProseTable label={label} stacked>
           <thead>
             <tr>
               {[topic, before, after].map((head) => (

@@ -1,6 +1,6 @@
 // The figures of the texts on the built site, in a real browser (krizaka-internal#8123, #8124). Reads out/, which `npm run build` writes.
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
@@ -9,6 +9,13 @@ import { serveBuiltSite } from "../helpers/built-site.mjs";
 
 const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const MACHINE = "/en/story/let-me-show-you-the-machine/";
+/** The chapter that shows a run's figures. */
+const RUN = "two-agent-teams-on-the-same-files";
+/** Every page, in both languages, that sets a table in a frame. */
+const FRAMED_TABLES = readdirSync("content/chapters")
+  .filter((name) => /<(?:Compare|RunCases)\b/.test(readFileSync(`content/chapters/${name}`, "utf8")))
+  .map((name) => name.match(/^(.+)\.(en|fr)\.mdx$/))
+  .map(([, slug, locale]) => `/${locale}/story/${slug}/`);
 
 let site;
 let browser;
@@ -23,7 +30,9 @@ after(async () => {
   site?.close();
 });
 
-/** What axe refuses on a page, and what makes the page or one of its figures scroll sideways, but code, a box or a row of tabs the keyboard moves in and a chart (it holds its words for screen readers in one pixel). */
+/** What axe refuses on a page, and what makes the page or one of its figures scroll sideways, but code, a box or a row of tabs the
+    keyboard moves in and a chart (it holds its words for screen readers in one pixel); a table in a frame has no such pass: on a phone
+    its words wrap. */
 async function problemsOf({ path, width, theme }) {
   const context = await browser.newContext({
     serviceWorkers: "block",
@@ -41,8 +50,8 @@ async function problemsOf({ path, width, theme }) {
       const wide = root.scrollWidth > root.clientWidth ? [`the page is ${root.scrollWidth} px wide`] : [];
       const cut = [...document.querySelectorAll(".bl-frame, .bl-frame :not(pre, pre *)")]
         .filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline")
-        .filter((el) => !el.querySelector("pre") && el.tabIndex < 0 && !el.closest(".kzc"))
-        .filter((el) => !el.closest('[tabindex="0"], [role="tablist"]'))
+        .filter((el) => !el.closest(".bl-code, .kzc") && !el.querySelector("pre"))
+        .filter((el) => el.closest(".bl-table") || !el.closest('[tabindex="0"], [role="tablist"]'))
         .map((el) => `${el.tagName} « ${el.textContent.slice(0, 40)} » scrolls`);
       const { violations } = await globalThis.axe.run();
       return [...wide, ...cut, ...violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target}`))];
@@ -73,6 +82,32 @@ const VIEWS = ["en", "fr"].flatMap((locale) =>
 test("every chapter passes axe with its figures", async () => {
   assert.ok(VIEWS.length >= 352, `${VIEWS.length} views`);
   assert.deepEqual((await mapPool(VIEWS, 4, problemsOf)).flat(), []);
+});
+
+test("a table in a frame holds in the narrowest phone, in both languages", async () => {
+  assert.ok(FRAMED_TABLES.some((path) => path.includes(RUN)) && FRAMED_TABLES.length > 10);
+  const page = await browser.newPage({ viewport: { width: 320, height: 900 } });
+  try {
+    const wide = [];
+    for (const path of FRAMED_TABLES) {
+      await page.goto(`${site.base}${path}`);
+      const boxes = await page.locator(".bl-frame .bl-table").evaluateAll((all) =>
+        all.flatMap((box) =>
+          [box, ...box.querySelectorAll("th, td")].map((el) => ({
+            needs: el.scrollWidth,
+            has: el.clientWidth,
+            name: el.ariaLabel ?? el.textContent,
+          })),
+        ),
+      );
+      assert.ok(boxes.length > 0, `${path} has no table in a frame`);
+      for (const { needs, has, name } of boxes)
+        if (needs > has) wide.push(`${path} « ${name} »: ${needs} px in ${has} px`);
+    }
+    assert.deepEqual(wide, []);
+  } finally {
+    await page.close();
+  }
 });
 
 test("a numbered list shows its numbers, and a table never cuts a word", async () => {
