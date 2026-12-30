@@ -485,6 +485,15 @@ test("the notice gives a title and a contact, never a name", async () => {
   }
 });
 
+test("the notice says where the list is kept, and who receives the address at each sending", async () => {
+  const where = {
+    en: "The list is kept in our own database, hosted by DigitalOcean in Toronto, Ontario. The e-mails are sent by Mailgun (Sinch), whose servers are in the United States and which receives your address each time.",
+    fr: "La liste est gardée dans notre base de données, chez DigitalOcean, à Toronto (Ontario). Les courriels sont envoyés par Mailgun (Sinch), dont les serveurs sont aux États-Unis et qui reçoit votre adresse à chaque envoi.",
+  };
+  for (const [locale, dir] of Object.entries(PAGES))
+    assert.ok((await renderAt(`${dir}/page.tsx`, `/${locale}/newsletter/`)).includes(where[locale]), locale);
+});
+
 test("the form leads to the notice of its language: in the page on the newsletter's, by its address elsewhere", async () => {
   const formLinks = async (...page) =>
     linksOf(/<form\b[\s\S]*?<\/form>/.exec(await renderAt(...page))[0]).map((link) => link.href);
