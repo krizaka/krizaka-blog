@@ -243,6 +243,16 @@ html::view-transition-new(.kz-page) {
 .bl-prose ol {
   padding-inline-start: 1.5rem;
 }
+/* The reset takes the marks away: a list the text wrote has them back. */
+.bl-prose ul:not([class]) {
+  list-style: disc;
+}
+.bl-prose ol:not([class]) {
+  list-style: decimal;
+}
+.bl-prose :is(ul, ol):not([class]) > li::marker {
+  color: var(--kz-text-secondary);
+}
 .bl-prose li + li {
   margin-top: 0.5rem;
 }
@@ -304,7 +314,7 @@ html::view-transition-new(.kz-page) {
 }
 /* A wide table scrolls inside its own box; its cells wrap first, so it rarely needs to. It never widens the page. */
 .bl-prose td {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   hyphens: auto;
 }
 .bl-prose .bl-table {
@@ -337,6 +347,35 @@ html::view-transition-new(.kz-page) {
 .bl-prose tbody tr:last-child > * {
   border-bottom: 0;
 }
+/* A table in a frame on a phone: the heading of a row has the line, its cells stand under it, two or three abreast, under the
+   column names set the same way. The words wrap, none is cut. */
+@media (max-width: 40rem) {
+  .bl-prose .bl-stacked :is(table, thead, tbody) {
+    display: block;
+  }
+  .bl-prose .bl-stacked tr {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    border-bottom: 1px solid var(--kz-border-subtle);
+  }
+  .bl-prose .bl-stacked thead tr {
+    background: var(--kz-surface-1);
+  }
+  .bl-prose .bl-stacked tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .bl-prose .bl-stacked :is(th, td) {
+    grid-column: span 2;
+    padding-block: 0.375rem;
+    border-bottom: 0;
+  }
+  .bl-prose .bl-stacked tr:has(> :nth-child(3):last-child) > :not(:first-child) {
+    grid-column: span 3;
+  }
+  .bl-prose .bl-stacked tr > :first-child {
+    grid-column: 1 / -1;
+  }
+}
 .bl-draft {
   margin-bottom: 1.5rem;
   padding: 0.625rem 1rem;
@@ -346,13 +385,40 @@ html::view-transition-new(.kz-page) {
   font-size: 0.9375rem;
 }
 .bl-note {
-  margin: 1.5rem 0;
-  padding: 0.875rem 1rem;
-  border: 1px solid var(--kz-border-default);
-  border-inline-start: 3px solid var(--kz-accent);
-  border-radius: 0;
-  background: var(--kz-surface-1);
-  font-size: 0.9375rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--kz-border-default);
+  font-size: var(--kz-type-body-sm-size);
+  line-height: var(--kz-type-body-sm-line-height);
+}
+/* The one frame of a figure (FigureFrame): what it shows, then its caption. */
+.bl-prose > .bl-frame,
+.bl-prose > .bl-frame + * {
+  margin-top: 2.5rem;
+}
+.bl-frame > figcaption {
+  margin-top: 0.75rem;
+  max-width: 70ch;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--kz-text-secondary);
+}
+.bl-frame .bl-code {
+  margin-block: 0;
+}
+.bl-frame ol:not(.bl-rows) {
+  margin-top: 1.5rem;
+}
+/* A list whose items are rows between hairlines. */
+.bl-prose .bl-rows {
+  padding-inline-start: 0;
+  list-style: none;
+  font-size: var(--kz-type-body-md-size);
+  line-height: var(--kz-type-body-md-line-height);
+}
+.bl-prose .bl-rows > li {
+  margin-top: 0;
+  padding-block: 0.625rem;
+  border-top: 1px solid var(--kz-border-default);
 }
 
 .kz-skip {
@@ -565,27 +631,6 @@ picture {
 .bl-prose .bl-code {
   margin-block: 1.75rem;
 }
-
-/* Key numbers of a passage (<Numbers><Num/></Numbers>): @krizaka/ui Stat tiles set apart from the prose. */
-.bl-numbers {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
-  gap: 0.75rem;
-  margin-block: 2rem;
-  padding: 1rem;
-  border: 1px solid var(--kz-border-default);
-  border-inline-start: 3px solid var(--kz-accent);
-  border-radius: var(--kz-radius-md, 12px);
-  background: var(--kz-surface-1);
-}
-.bl-numbers > * + * {
-  margin-top: 0;
-}
-.bl-num {
-  min-width: 0;
-}
-.bl-steps,
-.bl-compare,
 .bl-codetabs {
   margin-block: 2rem;
 }
@@ -608,252 +653,11 @@ picture {
   color: var(--kz-text-secondary);
   font-size: 0.875rem;
 }
-/* A pipeline (Pipeline, chapter 11): an inline SVG from the tokens, three columns on a wide screen, one on a phone, then its
-   text version (an ordered list). The drawing is decoration; the list is the content. */
-.bl-pipeline {
-  margin: 2rem 0;
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-}
-.bl-pipeline figcaption {
-  color: var(--kz-text-secondary);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.bl-pipeline svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-inline: auto;
-  overflow: visible;
-}
-.bl-pipeline-narrow {
-  display: none !important;
-}
-@media (max-width: 40rem) {
-  .bl-pipeline-wide {
-    display: none !important;
-  }
-  .bl-pipeline-narrow {
-    display: block !important;
-  }
-}
-.bl-pipeline-box rect {
-  fill: var(--kz-surface-1);
-  stroke: var(--kz-border-default);
-  stroke-width: 1.25;
-}
-.bl-pipeline-box[data-tone="gate"] rect {
-  fill: var(--kz-accent-soft);
-  stroke: var(--kz-accent);
-}
-.bl-pipeline-box[data-tone="ship"] rect {
-  fill: var(--kz-success-soft);
-  stroke: var(--kz-success);
-}
-.bl-pipeline-title {
-  fill: var(--kz-text-primary);
-  font-family: var(--kz-font-sans);
-  font-size: 14px;
-  font-weight: 650;
-}
-.bl-pipeline-note {
-  fill: var(--kz-text-secondary);
-  font-family: var(--kz-font-sans);
-  font-size: 12.5px;
-}
-.bl-pipeline-n {
-  fill: var(--kz-accent-text);
-  font-family: var(--kz-font-mono);
-  font-size: 12px;
-  font-weight: 600;
-}
-.bl-pipeline-box[data-tone="ship"] .bl-pipeline-n {
-  fill: var(--kz-success-text);
-}
-.bl-pipeline-arrow line {
-  stroke: var(--kz-text-muted);
-  stroke-width: 1.5;
-}
-.bl-pipeline-arrow polygon {
-  fill: var(--kz-text-muted);
-}
-.bl-pipeline-text {
-  margin: 0;
-  padding-inline-start: 1.75rem;
-  font-size: 0.9375rem;
-  list-style: decimal-leading-zero;
-}
-.bl-pipeline-text li::marker {
-  color: var(--kz-accent-text);
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-}
-.bl-pipeline-text li span {
-  display: block;
-  color: var(--kz-text-secondary);
-}
 /* Sketches (lib/sketches.ts, content/sketches/): drawn by @krizaka/ui/sketch (krizaka-internal#4006); the blog only spaces
    them in the reading column. */
 .bl-sketch {
   margin: 2.25rem 0;
   min-width: 0;
-}
-/* Trains (Rails, lib/rails.ts): rails drawn from the tokens on a plate, the station a post with its name, wagons on wheels,
-   a red wagon on its siding, a frozen rail dashed. A name column on a wide screen, the name above its rail on a phone; then
-   the legend and the text version (an ordered list). The drawing is decoration; the list is the content. */
-.bl-rails svg {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-inline: auto;
-}
-.bl-rails-narrow {
-  display: none !important;
-}
-@media (max-width: 40rem) {
-  .bl-rails-wide {
-    display: none !important;
-  }
-  .bl-rails-narrow {
-    display: block !important;
-  }
-}
-.bl-rails-name {
-  fill: var(--kz-text-primary);
-  font-family: var(--kz-font-mono);
-  font-size: 12px;
-  font-weight: 700;
-}
-.bl-rails-frozen {
-  fill: var(--kz-danger-text);
-  font-family: var(--kz-font-mono);
-  font-size: 11px;
-  font-weight: 400;
-}
-.bl-rails-track,
-.bl-rails-siding line {
-  stroke: var(--kz-text-muted);
-  stroke-width: 2;
-}
-.bl-rails-rail[data-state="frozen"] .bl-rails-track {
-  stroke: var(--kz-danger);
-  stroke-dasharray: 6 4;
-}
-.bl-rails-post {
-  stroke: var(--kz-text-primary);
-  stroke-width: 2;
-}
-.bl-rails-station {
-  fill: var(--kz-text-primary);
-  font-family: var(--kz-font-mono);
-  font-size: 11px;
-  font-weight: 700;
-}
-.bl-rails-wagon rect {
-  fill: var(--kz-surface-0, var(--kz-surface-1));
-  stroke: var(--kz-border-strong, var(--kz-border-default));
-  stroke-width: 1.25;
-}
-.bl-rails-wagon circle {
-  fill: var(--kz-text-muted);
-}
-.bl-rails-wagon text {
-  fill: var(--kz-text-primary);
-  font-family: var(--kz-font-mono);
-  font-size: 11px;
-}
-.bl-rails-wagon[data-state="go"] rect {
-  fill: var(--kz-success-soft);
-  stroke: var(--kz-success);
-}
-/* arrived: the wagon is past, drawn quieter than the ones still on their way */
-.bl-rails-wagon[data-state="done"] rect {
-  fill: var(--kz-surface-2, var(--kz-surface-1));
-  stroke: var(--kz-text-muted);
-}
-.bl-rails-wagon[data-state="done"] text {
-  fill: var(--kz-text-secondary);
-}
-.bl-rails-wagon[data-state="red"] rect {
-  fill: var(--kz-danger-soft);
-  stroke: var(--kz-danger);
-}
-.bl-rails-wagon[data-state="fix"] rect {
-  fill: var(--kz-warning-soft);
-  stroke: var(--kz-warning);
-  stroke-width: 2;
-}
-.bl-rails-wagon[data-state="stack"] rect {
-  stroke: var(--kz-accent);
-  stroke-dasharray: 4 3;
-}
-.bl-rails-wagon[data-state="free"] rect {
-  fill: var(--kz-accent-soft);
-  stroke: var(--kz-accent);
-}
-.bl-rails-wagon[data-state="model"] rect {
-  fill: var(--kz-warning-soft);
-  stroke: var(--kz-warning);
-}
-.bl-prose .bl-rails-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem 1rem;
-  margin: 0.875rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  color: var(--kz-text-secondary);
-}
-.bl-prose .bl-rails-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin: 0;
-}
-.bl-rails-legend li::before {
-  content: "";
-  inline-size: 0.875rem;
-  block-size: 0.625rem;
-  border: 1.25px solid var(--kz-border-strong, var(--kz-border-default));
-  background: var(--kz-surface-0, var(--kz-surface-1));
-}
-.bl-rails-legend li[data-state="go"]::before {
-  border-color: var(--kz-success);
-  background: var(--kz-success-soft);
-}
-.bl-rails-legend li[data-state="done"]::before {
-  border-color: var(--kz-text-muted);
-  background: var(--kz-surface-2, var(--kz-surface-1));
-}
-.bl-rails-legend li[data-state="red"]::before {
-  border-color: var(--kz-danger);
-  background: var(--kz-danger-soft);
-}
-.bl-rails-legend li:is([data-state="fix"], [data-state="model"])::before {
-  border-color: var(--kz-warning);
-  background: var(--kz-warning-soft);
-}
-.bl-rails-legend li[data-state="stack"]::before {
-  border: 1.25px dashed var(--kz-accent);
-}
-.bl-rails-legend li[data-state="free"]::before {
-  border-color: var(--kz-accent);
-  background: var(--kz-accent-soft);
-}
-.bl-prose .bl-rails-text {
-  margin: 1rem 0 0;
-  padding-inline-start: 1.75rem;
-  font-size: 0.9375rem;
-  list-style: decimal-leading-zero;
-}
-.bl-rails-text li::marker {
-  color: var(--kz-accent-text);
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
 }
 /* Plates (Split, Layers, Bars — lib/figures.ts): a figure drawn from the tokens on a ruled sheet, framed like a print in a
    notebook, its caption under it (« fig. N — » from the Cahier's counter). One column on a phone; dark and light alike. */
@@ -870,138 +674,6 @@ picture {
   border-radius: var(--kz-radius-sm, 6px);
   background-color: var(--kz-surface-1);
   min-width: 0;
-}
-.bl-split-cols {
-  display: grid;
-  gap: 1rem;
-}
-@media (min-width: 40rem) {
-  .bl-split-cols[data-cols="2"] {
-    grid-template-columns: 1fr 1fr;
-  }
-  .bl-split-cols[data-cols="3"] {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-.bl-split-side {
-  min-width: 0;
-  padding: 0.75rem 0.875rem;
-  border-top: 3px solid var(--kz-border-strong, var(--kz-border-default));
-  background: var(--kz-surface-0, transparent);
-}
-.bl-split-side[data-tone="after"],
-.bl-split-side[data-tone="own"] {
-  border-top-color: var(--kz-accent);
-}
-.bl-split-side[data-tone="plug"] {
-  border-top-color: var(--kz-success);
-}
-.bl-split-side[data-tone="refuse"] {
-  border-top-color: var(--kz-danger);
-}
-.bl-split-side[data-tone="before"] {
-  border-top-style: dashed;
-}
-.bl-prose .bl-split-title {
-  margin: 0 0 0.5rem;
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--kz-text-primary);
-}
-.bl-split-side[data-tone="after"] .bl-split-title,
-.bl-split-side[data-tone="own"] .bl-split-title {
-  color: var(--kz-accent-text);
-}
-.bl-split-side[data-tone="plug"] .bl-split-title {
-  color: var(--kz-success-text);
-}
-.bl-split-side[data-tone="refuse"] .bl-split-title {
-  color: var(--kz-danger-text);
-}
-.bl-prose .bl-split-side ul {
-  margin: 0;
-  padding-inline-start: 1.1rem;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-.bl-prose .bl-split-side li + li {
-  margin-top: 0.375rem;
-}
-.bl-prose .bl-split-side li {
-  display: list-item;
-  list-style: "–  " outside;
-}
-.bl-split-side li::marker {
-  color: var(--kz-text-muted);
-}
-.bl-split-side[data-tone="before"] li {
-  color: var(--kz-text-secondary);
-}
-.bl-split-side[data-tone="refuse"] li::marker {
-  color: var(--kz-danger-text);
-}
-.bl-prose .bl-layers ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.75rem;
-}
-.bl-prose .bl-layers li {
-  position: relative;
-  display: flex;
-  gap: 0.75rem;
-  align-items: baseline;
-  margin: 0;
-  padding: 0.625rem 0.875rem;
-  border: 1px solid var(--kz-border-default);
-  border-radius: var(--kz-radius-sm, 6px);
-  background: var(--kz-surface-0, var(--kz-surface-1));
-}
-.bl-prose .bl-layers li[data-level="1"] {
-  margin-inline-start: 1.5rem;
-}
-.bl-prose .bl-layers li[data-level="2"] {
-  margin-inline-start: 3rem;
-}
-/* the ink rule that joins a level to the one above it */
-.bl-prose .bl-layers li + li::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 1.25rem;
-  top: calc(-0.75rem - 1px);
-  height: 0.75rem;
-  border-inline-start: 1.5px solid var(--kz-text-muted);
-}
-/* a child hangs from its parent: the rule starts under the parent's tag, one indent back */
-.bl-prose .bl-layers li[data-level="0"] + li[data-level="1"]::before,
-.bl-prose .bl-layers li[data-level="1"] + li[data-level="2"]::before {
-  inset-inline-start: -0.25rem;
-}
-.bl-layers-tag {
-  flex: none;
-  min-width: 2.25rem;
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--kz-accent-text);
-}
-.bl-layers-body {
-  display: grid;
-  gap: 0.125rem;
-  min-width: 0;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-.bl-layers-note {
-  color: var(--kz-text-secondary);
-}
-.bl-layers-items {
-  font-family: var(--kz-font-mono);
-  font-size: 0.8125rem;
-  color: var(--kz-text-secondary);
-  overflow-wrap: anywhere;
 }
 /* real excerpts in tabs, inside a plate: no second margin, the tab row scrolls on a phone instead of overlapping */
 .bl-plate-paper > .bl-codetabs {
@@ -1021,34 +693,15 @@ picture {
 .bl-bars .bl-plate-paper {
   padding: 0.75rem 0.75rem 0.5rem;
 }
-/* A journey's steps: the number in the margin's mono (as the home's chapter numbers), the title, its line. No glyph. */
-.bl-prose .bl-steps {
-  padding-inline-start: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.875rem;
+/* Long names slide in their own row on a phone, its underline kept inside. */
+.bl-codetabs [role="tablist"] {
+  overflow-x: auto;
+  padding-bottom: 1px;
+  scrollbar-width: none;
 }
-.bl-prose .bl-steps li {
-  display: flex;
-  gap: 0.875rem;
-  margin: 0;
-}
-.bl-steps-n {
+.bl-codetabs [role="tab"] {
   flex: none;
-  min-width: 1.5rem;
-  padding-top: 0.2rem;
-  font-family: var(--kz-font-mono);
-  font-size: 0.75rem;
-  color: var(--kz-paper-rule-margin);
-}
-.bl-steps-body {
-  display: grid;
-  gap: 0.125rem;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-.bl-steps-body span {
-  color: var(--kz-text-secondary);
+  min-height: 2.75rem;
 }
 .bl-codetabs [role="tabpanel"] {
   margin-top: 0.75rem;
@@ -1065,7 +718,7 @@ picture {
   counter-reset: bl-fig;
 }
 /* a code block's bar is a figcaption too (@krizaka/ui CodeBlock): it is not a figure of the chapter, never numbered */
-.bl-prose figure:not(.kz-code) > figcaption {
+.bl-prose figure:not(.kz-code, .bl-frame) > figcaption {
   font-family: var(--kz-font-mono);
   font-size: 0.8125rem;
   line-height: 1.55;
@@ -1080,15 +733,13 @@ picture {
 .bl-prose figure > figcaption.kz-plate-head > .kz-plate-sub {
   flex-basis: 100%;
 }
-.bl-prose figure:not(.kz-code) > figcaption::before {
+.bl-prose figure:not(.kz-code, .bl-frame) > figcaption::before {
   counter-increment: bl-fig;
   content: "fig. " counter(bl-fig) " — ";
   color: var(--kz-text-primary);
   font-weight: 700;
 }
 .bl-prose table,
-.bl-prose .bl-num,
-.bl-numbers,
 .bl-calc dd {
   font-variant-numeric: var(--kz-figures, lining-nums tabular-nums);
 }
@@ -1335,7 +986,7 @@ picture {
 .bl-board-table th,
 .bl-board-table td {
   text-align: start;
-  padding: 0.5rem 0.625rem;
+  padding: 0.5rem 0.375rem;
   border-bottom: 1px solid var(--kz-border-default);
   vertical-align: middle;
 }
@@ -1588,80 +1239,4 @@ picture {
   .bl-arch[data-wide="true"] {
     width: calc(100% + 16rem);
   }
-}
-
-/* A real run from its proof (RunProof.tsx, the story of two agent teams on the same files): the stamp above the console, the legend under it (icons of
-   @krizaka/icons with the log's own counts), the cases' table and the « in progress » line. Tokens only; both themes. */
-.bl-run {
-  margin-block: 2rem;
-  min-width: 0;
-}
-.bl-run-stamp {
-  margin: 0 0 0.5rem;
-}
-/* The log's lines are long: they wrap inside the screen instead of scrolling sideways (a phone reads them whole). */
-.bl-run .kz-replay-screen .whitespace-pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.bl-run-legend {
-  margin-top: 0.75rem;
-  font-size: 0.875rem;
-  color: var(--kz-fg-secondary);
-}
-.bl-run-legend ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.bl-run-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  line-height: 1.25;
-}
-.bl-run-count {
-  font-family: var(--kz-font-mono);
-  color: var(--kz-fg);
-}
-.bl-run-note {
-  margin: 0.5rem 0 0;
-}
-.bl-run-cases {
-  margin-block: 1.5rem;
-  overflow-x: auto;
-}
-.bl-run-cases table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-.bl-run-cases caption {
-  margin-bottom: 0.5rem;
-  text-align: start;
-  color: var(--kz-fg-secondary);
-  font-size: 0.875rem;
-}
-.bl-run-cases th,
-.bl-run-cases td {
-  padding: 0.5rem 0.625rem;
-  border-bottom: 1px solid var(--kz-border-subtle);
-  text-align: start;
-  vertical-align: top;
-}
-.bl-run-cases td {
-  font-family: var(--kz-font-mono);
-}
-.bl-run-stack {
-  display: block;
-  font-weight: 400;
-  font-size: 0.8125rem;
-  color: var(--kz-fg-secondary);
-}
-.bl-run-pending {
-  margin-block: 1rem;
-  color: var(--kz-fg-secondary);
 }

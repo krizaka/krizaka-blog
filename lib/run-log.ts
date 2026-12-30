@@ -1,5 +1,5 @@
 /* A run's log and cases, as the proof of krizaka-agents writes them (krizaka-internal#4433), turned into what a chapter shows: the
-   console's steps (TerminalReplay of @krizaka/ui) and the cases' figures. Pure: the files are read by the page
+   log as text, part by part, and the cases' figures. Pure: the files are read by the page
    (app/components/pages/RunProof.tsx), copied byte for byte by scripts/proofs.mjs, never typed.
    The log stays the tool's own English lines; only the words that name our internals are said in public words (PUBLIC_WORDS),
    and an amount is taken out (a chapter on how the company runs carries none). */
@@ -103,23 +103,26 @@ export const publicText = (text: string): string => PUBLIC_WORDS.reduce((t, [re,
 /** `16:44` from `2026-11-19T16:44:38Z` (the log is UTC). */
 export const hhmm = (at: string): string => at.slice(11, 16);
 
-export type ConsoleLine = { text: string; tone: RunTone };
-export type ConsoleStep = { command: string; output: ConsoleLine[] };
+export type ConsoleStep = { command: string; output: string[] };
 /** A part of the run: from its time on (`HH:MM`, UTC), its lines go under its command. */
 export type Segment = { from: string; command: string };
 
 /** The console: each event, in order, under the last segment that began at or before it; every event appears once. */
 export function consoleSteps(events: readonly RunEvent[], segments: readonly Segment[]): ConsoleStep[] {
   const ordered = [...segments].sort((a, b) => a.from.localeCompare(b.from));
-  const steps = ordered.map((s) => ({ command: s.command, output: [] as ConsoleLine[] }));
+  const steps = ordered.map((s) => ({ command: s.command, output: [] as string[] }));
   for (const e of events) {
     const t = hhmm(e.at);
     const i = ordered.findLastIndex((s) => s.from <= t);
     if (i < 0) throw new RunLogError(`event at ${t} comes before the first segment`);
-    steps[i]!.output.push({ text: `${t}  ${e.actor.padEnd(6)}  ${publicText(e.text)}`, tone: e.tone });
+    steps[i]!.output.push(`${t}  ${e.actor.padEnd(6)}  ${publicText(e.text)}`);
   }
   return steps.filter((s) => s.output.length > 0);
 }
+
+/** The log as a reader copies it: each part under its name, a blank line between two. */
+export const logText = (steps: readonly ConsoleStep[]): string =>
+  steps.map(({ command, output }) => [`# ${command}`, ...output].join("\n")).join("\n\n");
 
 /** How many events of each kind (the legend's figures). */
 export const kindCounts = (events: readonly RunEvent[]): Record<RunKind, number> =>

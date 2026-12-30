@@ -1,33 +1,33 @@
 import { itemsOf } from "@/lib/figures";
+import { FigureFrame } from "./FigureFrame";
 
-/* <Layers label="…"><Layer tag="0" title="Foundations" note="tokens, preset" items="a | b" level="0"/>…</Layers> in a chapter:
-   levels stacked on a ruled plate, top to bottom, joined by an ink rule (the levels of a library, a tree of work: `level`
-   indents a child under its parent). An ordered list from the tokens: its own text version, both themes, one column on a
-   phone. The caption is the label. Props are strings. */
+/* <Layers label="…"><Layer tag="0" title="Foundations" note="tokens, preset" items="a | b" level="0"/>…</Layers> in a chapter: one row a
+   level, the first one on top; `level` sets a child in from its parent. Props are strings. */
 export type Layer = { tag?: string; title: string; note?: string; items?: string; level?: string };
+
+const INDENT = ["", "ps-6", "ps-12"];
 
 export function Layers({ label, layers }: Readonly<{ label: string; layers: Layer[] }>) {
   if (layers.length < 2) throw new Error(`a <Layers> has at least 2 layers: ${label}`);
   return (
-    <figure className="bl-plate bl-layers" data-reveal="soft">
-      <div className="bl-plate-paper" data-paper="lines">
-        <ol>
-          {layers.map((l) => {
-            const items = itemsOf(l.items);
-            return (
-              <li key={`${l.tag ?? ""}${l.title}`} data-level={Math.min(2, Math.max(0, Number(l.level ?? 0) || 0))}>
-                {l.tag && <span className="bl-layers-tag">{l.tag}</span>}
-                <span className="bl-layers-body">
-                  <strong>{l.title}</strong>
-                  {l.note && <span className="bl-layers-note">{l.note}</span>}
-                  {items.length > 0 && <span className="bl-layers-items">{items.join(" · ")}</span>}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-      <figcaption>{label}</figcaption>
-    </figure>
+    <FigureFrame caption={label} bare>
+      <ol className="bl-rows border-b border-border-default">
+        {layers.map((layer) => {
+          const items = itemsOf(layer.items);
+          return (
+            <li key={`${layer.tag ?? ""}${layer.title}`}>
+              <div className={INDENT[Number(layer.level ?? 0)]}>
+                {layer.tag && <span className="me-2 text-body-sm text-fg-secondary">{layer.tag}</span>}
+                <strong>{layer.title}</strong>
+                {layer.note && <span className="mt-1 block">{layer.note}</span>}
+                {items.length > 0 && (
+                  <span className="mt-1 block text-body-sm text-fg-secondary">{items.join(" · ")}</span>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </FigureFrame>
   );
 }

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { itemsOf, rowsOf, seriesOf, sideTone } from "../lib/figures.ts";
+import { itemsOf, rowsOf, seriesOf } from "../lib/figures.ts";
 import media from "../lib/media.json" with { type: "json" };
 
 // The chapters' figures (krizaka-internal#716, founder 2026-10-30: « 2–3 figures in every chapter, framed with a caption »).
@@ -42,8 +42,6 @@ const DONE = [
 
 test("the figure props parse: items, tones, series and rows", () => {
   assert.deepEqual(itemsOf(" a | b |  | c "), ["a", "b", "c"]);
-  assert.equal(sideTone("refuse"), "refuse");
-  assert.equal(sideTone("nope"), "plain");
   const s = seriesOf("Green cells:success | Red cells:danger");
   assert.deepEqual(s, [
     { key: "s0", label: "Green cells", color: "success" },
@@ -111,10 +109,10 @@ test("a code block's bar is not numbered as a figure (only the chapter's figures
   const css = readFileSync("app/globals.css", "utf8");
   const rule = css.match(/([^{}]+)figcaption::before\s*\{[^}]*counter-increment: bl-fig/);
   assert.ok(rule, "the figure counter");
-  assert.match(rule[1], /:not\(\.kz-code\)/);
+  assert.match(rule[1], /:not\(\.kz-code\b/);
 });
 
-test("the articles carry no icons: steps are numbered in mono, scopes and markers are plain text (founder 2026-10-31)", () => {
+test("the articles carry no icons: steps are a numbered list, scopes and markers are plain text (founder 2026-10-31)", () => {
   const mdx = readFileSync("app/components/pages/mdx.tsx", "utf8");
   assert.doesNotMatch(mdx, /@krizaka\/icons|@krizaka\/ui\/stepper|LoaderGlyph/);
   for (const f of ["Pipeline", "Split", "Layers", "Bars", "Figure", "Clip", "IssueCurve", "Rails"])

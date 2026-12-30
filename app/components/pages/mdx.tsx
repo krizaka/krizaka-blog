@@ -1,8 +1,5 @@
 import { isValidElement, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { CodeBlock } from "@krizaka/ui/code-block";
-import { Stat } from "@krizaka/ui/stat";
-import { NumberTicker } from "@krizaka/ui/number-ticker";
-import { ComparisonTable } from "@krizaka/ui/comparison-table";
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from "@krizaka/ui/tabs";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { modelUrl } from "@/lib/models";
@@ -10,7 +7,10 @@ import { Clip } from "./Clip";
 import { Figure } from "./Figure";
 import { IssueCurve } from "./IssueCurve";
 import { Palette, type PaletteWords } from "./Palette";
+import { FigureFrame } from "./FigureFrame";
+import { Pairs } from "./Pairs";
 import { Pipeline } from "./Pipeline";
+import { ProseTable } from "./ProseTable";
 import { Rails } from "./Rails";
 import { Split } from "./Split";
 import { Layers } from "./Layers";
@@ -70,14 +70,8 @@ function columnsOf(table: ReactNode): string {
     .join(", ");
 }
 
-/* What the MDX of a post may use: tables scroll at phone width, code blocks with a copy button, a <Note> callout,
-   <Numbers> with <Num value label hint?/> (the key figures of a passage, set apart), and the media of the library —
-   <Figure id alt caption?/> (an image, responsive, blur-up), <Model id> (a model's name linked to its official page) and <Clip id alt caption?/> (a light video player). Both
-   show how the result was made. <Row> sets figures side by side (stacked on a phone). Nothing else — a post is prose,
-   tables, code and its media. Since the page language: <Steps><Step title>…</Step></Steps> (a journey, an ordered list numbered in mono),
-   <Compare label topic before after><Case topic before after [beforeDetail afterDetail]/></Compare> (ComparisonTable, a
-   « before / after »), <CodeTabs><Tab label>```fence```</Tab></CodeTabs> (Tabs over CodeBlocks). A whole number in <Num> climbs
-   with NumberTicker; blocks arrive with the motion system (`data-reveal`, still under reduced motion). */
+/* What the MDX of a text may use. A block made of words reads as the text around it (krizaka-internal#8123): a list, a table or a figure in
+   `FigureFrame`, its words in the page and nothing that moves. Props are strings: next-mdx-remote drops the rest. */
 export function mdxComponentsFor(locale: Locale) {
   const d = getDictionary(locale);
   const t = d.post;
@@ -96,10 +90,9 @@ export function mdxComponentsFor(locale: Locale) {
     Architecture: ({ view, label, description }: { view: string; label: string; description?: string }) => (
       <ArchitectureView view={view} label={label} description={description} locale={locale} labels={d.architecture} />
     ),
-    /* A real run from its proof (content/proofs, scripts/proofs.mjs): <RunConsole proof/> replays its log, <RunCases proof/> gives
-       each PR's figures, or « in progress » while the run's proof is not synced. */
-    RunConsole: ({ proof }: { proof: string }) => <RunConsole proof={proof} labels={d.runProof} />,
-    RunCases: ({ proof }: { proof: string }) => <RunCases proof={proof} labels={d.runProof} />,
+    /* A real run from its proof (content/proofs, scripts/proofs.mjs): <RunConsole proof/> is its log, <RunCases proof/> each PR's figures. */
+    RunConsole: ({ proof }: { proof: string }) => <RunConsole proof={proof} locale={locale} />,
+    RunCases: ({ proof }: { proof: string }) => <RunCases proof={proof} locale={locale} />,
     pre: ({ children, ...rest }: ComponentProps<"pre">) => {
       const block = fenced(children);
       return block ? (
@@ -114,37 +107,29 @@ export function mdxComponentsFor(locale: Locale) {
         <pre {...rest}>{children}</pre>
       );
     },
+    /* The key figures of a passage: <Numbers><Num value label hint?/></Numbers>. */
     Numbers: ({ children }: { children: ReactNode }) => (
-      <aside className="bl-numbers" aria-label={t.keyNumbers}>
-        {children}
-      </aside>
-    ),
-    Num: ({ value, label, hint }: { value: string; label: string; hint?: string }) => (
-      <Stat
-        data-reveal="soft"
-        className="bl-num"
-        label={label}
-        value={/^\d{1,9}$/.test(value) ? <NumberTicker value={Number(value)} locale={locale} /> : value}
-        hint={hint}
+      <Pairs
+        items={childProps<{ value: string; label: string; hint?: string }>(children).map((num) => ({
+          term: num.value,
+          details: [num.label, num.hint].filter(Boolean).join(", "),
+        }))}
       />
     ),
-    /* A journey's steps, numbered in the margin's mono like the home's chapter numbers: no glyph, no icon (founder 2026-10-31). */
+    Num: () => null,
+    /* <Steps><Step title>…</Step></Steps>: what to do, in order. */
     Steps: ({ children }: { children: ReactNode }) => (
-      <ol className="bl-steps" data-reveal="soft">
-        {childProps<{ title: string; children?: ReactNode }>(children).map((c, i) => (
-          <li key={c.title}>
-            <span className="bl-steps-n" aria-hidden="true">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <span className="bl-steps-body">
-              <strong>{c.title}</strong>
-              {textOf(c.children).trim() && <span>{textOf(c.children).trim()}</span>}
-            </span>
+      <ol>
+        {childProps<{ title: string; children?: ReactNode }>(children).map((step) => (
+          <li key={step.title}>
+            <strong>{step.title}</strong>
+            {textOf(step.children).trim() && <span className="block">{textOf(step.children).trim()}</span>}
           </li>
         ))}
       </ol>
     ),
     Step: () => null,
+    /* <Compare label topic before after><Case topic before after [beforeDetail afterDetail]/></Compare>: the same questions, before and after. */
     Compare: ({
       label,
       topic,
@@ -158,31 +143,34 @@ export function mdxComponentsFor(locale: Locale) {
       after: string;
       children: ReactNode;
     }) => (
-      <div className="bl-compare">
-        <ComparisonTable
-          label={label}
-          topicLabel={topic}
-          columns={[
-            { id: "before", label: before },
-            { id: "after", label: after },
-          ]}
-          highlight="after"
-          rows={childProps<{
-            topic: string;
-            before: string;
-            after: string;
-            beforeDetail?: string;
-            afterDetail?: string;
-          }>(children).map((c, i) => ({
-            id: `case-${i}`,
-            topic: c.topic,
-            answers: {
-              before: { key: c.before, detail: c.beforeDetail },
-              after: { key: c.after, detail: c.afterDetail },
-            },
-          }))}
-        />
-      </div>
+      <FigureFrame caption={label} bare>
+        <ProseTable label={label} stacked>
+          <thead>
+            <tr>
+              {[topic, before, after].map((head) => (
+                <th key={head} scope="col">
+                  {head}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {childProps<{
+              topic: string;
+              before: string;
+              after: string;
+              beforeDetail?: string;
+              afterDetail?: string;
+            }>(children).map((row) => (
+              <tr key={row.topic}>
+                <th scope="row">{row.topic}</th>
+                <td>{[row.before, row.beforeDetail].filter(Boolean).join(" ")}</td>
+                <td>{[row.after, row.afterDetail].filter(Boolean).join(" ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </ProseTable>
+      </FigureFrame>
     ),
     Case: () => null,
     CodeTabs: ({ children }: { children: ReactNode }) => {
@@ -191,7 +179,7 @@ export function mdxComponentsFor(locale: Locale) {
         .filter(isValidElement)
         .map((el, i) => ({ id: `t${i}`, props: (el as ReactElement<{ label: string; children?: ReactNode }>).props }));
       return (
-        <TabsRoot className="bl-codetabs" variant="segmented" defaultValue={items[0]?.id}>
+        <TabsRoot className="bl-codetabs" variant="underline" defaultValue={items[0]?.id}>
           <TabsList aria-label={t.code}>
             {items.map((it) => (
               <TabsTrigger key={it.id} value={it.id}>
@@ -208,16 +196,10 @@ export function mdxComponentsFor(locale: Locale) {
       );
     },
     Tab: ({ children }: { children: ReactNode }) => <>{children}</>,
-    table: (props: ComponentProps<"table">) => (
-      <figure
-        className="bl-table"
-        tabIndex={0}
-        aria-label={columnsOf(props.children) || getDictionary(locale).post.table}
-      >
-        <table {...props} />
-      </figure>
+    table: ({ children }: ComponentProps<"table">) => (
+      <ProseTable label={columnsOf(children) || t.table}>{children}</ProseTable>
     ),
-    Note: ({ children }: { children: React.ReactNode }) => <aside className="bl-note">{children}</aside>,
+    Note: ({ children }: { children: ReactNode }) => <div className="bl-note">{children}</div>,
     Figure: (props: { id: string; alt: string; caption?: React.ReactNode }) => <Figure {...props} locale={locale} />,
     Clip: (props: { id: string; alt: string; caption?: React.ReactNode }) => <Clip {...props} locale={locale} />,
     Utilization: (props: { hourly?: number | string; seconds?: number | string; hosted?: number | string }) => (
@@ -230,18 +212,19 @@ export function mdxComponentsFor(locale: Locale) {
     Palette: ({ label, ...words }: { label: string } & PaletteWords) => (
       <Palette label={label} locale={locale} words={words} />
     ),
-    /* A pipeline drawn from the tokens (chapter 11), with its text version: <Pipeline label><Stage title note? tone?>…</Stage></Pipeline>. */
+    /* The steps of a process: <Pipeline label><Stage title note?>…</Stage></Pipeline>. */
     Pipeline: ({ label, children }: { label: string; children: ReactNode }) => (
       <Pipeline
         label={label}
-        locale={locale}
-        stages={childProps<{ title: string; note?: string; tone?: string; children?: ReactNode }>(children).map(
-          (c) => ({ title: c.title, note: c.note, tone: c.tone, text: textOf(c.children).trim() }),
-        )}
+        stages={childProps<{ title: string; note?: string; children?: ReactNode }>(children).map((stage) => ({
+          title: stage.title,
+          note: stage.note,
+          text: textOf(stage.children).trim(),
+        }))}
       />
     ),
     Stage: () => null,
-    /* Trains drawn from the tokens (lib/rails.ts), with a legend and their text version, the beats in order:
+    /* What waits on each line of work, then the beats in order (lib/rails.ts):
        <Rails label><Rail name state? station? wagons="PR 1:go | PR 2:wait"/><Beat>…</Beat></Rails>. */
     Rails: ({ label, children }: { label: string; children: ReactNode }) => {
       const parts = Array.isArray(children) ? children : [children];
@@ -261,11 +244,10 @@ export function mdxComponentsFor(locale: Locale) {
     },
     Rail: () => null,
     Beat: () => null,
-    /* Figures drawn from the tokens (lib/figures.ts parses their string props), each its own text version, framed on a plate
-       with its caption: <Split label><Side title tone items/></Split>, <Layers label><Layer tag title note items level/></Layers>,
-       <Bars label source format stacked series data/>. */
+    /* <Split label><Side title items/></Split>, <Layers label><Layer tag title note items level/></Layers>: lists in a frame
+       (lib/figures.ts parses their string props), and <Bars label source format stacked series data/>, a chart. */
     Split: ({ label, children }: { label: string; children: ReactNode }) => (
-      <Split label={label} sides={childProps<{ title: string; tone?: string; items?: string }>(children)} />
+      <Split label={label} sides={childProps<{ title: string; items?: string }>(children)} />
     ),
     Side: () => null,
     /* <Plate label>…</Plate>: a framed figure around blocks that are not a figure themselves (CodeTabs of real excerpts). */
