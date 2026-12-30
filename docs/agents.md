@@ -141,12 +141,13 @@ caption?/>` (a light native player: muted loop while on screen, poster first, co
 ## 3.1 Newsletter
 
 - A subscribe form (`app/components/newsletter/`: one e-mail field under its visible label, Turnstile, honeypot) at the
-  end of every post and on `/newsletter/` (the home only links there). That page says what is kept and why (Loi 25: six pairs of `messages/*.json`, the title of
-  the person in charge, never a name) **before** the form, and its first screen only links to it (`#inscription`; the old `#subscribe`
-  still leads there). The form posts to `/api/newsletter/subscribe`.
+  end of every post and on `/newsletter/` (the home only links there). On that page the form is in the first screen (`#inscription`; the old `#subscribe`
+  still leads there), a line with no box, with the consent and the link to the note right under it; then the page says what is kept and why
+  (Loi 25: six pairs of `messages/*.json`, the title of the person in charge, never a name). The form posts to `/api/newsletter/subscribe`.
 - **No mail is signed with a person's name**: the sender (`MAIL_FROM`), the signature and the plain text say Krizaka
   (`tests/newsletter-email.test.mjs`).
-- **The CAPTCHA never loads with the page**: Cloudflare's script (and its challenge frame) is fetched when the form is on screen or takes focus (`lib/when-wanted.ts`).
+- **The CAPTCHA never loads with the page**: Cloudflare's script (and its challenge frame) is fetched when the form at the end of a text is on screen or takes focus, and when the one of
+  `/newsletter/`, on the first screen, takes focus (`lib/when-wanted.ts`). A form sent before the token is there waits for it (`lib/token-gate.ts`).
 - **Double opt-in, nothing stored before the click**: the function e-mails a signed link (HMAC, `MAIL_TOKEN_SECRET`, 48 h);
   `/api/newsletter/confirm` adds the address to `newsletter_subscribers` (database `krizaka_newsletter` on the cluster
   `krizaka-dev-pg`, its own role, `db/newsletter.sql`, set up by `scripts/newsletter-db.mjs`, which needs `DATABASE_ADMIN_URL`, `DATABASE_NEWSLETTER_PASSWORD` and `DATABASE_CA_CERT` and always verifies the certificate; this app is a trusted source)

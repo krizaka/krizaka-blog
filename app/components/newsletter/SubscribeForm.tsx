@@ -4,7 +4,8 @@
    The language is the page's. → POST /api/newsletter/subscribe (functions/packages/newsletter): the server checks the CAPTCHA
    (invisible unless Cloudflare needs an action) and e-mails a confirmation link; nothing is stored until it is opened (double
    opt-in). The consent is explicit through the button's words and the notice line (CASL); the full note is one link away
-   (Loi 25). */
+   (Loi 25). A form sent before the CAPTCHA has answered waits for it (lib/token-gate.ts).
+   Two places, two looks: the head of the newsletter page, a line with no box, and the end of a text, a field and a button. */
 
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
@@ -14,6 +15,7 @@ import { Field, Input } from "@krizaka/ui/field";
 import { format } from "@krizaka/i18n";
 import { asSentence } from "@/lib/as-sentence";
 import { localizedPath, type Locale } from "@/lib/locale";
+import { TokenGate } from "@/lib/token-gate";
 import { INLINE_LINK } from "../inline-link";
 import { useI18n } from "../I18nProvider";
 import { NOTICE_ID } from "./anchors";
@@ -40,34 +42,61 @@ const takeFocus = (line: HTMLElement | null) => line?.focus();
 interface SubscribeFormProps {
   /** Unique in the page: the field, its error and its notice are named after it. */
   id: string;
-  /** The words of the button: « S'inscrire » on the newsletter page, « M'abonner » where people read. */
-  submit: "submit" | "submitShort";
-  /** On the newsletter page, which holds the note on what is kept: the link stays in the page. */
-  besideNotice?: boolean;
+  /** Where it stands: the head of the newsletter page, which holds the note on what is kept, or the end of a text. */
+  place: "page" | "text";
 }
 
-export function SubscribeForm({ id, submit, besideNotice = false }: Readonly<SubscribeFormProps>) {
+/** What changes with the place: the button's words, the link to the note, when the CAPTCHA loads, the look. */
+const PLACES = {
+  page: {
+    submit: "submit",
+    captcha: "focused",
+    form: "max-w-[30rem]",
+    /* Stands for a field with no box and a button of text, which @krizaka/ui does not have: the line under both is the field's border,
+       and takes the accent when the field has the focus; the button keeps its own ring. */
+    line: "flex items-stretch gap-2 border-b border-border-control transition-[border-color,box-shadow] has-[input:focus]:border-accent has-[input:focus]:shadow-[0_1px_0_var(--kz-accent)] has-[input[aria-invalid=true]]:border-danger",
+    input: "rounded-none border-0 bg-transparent px-0 text-base focus-visible:ring-0",
+    button: "px-2 text-base font-semibold text-fg-accent hover:bg-transparent hover:text-fg-accent hover:underline",
+  },
+  text: {
+    submit: "submitShort",
+    captcha: "seen",
+    form: "max-w-[34rem]",
+    line: "flex flex-col gap-3 sm:flex-row sm:items-start",
+    input: "",
+    button: "",
+  },
+} as const;
+
+export function SubscribeForm({ id, place }: Readonly<SubscribeFormProps>) {
   const { t, locale } = useI18n();
   const n = t.subscribe;
+  const look = PLACES[place];
   const [email, setEmail] = useState("");
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
-  const [captcha, setCaptcha] = useState<string | null>(null);
   const [captchaKey, setCaptchaKey] = useState(0);
   const field = useRef<HTMLInputElement>(null);
-  const onToken = useCallback((token: string | null) => setCaptcha(token), []);
+  const [gate] = useState(() => new TokenGate());
+  const onToken = useCallback((token: string | null) => gate.offer(token), [gate]);
+  const onFail = useCallback(() => gate.fail(), [gate]);
   const invalid = touched && !EMAIL.test(email.trim());
 
   /** A CAPTCHA token is good for one request: a refused form gets a new one, so it can be sent again. */
   function refuse(message: string) {
     setStatus("error");
     setError(message);
-    setCaptcha(null);
+    gate.offer(null);
     setCaptchaKey((key) => key + 1);
   }
 
   async function send(website: FormDataEntryValue | null) {
+    const captcha = CAPTCHA_SITE_KEY ? await gate.take().catch(() => null) : null;
+    if (CAPTCHA_SITE_KEY && !captcha) {
+      refuse(n.errors.captcha);
+      return;
+    }
     const res = await fetch(SUBSCRIBE_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -88,11 +117,7 @@ export function SubscribeForm({ id, submit, besideNotice = false }: Readonly<Sub
       field.current?.focus();
       return;
     }
-    if (CAPTCHA_SITE_KEY && !captcha) {
-      setStatus("error");
-      setError(n.errors.captcha);
-      return;
-    }
+    if (status === "sending") return;
     setStatus("sending");
     setError(null);
     send(new FormData(e.currentTarget).get("website")).catch(() => refuse(n.errors.other));
@@ -112,10 +137,10 @@ export function SubscribeForm({ id, submit, besideNotice = false }: Readonly<Sub
   }
 
   return (
-    <form className="relative max-w-[34rem]" onSubmit={onSubmit} noValidate>
+    <form className={`relative ${look.form}`} onSubmit={onSubmit} noValidate>
       <Field.Root>
         <Field.Label htmlFor={`${id}-email`}>{n.email}</Field.Label>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div className={look.line}>
           <Input
             ref={field}
             id={`${id}-email`}
@@ -129,10 +154,15 @@ export function SubscribeForm({ id, submit, besideNotice = false }: Readonly<Sub
             aria-describedby={invalid ? `${id}-error ${id}-notice` : `${id}-notice`}
             onChange={(e) => setEmail(e.target.value)}
             onBlur={() => setTouched((known) => known || email.trim() !== "")}
-            className="min-h-11 min-w-0 flex-1"
+            className={`min-h-11 min-w-0 flex-1 ${look.input}`}
           />
-          <Button type="submit" variant="primary" className="min-h-11 shrink-0" loading={status === "sending"}>
-            {status === "sending" ? n.sending : n[submit]}
+          <Button
+            type="submit"
+            variant={place === "page" ? "ghost" : "primary"}
+            className={`min-h-11 shrink-0 ${look.button}`}
+            loading={status === "sending"}
+          >
+            {status === "sending" ? n.sending : n[look.submit]}
           </Button>
         </div>
         {invalid && (
@@ -142,7 +172,7 @@ export function SubscribeForm({ id, submit, besideNotice = false }: Readonly<Sub
         )}
         <Field.Hint id={`${id}-notice`} className="max-w-[58ch]">
           {n.consent}{" "}
-          <Link href={besideNotice ? `#${NOTICE_ID}` : NOTICE_HREF[locale]} className={INLINE_LINK}>
+          <Link href={place === "page" ? `#${NOTICE_ID}` : NOTICE_HREF[locale]} className={INLINE_LINK}>
             {n.privacy}
           </Link>
         </Field.Hint>
@@ -154,7 +184,14 @@ export function SubscribeForm({ id, submit, besideNotice = false }: Readonly<Sub
           <input name="website" type="text" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      <CaptchaWidget key={captchaKey} onToken={onToken} label={n.captcha} language={locale} />
+      <CaptchaWidget
+        key={captchaKey}
+        onToken={onToken}
+        onFail={onFail}
+        when={captchaKey > 0 ? "now" : look.captcha}
+        label={n.captcha}
+        language={locale}
+      />
       {status === "error" && error && (
         <Alert tone="danger" className="mt-4">
           {error}

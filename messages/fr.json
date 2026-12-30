@@ -166,7 +166,6 @@
   "newsletter": {
     "title": "Les nouveaux billets, par courriel",
     "lead": "Un courriel quand un nouveau billet est publié, dans votre langue. Rien d’autre, aucun pistage, et vous partez en un clic.",
-    "formTitle": "S’inscrire",
     "homeTitle": "Recevoir les nouveaux billets par courriel",
     "homeLead": "Un courriel par billet, dans votre langue. Aucun pistage. Vous partez en un clic.",
     "endOfPostTitle": "Recevoir le prochain billet par courriel",

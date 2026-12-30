@@ -166,7 +166,6 @@
   "newsletter": {
     "title": "New posts, by e-mail",
     "lead": "One e-mail when a new post is published, in your language. Nothing else, no tracking, and you leave in one click.",
-    "formTitle": "Subscribe",
     "homeTitle": "Get the new posts by e-mail",
     "homeLead": "One e-mail per post, in your language. No tracking. You leave in one click.",
     "endOfPostTitle": "Get the next post by e-mail",

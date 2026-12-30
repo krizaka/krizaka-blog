@@ -5,10 +5,11 @@
    (local dev, tests). The token goes up through `onToken` (null when it expires); the server verifies it
    (lib/captcha.ts). The widget's theme follows the site's: `html.light` or dark.
    **Nothing loads with the page**: Cloudflare's script (and the challenge frame it opens, ~150 KB and a dozen requests) is
-   fetched only when the form scrolls into view or takes focus (`whenWanted`), never at the first request. */
+   fetched only when the form scrolls into view or takes focus (`whenWanted`), never at the first request; a form of the first screen
+   waits for the focus (`when="focused"`), and one that was refused asks again at once (`when="now"`). */
 
 import { useEffect, useRef } from "react";
-import { whenWanted } from "@/lib/when-wanted";
+import { whenWanted, type WantedWhen } from "@/lib/when-wanted";
 
 export const CAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_ABUSE_CAPTCHA_SITE_KEY ?? "";
 
@@ -47,10 +48,15 @@ const currentTheme = () => (document.documentElement.classList.contains("light")
 
 export default function CaptchaWidget({
   onToken,
+  onFail,
+  when,
   label,
   language,
 }: Readonly<{
   onToken: (token: string | null) => void;
+  /** The check cannot give a token: its script did not load, or Cloudflare refused. */
+  onFail: () => void;
+  when: WantedWhen | "now";
   label: string;
   language: string;
 }>) {
@@ -69,11 +75,13 @@ export default function CaptchaWidget({
         sitekey: CAPTCHA_SITE_KEY,
         // Invisible unless Cloudflare needs the visitor to act (then the box appears in place).
         appearance: "interaction-only",
+        // Then it stands clear of the words above; before, it takes no room.
+        "before-interactive-callback": () => el.setAttribute("data-shown", ""),
         theme: currentTheme(),
         language,
         callback: (token: string) => onToken(token),
         "expired-callback": () => onToken(null),
-        "error-callback": () => onToken(null),
+        "error-callback": () => onFail(),
       });
     };
     let watcher: MutationObserver | null = null;
@@ -89,10 +97,14 @@ export default function CaptchaWidget({
           });
           watcher.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
         },
-        () => onToken(null),
+        () => {
+          if (!cancelled) onFail();
+        },
       );
     };
-    const stopWaiting = whenWanted(el.closest("form") ?? el, start);
+    let stopWaiting = () => {};
+    if (when === "now") start();
+    else stopWaiting = whenWanted(el.closest("form") ?? el, start, when);
     return () => {
       cancelled = true;
       stopWaiting();
@@ -100,8 +112,15 @@ export default function CaptchaWidget({
       const ts = turnstileApi();
       if (id && ts) ts.remove(id);
     };
-  }, [language, onToken]);
+  }, [language, onToken, onFail, when]);
 
   if (!CAPTCHA_SITE_KEY) return null;
-  return <div ref={host} className="max-w-full overflow-hidden empty:hidden" role="group" aria-label={label} />;
+  return (
+    <div
+      ref={host}
+      className="max-w-full overflow-hidden empty:hidden data-shown:mt-4"
+      role="group"
+      aria-label={label}
+    />
+  );
 }

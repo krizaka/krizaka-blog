@@ -13,8 +13,8 @@ import { INLINE_LINK } from "../inline-link";
 import { FORM_ID, NOTICE_ID } from "./anchors";
 import { SubscribeForm } from "./SubscribeForm";
 
-/* /newsletter/: what it is, what is kept and why (Loi 25), then the form: the reader knows what is kept before giving an
-   address, so the first screen holds a link to the form and no field. The landing pages of the e-mail links are a title, a
+/* /newsletter/: what it is and the form, on the first screen, then what is kept and why (Loi 25): the form says who sends, how to
+   leave and leads to the notice, right under its field. The landing pages of the e-mail links are a title, a
    sentence and one way on, a plain link that works without JavaScript. Leaving is the one-click link of every e-mail: there is
    no other form. */
 
@@ -50,7 +50,7 @@ function NoticeText({ text, contact }: Readonly<{ text: string; contact: string 
 }
 
 export function NewsletterPage({ locale }: Readonly<{ locale: Locale }>) {
-  const { newsletter: n, subscribe } = getDictionary(locale);
+  const n = getDictionary(locale).newsletter;
   const contact = org.contact.page[locale];
   return (
     <>
@@ -59,11 +59,12 @@ export function NewsletterPage({ locale }: Readonly<{ locale: Locale }>) {
         dangerouslySetInnerHTML={{ __html: jsonLd(newsletterJsonLd(locale, "/newsletter", n.title, n.lead)) }}
       />
       <PageHero className="bl-hero" title={asSentence(n.title)} lead={n.lead} backdrop="none">
-        <p className="m-0 text-body-md">
-          <a href={`#${FORM_ID}`} className={`inline-flex min-h-11 items-center font-semibold ${INLINE_LINK}`}>
-            {subscribe.submit}
-          </a>
-        </p>
+        <div id={FORM_ID} className="w-full">
+          {/* The address the old links carry. */}
+          <div id="subscribe">
+            <SubscribeForm id="nl-page" place="page" />
+          </div>
+        </div>
       </PageHero>
       <Section id={NOTICE_ID} title={asSentence(n.privacyTitle)} layout="split" reveal={false}>
         {/* The pairs take the page's reading size and the hairlines of the family's rows, the term above its sentence. */}
@@ -71,12 +72,6 @@ export function NewsletterPage({ locale }: Readonly<{ locale: Locale }>) {
           className="gap-0 divide-y divide-border-default border-y border-border-default [&_dd]:mt-1.5 [&_dd]:max-w-[62ch] [&_dd]:text-body-md [&_dt]:text-body-sm [&>div]:py-4"
           items={n.privacy.map(({ term, text }) => ({ term, details: <NoticeText text={text} contact={contact} /> }))}
         />
-      </Section>
-      <Section id={FORM_ID} title={asSentence(n.formTitle)} layout="split" reveal={false}>
-        {/* The address the old links carry. */}
-        <div id="subscribe" className="lg:pt-1.5">
-          <SubscribeForm id="nl-page" submit="submit" besideNotice />
-        </div>
       </Section>
     </>
   );
