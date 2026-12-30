@@ -209,6 +209,16 @@ test("srcsetUrls strips trailing commas from URL candidates without backtracking
   ]);
 });
 
+test("the checker gives its name and no address: openjdk.org answers 403 to the blog's", async () => {
+  const names = [];
+  const fetchImpl = async (_url, { headers }) => {
+    names.push(headers["User-Agent"]);
+    return { status: 200, headers: new Map(), body: null };
+  };
+  await checkExternal("https://example.com/", { fetchImpl, wait: 1 });
+  assert.deepEqual(names, ["krizaka-blog-link-check"]);
+});
+
 test("checkExternal falls back to GET on HEAD refusal, cancels bodies, and classifies network errors", async () => {
   let cancelled = false;
   const headRefused = async (_url, init) => {

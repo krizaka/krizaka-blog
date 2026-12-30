@@ -121,7 +121,7 @@ export async function follow(url, { method = "GET", fetchImpl = fetch, timeout =
       redirect: "manual",
       signal: AbortSignal.timeout(timeout),
       headers: {
-        "User-Agent": `krizaka-blog-link-check (+${siteUrl("blog")})`,
+        "User-Agent": "krizaka-blog-link-check",
         Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       },
     });
