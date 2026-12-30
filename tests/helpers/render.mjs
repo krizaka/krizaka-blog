@@ -70,6 +70,9 @@ export async function renderAt(file, address, props = {}, name = "default") {
   );
 }
 
+/** The words of a piece of HTML, as a reader sees them: no tag, entities decoded. */
+export const wordsOf = (html) => DomUtils.textContent(parseDocument(html));
+
 /** The links of a piece of HTML, in order: address and words, without what a drawing says. */
 export function linksOf(html) {
   const document = parseDocument(html);
