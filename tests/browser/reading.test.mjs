@@ -181,7 +181,7 @@ test("a table of a text is named by its columns", async () => {
   try {
     await page.goto(`${site.base}/en/story/we-moved-the-factory-in-three-days/`);
     const named = await page
-      .locator(".bl-table")
+      .locator(".bl-prose > .bl-table")
       .evaluateAll((tables) =>
         tables.map((table) => [
           table.getAttribute("aria-label"),
