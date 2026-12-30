@@ -25,6 +25,7 @@ import {
   replaceElements,
   sourceHash,
 } from "../lib/downloads-core.mjs";
+import { RENAMED } from "./renamed-chapters.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
@@ -200,6 +201,16 @@ test("lib/downloads.json names current EPUB and PDF files for the series and eve
     .filter((c) => !c.draft);
   const problems = manifestProblems(JSON.parse(read("lib/downloads.json")), planBooks(entries));
   assert.deepEqual(problems, []);
+});
+
+test("a renamed chapter keeps its book's identifier", async () => {
+  const { bookIdentifier } = await import("../scripts/gen-downloads.mjs");
+  for (const [old, now] of Object.entries(RENAMED)) {
+    assert.equal(bookIdentifier("en", now), `https://blog.krizaka.com/story/${old}/`);
+    assert.equal(bookIdentifier("fr", now), `https://blog.krizaka.com/fr/story/${old}/`);
+  }
+  assert.equal(bookIdentifier("en", "why-krizaka"), "https://blog.krizaka.com/story/why-krizaka/");
+  assert.equal(bookIdentifier("fr"), "https://blog.krizaka.com/fr/");
 });
 
 test("the site links the downloads on each chapter, on the home and in the three feeds; CI makes and checks them", () => {

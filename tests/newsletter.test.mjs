@@ -13,6 +13,7 @@ import {
   deliverSlug,
   cli,
 } from "../scripts/newsletter-send.mjs";
+import { RENAMED } from "./renamed-chapters.mjs";
 
 const require = createRequire(import.meta.url);
 const nl = require("../functions/packages/newsletter/subscribe/newsletter.generated.js");
@@ -386,6 +387,19 @@ test("a post is sent when it goes from draft to published or arrives published, 
   };
   const read = { before: (p) => before[p] ?? null, after: (p) => after[p] ?? null };
   assert.deepEqual(publishedBetween([...Object.keys(after), "lib/x.ts"], read), ["a", "c"]);
+});
+
+/* The script finds a new chapter by a file that was not there: a renamed one looked new, and would have been e-mailed again to every
+   subscriber (krizaka-internal#8578). */
+test("a renamed chapter is not a new one", () => {
+  for (const [old, now] of Object.entries(RENAMED)) {
+    const file = (slug) => `content/chapters/${slug}.fr.mdx`;
+    const after = (p) => (p === file(now) ? post(false) : null);
+    const changed = [file(old), file(now)];
+    const before = (draft) => (p) => (p === file(old) ? post(draft) : null);
+    assert.deepEqual(publishedBetween(changed, { before: before(false), after }), [], `${now} was published as ${old}`);
+    assert.deepEqual(publishedBetween(changed, { before: before(true), after }), [now], "a draft renamed is still new");
+  }
 });
 
 test("a story chapter is sent when it goes from draft to published, at /story/, and a post still is", () => {

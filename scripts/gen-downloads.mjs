@@ -36,9 +36,11 @@ import {
   planBooks,
   recordBooks,
 } from "../lib/downloads-core.mjs";
+import { firstSlug } from "../lib/retired-core.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MANIFEST = join(root, "lib/downloads.json");
+const REDIRECTS = JSON.parse(readFileSync(join(root, "lib/redirects.json"), "utf8"));
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
   return i === -1 ? fallback : process.argv[i + 1];
@@ -73,7 +75,13 @@ async function readChapters() {
     .filter((c) => show || !c.draft);
 }
 
-const urlOf = (c) => `${SITE}${c.locale === "fr" ? "/fr" : ""}/story/${c.slug}/`;
+const homeOf = (locale) => `${SITE}${locale === "fr" ? "/fr" : ""}/`;
+const urlOf = (c) => `${homeOf(c.locale)}story/${c.slug}/`;
+/** What a reading app knows a book by: its first address, for good (krizaka-internal#8578), so a book downloaded again replaces the one
+    on the shelf. `slug` is a chapter's; without one, the book is the whole story. */
+export function bookIdentifier(locale, slug) {
+  return slug ? urlOf({ locale, slug: firstSlug(REDIRECTS, slug) }) : homeOf(locale);
+}
 
 function run(cmd, args, env = {}) {
   const r = spawnSync(cmd, args, { encoding: "utf8", env: { ...process.env, ...env }, maxBuffer: 1 << 28 });
@@ -321,7 +329,7 @@ function buildEpub({ book, t, parts, single, title, name, dir, ebookCover, sourc
       `--epub-metadata=${meta}`,
       ...FACES.map((f) => `--epub-embed-font=${join(dir, "fonts", f.file)}`),
       "-M",
-      `identifier=${single ? urlOf(parts[0]) : `${SITE}${book.locale === "fr" ? "/fr" : ""}/`}`,
+      `identifier=${bookIdentifier(book.locale, single ? parts[0].slug : undefined)}`,
       "-M",
       "publisher=Krizaka",
     ],
@@ -535,7 +543,9 @@ async function check() {
   console.log(`downloads: lib/downloads.json is current for ${chapters.length} chapters`);
 }
 
-const command = process.argv[2];
-if (command === "record") record();
-else if (command === "check") await check();
-else await generate();
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const command = process.argv[2];
+  if (command === "record") record();
+  else if (command === "check") await check();
+  else await generate();
+}

@@ -25,7 +25,7 @@ const attr = (tag, name) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
 const DONE = [
   "what-claude-found-auditing-krizaka",
   "krizaka-ui-how-we-cut-it",
-  "orazaka-v2-the-architecture-we-build",
+  "sovkora-v2-the-architecture-we-build",
   "we-bought-sonarcloud-what-do-we-have-now",
   "the-audit-said-ai-code-we-measured",
   "how-the-founder-and-the-cto-agent-work",

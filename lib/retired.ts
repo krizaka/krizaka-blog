@@ -3,11 +3,12 @@
    - `series:<id>`: a retired series, `/series/<id>/`, moves to the story (the home) or to the shelf;
    - `page:<path>`: a removed page (krizaka-blog#123, the blog is one page): `/story/`, `/series/`, `/tags/` and each topic,
      `/search/`, `/saved/`, `/feed/`, `/posts/` move to the story (the home), or to the chapter or shelf post that absorbed them.
+     `page:/story/<old>/` is a chapter whose slug moved: the chapter keeps its first address as its identifier (krizaka-internal#8578).
    Each stub is a 0-second meta refresh and a canonical, noindex, with a visible link (app/components/pages/RetiredPost.tsx): the
    permanent move a static host can give. A live page never has a stub at its own address (tests/retired-stubs.test.mjs). */
 import redirects from "./redirects.json" with { type: "json" };
 import type { Locale } from "./locale.ts";
-import { stubHref, stubSlugs } from "./retired-core.mjs";
+import { firstSlug, stubHref, stubSlugs } from "./retired-core.mjs";
 
 export type Retired = { href: string; chapterSlug: string; anchor: string };
 
@@ -42,6 +43,13 @@ export function retiredTarget(locale: Locale, key: string): Retired | undefined 
   const slug = /^\/(?:fr\/)?(?:story|basics)\/([a-z0-9-]+)\/$/.exec(path)?.[1] ?? "";
   return { href, chapterSlug: slug, anchor };
 }
+
+/** The /story/<slug>/ addresses that are stubs: a chapter whose slug moved, never a live chapter's own address. */
+export const storyStubSlugs = (live: Set<string>): string[] =>
+  retiredPagesUnder("/story/").filter((slug) => !live.has(slug));
+
+/** The slug a chapter was first published under (lib/retired-core.mjs). */
+export const firstSlugOf = (slug: string): string => firstSlug(MAP, slug);
 
 /** The /basics/<slug>/ addresses that are stubs in a language (lib/retired-core.mjs, krizaka-internal#3206). */
 export const basicsStubSlugs = (locale: Locale, live: Set<string>): string[] => stubSlugs(MAP, locale, live);
