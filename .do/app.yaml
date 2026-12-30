@@ -66,7 +66,7 @@ functions:
       - { key: MAIL_API_KEY, scope: RUN_AND_BUILD_TIME, type: SECRET, value: unset }
       - { key: MAIL_API_URL, scope: RUN_AND_BUILD_TIME, value: "https://api.mailgun.net" }
       - { key: MAIL_DOMAIN, scope: RUN_AND_BUILD_TIME, value: mg.krizaka.com }
-      - { key: MAIL_FROM, scope: RUN_AND_BUILD_TIME, value: "Oussama, Krizaka Blog <blog@mg.krizaka.com>" }
+      - { key: MAIL_FROM, scope: RUN_AND_BUILD_TIME, value: "Krizaka Blog <blog@mg.krizaka.com>" }
       - { key: MAIL_TOKEN_SECRET, scope: RUN_AND_BUILD_TIME, type: SECRET, value: unset }
       - { key: MAIL_SEND_TOKEN, scope: RUN_AND_BUILD_TIME, type: SECRET, value: unset }
       - { key: DATABASE_URL, scope: RUN_AND_BUILD_TIME, type: SECRET, value: unset }

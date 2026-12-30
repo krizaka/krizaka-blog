@@ -127,8 +127,12 @@ caption?/>` (a light native player: muted loop while on screen, poster first, co
 
 ## 3.1 Newsletter
 
-- A subscribe form (`app/components/newsletter/`: e-mail + language, Turnstile, honeypot) on the home (its one newsletter line),
-  at the end of every post and on `/newsletter/` (with what is kept and why — Loi 25). It posts to `/api/newsletter/subscribe`.
+- A subscribe form (`app/components/newsletter/`: one e-mail field under its visible label, Turnstile, honeypot) on the home, at the
+  end of every post and on `/newsletter/`. That page says what is kept and why (Loi 25: six pairs of `messages/*.json`, the title of
+  the person in charge, never a name) **before** the form, and its first screen only links to it (`#inscription`; the old `#subscribe`
+  still leads there). The form posts to `/api/newsletter/subscribe`.
+- **No mail is signed with a person's name**: the sender (`MAIL_FROM`), the signature and the plain text say Krizaka
+  (`tests/newsletter-email.test.mjs`).
 - **The CAPTCHA never loads with the page**: Cloudflare's script (and its challenge frame) is fetched when the form is on screen or takes focus (`lib/when-wanted.ts`).
 - **Double opt-in, nothing stored before the click**: the function e-mails a signed link (HMAC, `MAIL_TOKEN_SECRET`, 48 h);
   `/api/newsletter/confirm` adds the address to `newsletter_subscribers` (database `krizaka_newsletter` on the cluster
@@ -145,8 +149,7 @@ caption?/>` (a light native player: muted loop while on screen, poster first, co
 - **Leaving** is the one-click link of every e-mail (`u` token, never expires) and the RFC 8058 header — nothing else (no
   lookup form: Oussama, 2026-10-17). It lands on `/newsletter/unsubscribed/` (« Me réabonner », a plain link, works without
   JavaScript); a bad link lands on `/newsletter/link-invalid/`.
-- The form is compact (one line, one row: e-mail + « M'abonner », one muted notice line); the language is the page's; the
-  CAPTCHA is invisible unless Cloudflare needs an action (`appearance: interaction-only`).
+- The button says « S'inscrire » on the page and « M'abonner » where people read; the language is the page's; the CAPTCHA is invisible unless Cloudflare needs an action (`appearance: interaction-only`).
 - **Downloads** (krizaka-blog#211): each chapter and the whole story have an EPUB 3 and a tagged PDF, in each language, made by
   `scripts/gen-downloads.mjs` from the pages the build exported (so from the same MDX): **pandoc** (maintained since 2006, run as a
   separate program, pinned in `ci-after-build.sh`) writes the EPUB — table of contents, one file per chapter, `dc:language`, cover,
@@ -167,10 +170,10 @@ blog/downloads`, manifest committed there); `lib/downloads.json` records each bo
   each chapter, on the home, and in the feeds (RSS enclosure, Atom `rel="enclosure"`, JSON Feed `attachments`).
 - **RSS and Atom stay as files, not pages** (krizaka-blog#123): `/feed.xml` and `/atom.xml` are pure XML for readers (no XSLT:
   Chrome is removing it), and every « RSS » link names the file; the old `/feed/` page is a stub to the story.
-- **New post e-mail**: designed with `@krizaka/email` (`newPost`: the Krizaka mark, the cover, the title, the excerpt, one
+- **New post e-mail**: designed with `@krizaka/email` (`newPost`: the Krizaka mark, its only picture, the title, the excerpt, one
   button, the signature, the footer with the one-click unsubscribe and the postal address; tables and inline styles, dark
   mode, a plain-text part; the reader's language). `scripts/newsletter-email.mjs` renders it once per language in the
-  workflow (the cover is the post's e-mail-sized WebP of `lib/media.json`); the function only fills the placeholders of
+  workflow; the function only fills the placeholders of
   the reader's own values (their signed unsubscribe link) and the sender's postal address (`fillRendered`). Without a
   rendered e-mail it sends the plain one. **Test**: `MAIL_SEND_TOKEN=… node scripts/newsletter-send.mjs --slug <slug>
 --test-to <address> [--locale fr|en]` (also on a draft) sends ONE e-mail, « [Test] » in the subject, to that address only:
