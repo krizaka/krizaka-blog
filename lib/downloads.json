@@ -1,15 +1,15 @@
 {
   "books": {
     "en/story": {
-      "source": "ebd2dcb6a304",
+      "source": "e8daffff17e7",
       "files": {
         "epub": {
-          "hash": "545bb9f252",
-          "bytes": 9887141
+          "hash": "3ed5b3c4ad",
+          "bytes": 10053526
         },
         "pdf": {
-          "hash": "156059b2b4",
-          "bytes": 15042085
+          "hash": "97685de804",
+          "bytes": 15400633
         }
       }
     },
@@ -287,15 +287,15 @@
       }
     },
     "fr/story": {
-      "source": "656314a9331f",
+      "source": "c038de1fbd7d",
       "files": {
         "epub": {
-          "hash": "5b1cced8a6",
-          "bytes": 9954144
+          "hash": "b694c0b908",
+          "bytes": 10121195
         },
         "pdf": {
-          "hash": "0f966f8799",
-          "bytes": 15304605
+          "hash": "05109043ec",
+          "bytes": 15667279
         }
       }
     },
@@ -1063,6 +1063,32 @@
         "pdf": {
           "hash": "855b56834d",
           "bytes": 1583513
+        }
+      }
+    },
+    "en/we-moved-the-factory-in-three-days": {
+      "source": "486eac0dc789",
+      "files": {
+        "epub": {
+          "hash": "a3843e9e21",
+          "bytes": 828884
+        },
+        "pdf": {
+          "hash": "840cb81444",
+          "bytes": 1271487
+        }
+      }
+    },
+    "fr/we-moved-the-factory-in-three-days": {
+      "source": "78c005a5b427",
+      "files": {
+        "epub": {
+          "hash": "52e02e9b94",
+          "bytes": 821770
+        },
+        "pdf": {
+          "hash": "bb00bb740a",
+          "bytes": 1295098
         }
       }
     }

@@ -1,0 +1,106 @@
+// Krizaka Agents, version 2, for the chapter « we-moved-the-factory-in-three-days »: the inside (C4 level 2), the life of a ticket
+// and who does what. Concepts only: no instruction, rule, setting, threshold, path, port or flaw. Base: krizaka/.github docs/architecture.
+model {
+  henri = app 'Henri, the consultant' {
+    description 'Listens to the raw ideas, compares, plans. Shows the way, does not decide.'
+    technology 'AI agent'
+  }
+  mouloud = app 'Mouloud, the CTO' {
+    description 'Cuts the work, delegates, settles the technique and proves it.'
+    technology 'AI agent'
+  }
+  extend agents {
+    door = container 'kg, the one door' {
+      description 'One command for people and for agents.'
+      technology 'Python, Typer'
+    }
+    service = container 'Operations service' {
+      description 'The only part that runs workflows. After a stop, each one resumes at the last finished step.'
+      technology 'Python, DBOS'
+    }
+    stores = datastore 'State' {
+      description 'The steps done, the waits, the events.'
+      technology 'SQLite'
+    }
+    teams = container 'Agent teams' {
+      description 'One ticket, one separate copy of the code, one pull request. A team never merges.'
+      technology 'Krizaka Agents'
+    }
+    gate = container 'Review' {
+      description 'An agent that did not write the code. One verdict for each version.'
+      technology 'Krizaka Agents'
+    }
+    console = app 'Console' {
+      description 'The factory live in a web page. It only reads.'
+      technology 'React, Krizaka UI'
+    }
+  }
+
+  founder -> henri 'raw ideas, then a plan back'
+  founder -> agents.console 'watches'
+  henri -> mouloud 'a work order, then a report back'
+  mouloud -> agents 'entrusts the tickets'
+  mouloud -> agents.door 'acts through'
+  agents.door -> agents.service 'starts, stops, reads'
+  agents.service -> agents.stores 'writes each step'
+  agents.service -> agents.teams 'launches, waits'
+  agents.service -> agents.gate 'asks a verdict'
+  agents.service -> github 'opens the pull request, follows it'
+  agents.gate -> github 'approves'
+  agents.console -> agents.service 'reads'
+}
+
+views {
+  view factory_inside of agents {
+    title 'Krizaka Agents from inside'
+    include agents.door, agents.service, agents.stores, agents.teams, agents.gate, agents.console
+    include mouloud with {
+      technology 'AI agent'
+    }
+    include founder with {
+      description 'Decides the direction and the money.'
+    }
+    include github with {
+      description 'Holds the tickets and the code, runs the checks, merges.'
+    }
+    exclude founder -> mouloud
+    style * {
+      size small
+    }
+    autoLayout TopBottom 60 30
+  }
+
+  dynamic view ticket_life {
+    title 'The life of a ticket, one workflow from start to end'
+    agents.door -> agents.service 'starts the workflow'
+    agents.service -> agents.teams 'launches a session'
+    agents.teams -> agents.service 'session over'
+    agents.service -> github 'opens the pull request'
+    agents.service -> agents.gate 'asks for the review'
+    agents.gate -> agents.service 'changes asked'
+    agents.gate -> github 'pass: approved'
+    github -> agents.service 'merged, done'
+    style * {
+      size small
+    }
+    autoLayout TopBottom 60 40
+  }
+
+  view who_does_what {
+    title 'Who does what'
+    include founder with {
+      description 'The direction, the money, the legal side, what cannot be undone.'
+    }
+    include henri, mouloud
+    include agents with {
+      description 'The factory. Its agents write the code, its checks can refuse anyone.'
+    }
+    include github with {
+      description 'Holds the tickets and the code, runs the checks, merges.'
+    }
+    style * {
+      size small
+    }
+    autoLayout TopBottom 60 30
+  }
+}

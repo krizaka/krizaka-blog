@@ -39,6 +39,11 @@ export const ARTICLE_FILES = [
   "content/diagrams/krizaka-agents-1-3.c4",
   "content/diagrams/krizaka-agents-1-3.fr.json",
   "lib/architecture-agents-1-3.json",
+  "content/chapters/we-moved-the-factory-in-three-days.en.mdx",
+  "content/chapters/we-moved-the-factory-in-three-days.fr.mdx",
+  "content/diagrams/krizaka-agents-2-0.c4",
+  "content/diagrams/krizaka-agents-2-0.fr.json",
+  "lib/architecture-agents-2-0.json",
 ];
 
 /** The message subtrees the figures draw their words from (scanned as text). */

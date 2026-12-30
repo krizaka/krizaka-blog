@@ -1,0 +1,237 @@
+---
+title: "We moved the factory in three days. Someone was missing on the platform"
+description: "Krizaka Agents moves to version 2: from a collection of scripts to a single service, with DBOS and SQLite. The diagram, the libraries, what broke, the figures before and after, and Henri, the consultant we added."
+seoTitle: "Moving an AI agent factory to DBOS in one go"
+seoDescription: "Durable workflows with DBOS and SQLite in place of crons, the merge queue in place of our own train: the diagram, the failures and the figures."
+date: 2026-12-29
+publishedAt: "2026-12-29T22:31:00-05:00"
+tags: [ai, integration, measurements]
+author: krizaka
+draft: false
+sensitive: true
+newsletter: hold
+chapter: 41
+cover: series-41-we-moved-the-factory-in-three-days
+coverAlt: "Ink and watercolour drawing of a small station under snow: on the wooden platform, a hoopoe with an orange crest looks up at the signal box; at its window, a grey parrot with a red tail, perched on the levers beside a lit lamp, looks back; far off, a train is coming."
+period: "2026-12-12/2026-12-29"
+sources:
+  - we-moved-the-factory-in-three-days
+versus:
+  faced: "scripts, crons and home-made trains that coordinated through files, and nobody to choose what to ask of them"
+  built: "a single service where a ticket is a durable workflow, and a consultant between the founder and the CTO"
+---
+
+On 12 December, our agent factory was a collection of scripts. On the 15th, it was a single service. Between the two: three days and ten hours, and one pull request of 2,309 files, with 191,418 lines added and 235,298 removed.
+
+Over the next twelve days, we merged 214 more pull requests on that repository. 175 were fixes.
+
+The factory is called Krizaka Agents, and this is the story of its version 2. It puts teams of AI agents to work, from the ticket to the main branch. This chapter tells what we changed inside it, and what I ended up changing above it. Because another figure bothers me more than the fixes: from 15 to 27 December, the factory's repository received 313 commits. The repository of Verikora, a product that people are meant to use one day, received 33.
+
+## What we were moving
+
+The factory worked. It had grown script by script, each one added for a good reason. On 12 December, there were 53 scripts behind a single command, 21 active crons and 7 triggers to wake up other scripts. The program that landed pull requests one by one, our train, was 4,470 lines on its own.
+
+The number of files was not the problem. What happened between them was. A script finished and wrote a file. Another one read it fifteen minutes later. If the machine restarted in the middle, nobody knew how far the work had got. So every tool had its own lock, its own recovery, its own timeout and its own way of saying it had failed.
+
+We had rewritten a workflow engine, in small pieces and without noticing. Good ones already exist.
+
+## The inside, afterwards
+
+<Architecture view="factory_inside" label="Krizaka Agents, version 2, from the inside" description="Everything goes through one command, kg, which talks to a single service. DBOS runs the workflows there and records each step in SQLite. The service launches the teams, asks for the review and follows GitHub, which merges." />
+
+Three things changed places.
+
+<Compare
+  label="What changed places, before 12 December and since the 15th"
+  topic="Question"
+  before="Before"
+  after="After"
+>
+  <Case
+    topic="What starts a piece of work?"
+    before="21 crons and 7 triggers."
+    after="A single service, with its scheduled tasks."
+  />
+  <Case
+    topic="Where is the state of a ticket?"
+    before="In files that every script read again."
+    after="In its workflow, step by step."
+  />
+  <Case
+    topic="Who merges?"
+    before="Our train, 4,470 lines."
+    after="GitHub. We keep 2,054 lines, which mostly say when a pull request is allowed to go there."
+  />
+</Compare>
+
+Another change is harder to see. Choosing the next ticket, waiting, trying again: most of these decisions do not need an agent. They are rules, and code applies them. We only wake an agent for what a rule cannot settle.
+
+## A ticket is a workflow
+
+This is the heart of the change, and it rests on one library: [DBOS](https://docs.dbos.dev/). It is open source and it runs inside our program. There is no workflow server to host.
+
+Its idea is called durable execution. Each time a step ends, DBOS writes the result to a database. If the service stops, it reads the database again when it starts and picks up at the first missing step. Before, a ticket was spread over several tools. Now it is one story, from the start to the merge.
+
+<Architecture view="ticket_life" label="The life of a ticket" description="A command or a rule starts the workflow. The service launches an agent session, opens the pull request and asks for the review. A request for changes launches a session again in the same workflow. A favourable verdict lets GitHub merge. On 29 December, the repaired factory went all the way to the merge twice. The new attempt after a refusal was launched by hand." />
+
+Three consequences matter more than the rest.
+
+- **One ticket, one workflow.** Its identifier is the ticket. A second start joins the first one instead of creating another.
+- **Waiting costs nothing.** A review can take ten minutes or two days. The workflow sleeps, and the wait survives a restart.
+- **We know where it is stuck.** "Where is this ticket?" used to mean reading several logs. One command answers: its step, what it is waiting for, and since when.
+
+DBOS recommends Postgres for production. We chose SQLite. There is one machine and one program that writes: a Postgres server would be one more thing to keep alive. If we need two machines one day, this choice falls.
+
+## What we no longer write ourselves
+
+The same question came up everywhere: is it our job to write this?
+
+| Need | What we use | Why |
+| --- | --- | --- |
+| Not losing work | DBOS | nothing to host, and it resumes at the exact step |
+| Keeping the state | SQLite, with Alembic | one file to copy, a schema that evolves in versions |
+| Talking to GitHub | githubkit, httpx and tenacity | a typed client, and a single way to retry |
+| A single command | Typer | the help and the arguments come from the code |
+| Reading the settings | Pydantic | an impossible value is refused at the start |
+| Reading a schedule | croniter | the service and the console read the same grammar |
+| Showing the factory | React and Krizaka UI | our own components, so their flaws come back to us |
+
+A dependency at the centre of everything has a price. So we fenced DBOS in: a single part of the code is allowed to import it, and a check, import-linter, refuses the rest on every pull request.
+
+This clean-up is not finished. An audit listed 24 replacements of this kind. On 29 December, 8 tickets are closed and 16 are still open.
+
+## Giving the merge back to GitHub
+
+Our train had [its own story](/story/tchou-tchou-how-our-pull-requests-catch-the-train/). It waited for the previous pull request, updated the branch and stopped at the first red.
+
+Meanwhile, GitHub's [merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) was already doing most of that. It tests a pull request combined with the ones ahead of it, and only merges if everything is green. Our train was driving a queue that knew how to drive itself.
+
+What went away was code we had tested, improved and written about here. It was no longer useful.
+
+## Why all at once
+
+The careful method is to migrate in slices. I chose the other one.
+
+| Question | Choice | Why | What it costs |
+| --- | --- | --- | --- |
+| In slices, or in one go? | in one go | no customer depends on the factory, and two systems double every fix | the factory stopped during the work |
+| If it breaks? | repair forward | the old system was the reason for the work | backups and an emergency stop are needed |
+| The old code? | deleted, with a tag in Git | an agent that finds two ways of doing something can take the wrong one | everything that still called it breaks at once |
+
+The teams stayed off for at least 2 days and 15 hours. With customers, I could not have made this choice.
+
+## What broke
+
+<Bars label="Pull requests merged on the factory's repository, per day, since the switch" source="GitHub API, by UTC day, read on 26 December. A fix is a pull request whose title starts with “fix”." format="integer" stacked="true" series="Fixes:warning | The rest:neutral" data="15 Dec=7,1; 16 Dec=11,9; 17 Dec=23,1; 18 Dec=46,6; 19 Dec=41,2; 20 Dec=5,0; 21 Dec=1,3; 22 Dec=12,1; 23 Dec=0,0; 24 Dec=2,0; 25 Dec=8,7; 26 Dec=19,9" />
+
+The most instructive failure touches the very tool we had chosen so as not to lose anything again.
+
+In DBOS, every workflow carries a version, and a service only resumes the workflows of its own version. It is a protection: replaying old steps with new code would give nonsense. We changed that version by hand, whenever a fix touched a workflow. We did it 13 times in five days. On 16 December, 13 of the 20 waiting workflows belonged to a version that no longer ran. They were neither lost nor in error. They were waiting for a service that would not come back.
+
+The real cure came on 21 December. The version no longer moves. When a fix changes the steps, it says so in the code: a ticket that has already gone through keeps its old steps, the others take the new ones. A test replays recorded workflows and turns red if the declaration is missing.
+
+That cure was [in the DBOS documentation](https://docs.dbos.dev/python/tutorials/upgrading-workflows).
+
+On the evening of 22 December, we stopped the teams to finish the repairs. The last repair, 438 files, mostly settles one simple question: when a step fails, do we wait, do we try again, or do we tell someone? Before, each tool answered in its own way. Now there is a single list of answers.
+
+## Someone was missing on the platform
+
+The figure from the beginning, 313 commits against 33, did not come from Mouloud. Mouloud is our CTO, a Gabonese grey parrot, and above all an AI agent. He repeats exactly what is true, when you ask him. I had not asked him. I gave him work, he did it well, and I gave him some more.
+
+A half-formed idea, told to someone whose job is to carry things out, becomes a ticket. The next day, it is under way. I was going in every direction, and my agents followed me very efficiently in each of them.
+
+So on the evening of 28 December, I opened a separate conversation with an AI, and I gave it a role other than writing code. Its name is Henri. He is a hoopoe. In *The Conference of the Birds*, a Persian poem by Farid al-Din Attar, the hoopoe is the one who guides the others to their king. It shows the way, but each bird has to fly it.
+
+<Architecture view="who_does_what" label="Who does what, since 28 December" description="I talk to Henri in no particular order, and he gives me back a plan. Mouloud receives a work order and returns a report. The factory receives tickets. Its checks can refuse anyone." />
+
+One clarification, because a nice name can mislead. Henri is not a person, and neither is Mouloud. Both are roles played by a provider's AI model. They do not have the same instructions, the same tools or the same conversation. So the one who reads the plan again is not the one who carried it out. But these are not two independent human opinions, and I do not count them as such.
+
+Their first day together shows what this layer is worth. Henri asked Mouloud to check two doubts before merging the repair. They were two real defects, fixed with their tests. Then everything was green, and the factory still refused: the proofs were not attached to the right ticket. Henri wrote the work order to correct that, and his work order contained a mistake. The factory refused a second time.
+
+What stopped these two mistakes was not the consultant, nor the CTO, nor me. It was a check that said no, twice, and that nobody went around. Adding one intelligence on top of another does not replace a rule that refuses.
+
+## Five tickets, to see
+
+On 29 December, we switched the repaired factory back on. First for one small ticket, with no review and no merge. Then for three trials, one for each question still open. Five small tickets in all, five pull requests. By the end of the day, two were merged.
+
+**Review and merge: yes, twice.** The simpler one first. A team fixed a checking tool in our TypeScript library. Another agent reviewed the pull request in under three minutes and accepted it. The factory put it in GitHub's queue, and it was merged at 6:01 pm, half an hour after it was opened. Nobody touched the code. Still, I had given my agreement beforehand, and every other pull request was blocked, as a precaution. The second merge has its own story, further down.
+
+**Several teams: yes, three.** Launched together in three repositories, they opened their three pull requests in about ten minutes, without getting in each other's way. One is the pull request that was merged. The other two have a red check that does not come from their code: an external library, one version of which was withdrawn by its author. So good work is not yet a green pull request.
+
+**Recovering from a failure: yes, for the service.** We cut it off abruptly while a team was working. It came back on its own in two seconds. The team carried on, the pull request arrived, and a single session was used: nothing was launched twice. We cut off neither the machine nor the team. And that pull request has a red check, this time because of its own code.
+
+## The ticket that resisted
+
+The first ticket of the day was supposed to be the simplest: an animated figure in Krizaka UI that showed too many decimals. The team fixed it in about twenty minutes, with its tests. It is the one that went worst.
+
+1. **CI refuses.** The component is 250 bytes too heavy, for a limit of 970.
+2. **The factory tries to slim it down.** A first pass is cut off at 45 minutes, 9 bytes from the goal. A second one gets no lower.
+3. **I raise the limit,** to 1,150 bytes. The component now does more, and it pays for that in weight.
+4. **The review refuses.** To save bytes, the team had rewritten code that nobody had asked it to touch.
+5. **The team corrects** in ten minutes, and gets the weight wrong: it is still 49 bytes over. Another agent, outside the factory, had to finish: 1,147 bytes.
+
+The second review said yes, and the factory merged at 8:09 pm. It took four sessions, two reviews and several helping hands: launching the team again after the refusal, raising the limit, correcting the weight.
+
+This ticket taught me more than the other four. The review is not a rubber stamp: it said no to code whose checks were all green. And a team that cannot meet a limit ends up moving the problem elsewhere. Someone had to ask whether the limit was the right one.
+
+Is the factory operational? Yes, but not autonomous yet. Here is how 29 December was shared out.
+
+| The factory, on its own | By hand |
+| --- | --- |
+| write the code and the tests | choose the tickets and write the work orders |
+| open five pull requests | switch the factory on, launch the teams, then switch it all off |
+| review three times, and refuse once, rightly | launch the team again after the refusal |
+| merge twice | raise a limit and finish slimming a component |
+| survive the service being cut off | |
+
+## Before, after
+
+This is what the factory's journal says, and what we recorded during the trials. The middle column is the most unpleasant, and the most useful.
+
+| Measure | Version 1, 1–11 Dec | Version 2, before the repair, 17–22 Dec | Version 2, trials of 29 Dec |
+| --- | ---: | ---: | ---: |
+| Tickets given to a team | 327 | 286 | 5 |
+| Sessions launched | 943 | 1,057 | 8 |
+| Sessions per ticket, median | 2 | 3 | 1 |
+| Sessions whose program vanished | not recorded | 92 | 0 |
+| From first start to pull request, median | not measured | 18 min | about 7 min |
+| Pull requests merged | 193 | 133 | 2 |
+| Of which with no recorded rescue | 92 | 20 | 1 |
+
+<Note>
+The last column is five small tickets, chosen for the trial and watched. Its 8 sessions are those of the teams, without the three reviews. Seven finished, one was cut off by its time limit. A “rescue” is an action by the CTO or a manual recovery noted in the journal, even simply moving a card. The periods have neither the same length nor quite the same journal.
+</Note>
+
+It would be easy to read the last column as progress. It does not prove any. Five watched tickets do not compare with busy weeks. Four of them took one session each, seven minutes on average. The fifth took four on its own.
+
+One thing shows all the same: on two of our products, the CI of a pull request now takes longer than the team's work, 16 and 20 minutes. Faster agents would not change that.
+
+So right after the switch, the new factory needed more sessions per ticket than the old one, and more helping hands. Changing the foundations improved nothing on its own. We also had to repair what we had put on top.
+
+The code did not melt away either.
+
+| Measure | 12 Dec | 15 Dec | 26 Dec |
+| --- | ---: | ---: | ---: |
+| Lines to land a pull request | 4,470 | 1,355 | 2,054 |
+| Declared crons and triggers | 29 | 0 | 0 |
+| Lines of Python, tests | 117,802 | 107,596 | 148,382 |
+| Test functions | 10,272 | 9,077 | 11,953 |
+| CI of a pull request, median | 10.5 min | 9.7 min | 10.2 min |
+
+If I had sold this work on the number of lines or the minutes of CI, it would be a failure. What we gained is being able to see. You only fix what you can see.
+
+## What is not proven yet
+
+On the morning of 29 December, three questions were open. By the evening, each had an answer, and each answer has its limit.
+
+| Question | What we saw | What is missing |
+| --- | --- | --- |
+| Review and merge | two pull requests merged by the factory, one of them refused first, rightly | doing it again on a product, with no helping hand and no agreement given in advance |
+| Several teams | three at the same time, in three repositories | several in the same repository, where they can step on each other's toes |
+| Recovering from a failure | the service cut off, back on its own in two seconds | the machine cut off, or the team itself |
+
+Above all, a whole day with nobody around is missing. Five small tickets do not make a success rate. The next step is more ordinary: five real tickets of a single product, watched. Until that is done, I am not counting on a factory that delivers on its own.
+
+The goal is not to have more agents. It is to have fewer reasons to open the terminal: the factory delivers the tickets, Mouloud keeps the technique, Henri keeps the course, and I look after the company and the people who will use its products.
+
+I will know whether it works from the figure at the beginning. 313 on one side, 33 on the other. I will count again, over the same length of time, and I will publish the result, even if it has not moved.
