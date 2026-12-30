@@ -13,8 +13,10 @@ import { Button } from "@krizaka/ui/button";
 import { Field, Input } from "@krizaka/ui/field";
 import { format } from "@krizaka/i18n";
 import { asSentence } from "@/lib/as-sentence";
+import { localizedPath, type Locale } from "@/lib/locale";
 import { INLINE_LINK } from "../inline-link";
 import { useI18n } from "../I18nProvider";
+import { NOTICE_ID } from "./anchors";
 import CaptchaWidget, { CAPTCHA_SITE_KEY } from "./CaptchaWidget";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -26,6 +28,12 @@ const SUBSCRIBE_ERROR_KEYS: Record<string, "email" | "captcha" | "unavailable"> 
 };
 export const SUBSCRIBE_URL = "/api/newsletter/subscribe";
 
+/** The address of the note on what is kept, in each language: a closed list, so no value the page is given reaches the link. */
+const NOTICE_HREF: Record<Locale, string> = {
+  en: `${localizedPath("en", "/newsletter")}#${NOTICE_ID}`,
+  fr: `${localizedPath("fr", "/newsletter")}#${NOTICE_ID}`,
+};
+
 /** The status line takes the focus when it replaces the form: a screen reader reads it, a keyboard stays in place. */
 const takeFocus = (line: HTMLElement | null) => line?.focus();
 
@@ -34,11 +42,11 @@ interface SubscribeFormProps {
   id: string;
   /** The words of the button: « S'inscrire » on the newsletter page, « M'abonner » where people read. */
   submit: "submit" | "submitShort";
-  /** Where the note on what is kept is. */
-  privacyHref: string;
+  /** On the newsletter page, which holds the note on what is kept: the link stays in the page. */
+  besideNotice?: boolean;
 }
 
-export function SubscribeForm({ id, submit, privacyHref }: Readonly<SubscribeFormProps>) {
+export function SubscribeForm({ id, submit, besideNotice = false }: Readonly<SubscribeFormProps>) {
   const { t, locale } = useI18n();
   const n = t.subscribe;
   const [email, setEmail] = useState("");
@@ -134,7 +142,7 @@ export function SubscribeForm({ id, submit, privacyHref }: Readonly<SubscribeFor
         )}
         <Field.Hint id={`${id}-notice`} className="max-w-[58ch]">
           {n.consent}{" "}
-          <Link href={privacyHref} className={INLINE_LINK}>
+          <Link href={besideNotice ? `#${NOTICE_ID}` : NOTICE_HREF[locale]} className={INLINE_LINK}>
             {n.privacy}
           </Link>
         </Field.Hint>

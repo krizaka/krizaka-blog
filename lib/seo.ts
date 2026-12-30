@@ -6,12 +6,13 @@ import { filePrefix } from "./locale.ts";
 import type { Post } from "./posts";
 import { seriesNode } from "./series.ts";
 import { faqOf, metaDescription, titleTag } from "./reading.ts";
+import { slugOf } from "./slug";
 import { INDEXING_ENABLED, KRIZAKA_URL, ORGANIZATION_ID, SITE_URL } from "./site";
 
 export const absoluteUrl = (locale: Locale, path: string) => `${SITE_URL}${localizedPath(locale, path)}`;
-export const postPath = (slug: string) => `/basics/${slug}`;
+export const postPath = (slug: string) => `/basics/${slugOf(slug)}`;
 /** A chapter of the story (lib/chapters.ts). */
-export const chapterPath = (slug: string) => `/story/${slug}`;
+export const chapterPath = (slug: string) => `/story/${slugOf(slug)}`;
 export const ogUrl = (locale: Locale, slug: string) => `${SITE_URL}${filePrefix(locale)}/og/${slug}.png`;
 export const chapterOgUrl = (locale: Locale, slug: string) => `${SITE_URL}${filePrefix(locale)}/og/story/${slug}.png`;
 export const DEFAULT_OG = `${SITE_URL}/og/site.png`;

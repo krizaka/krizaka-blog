@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import matter from "gray-matter";
 import { postsNewestFirst, storyOf } from "../lib/home.ts";
-import { linksOf, renderAt } from "./helpers/render.mjs";
+import { linksOf, renderAt, wordsOf } from "./helpers/render.mjs";
 
 /* The home is the story: the latest chapter, large, then the others by month, the latest first. What the built page shows is
    tested in a real browser (tests/browser/home.test.mjs) and by scripts/check-meta.mjs (homeProblems). */
@@ -64,7 +64,7 @@ test("the home links every chapter of the content once, with what was built and 
       assert.equal(links.filter((a) => a.href === path && a.words === title).length, 1, path);
     assert.equal(links.filter((a) => a.href === first.path).length, 2, "chapter 1 is also the way in of a new reader");
     const { startPre, startChapter, startMid, startBasics, startPost } = messages[locale].home;
-    const words = html.replaceAll(/<[^<>]*>/g, "");
+    const words = wordsOf(html);
     assert.ok(
       words.includes(startPre + startChapter + startMid + startBasics + startPost),
       `${locale}: the start line`,
