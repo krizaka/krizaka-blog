@@ -121,7 +121,7 @@ const homeHtml = ({
   featured = "/story/c3/",
   rows = [row(2), row(1)],
   start = '<p class="bl-home-start">New here? <a href="/story/c1/">chapter 1</a>, <a href="#bases">the basics</a></p>',
-  h2s = '<h2 id="chapitres">The chapters</h2><h2 id="bases">The basics</h2>',
+  h2s = '<h2 id="chapitres">The chapters</h2><h2 id="bases">The basics</h2><h2 id="subscribe">The newsletter</h2>',
 } = {}) =>
   `<html><head><title>Krizaka Blog</title><meta name="description" content="d"/></head><body><h1>The Krizaka story</h1><p><span class="bl-home-sentence">${sentence}</span></p>${start}` +
   `<section aria-labelledby="featured" class="kz-section"><h2 id="featured">Featured</h2><div class="bl-card bl-card-feature"><h3><a class="bl-card-link" href="${featured}">C3</a></h3></div></section>` +
@@ -144,14 +144,14 @@ test("the built home: the sentence, one Featured card (the newest), the others n
   assert.match(pageProblems(homeHtml({ rows: [] }), "en/").join(), /no chapter/);
 });
 
-test("the built home: a start line links chapter 1 and the basics, and there are exactly three h2 (krizaka-internal#3600)", () => {
+test("the built home: a start line links chapter 1 and the basics, and there are exactly four h2 (krizaka-internal#3600)", () => {
   assert.match(homeProblems(homeHtml({ start: "" })).join(), /does not link chapter 1/);
   assert.match(
     homeProblems(homeHtml({ start: '<p class="bl-home-start"><a href="/story/c1/">x</a></p>' })).join(),
     /basics/,
   );
   assert.match(homeProblems(homeHtml({ h2s: "" })).join(), /1 h2/);
-  assert.match(homeProblems(homeHtml({ h2s: "<h2>a</h2><h2>b</h2><h2>c</h2>" })).join(), /4 h2/);
+  assert.match(homeProblems(homeHtml({ h2s: "<h2>a</h2><h2>b</h2><h2>c</h2><h2>d</h2>" })).join(), /5 h2/);
 });
 
 test("no live page links to a removed address; a chapter, a shelf post, the shelf and the files are fine", () => {

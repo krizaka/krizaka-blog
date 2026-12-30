@@ -103,5 +103,5 @@ export default function CaptchaWidget({
   }, [language, onToken]);
 
   if (!CAPTCHA_SITE_KEY) return null;
-  return <div ref={host} className="bl-nl-captcha" role="group" aria-label={label} />;
+  return <div ref={host} className="max-w-full overflow-hidden empty:hidden" role="group" aria-label={label} />;
 }

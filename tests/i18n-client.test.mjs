@@ -60,3 +60,9 @@ test("clientMessages keeps those namespaces only, and is much lighter than the c
   assert.ok(JSON.stringify(sent).length < JSON.stringify(en).length * 0.6, "the slice is under 60% of the catalogue");
   for (const k of CLIENT_NAMESPACES) assert.ok(k in en, `${k} exists in messages/en.json`);
 });
+
+test("the note on what the newsletter keeps stays on the server: the browser gets the words of the form", () => {
+  const sent = JSON.stringify(clientMessages(en));
+  assert.ok(sent.includes(en.subscribe.consent));
+  assert.ok(!sent.includes(en.newsletter.privacy[0].text));
+});

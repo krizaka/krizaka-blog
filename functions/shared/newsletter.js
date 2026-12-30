@@ -70,9 +70,9 @@ const WORDS = {
   en: {
     confirmSubject: "Confirm your subscription to the Krizaka blog",
     confirmBody: (link) =>
-      `Hello,\n\nSomeone, probably you, asked to receive the new posts of the Krizaka blog (blog.krizaka.com) at this address.\n\nTo confirm, open this link (valid for 48 hours):\n${link}\n\nIf it wasn't you, ignore this e-mail: nothing was recorded, and you won't hear from us again.\n\nOussama`,
+      `Hello,\n\nSomeone, probably you, asked to receive the new posts of the Krizaka blog (blog.krizaka.com) at this address.\n\nTo confirm, open this link (valid for 48 hours):\n${link}\n\nIf it wasn't you, ignore this e-mail: nothing was recorded, and you won't hear from us again.\n\nKrizaka, Montréal`,
     postSubject: (title) => `New on the Krizaka blog: ${title}`,
-    postBody: (title, description, link) => `${title}\n\n${description}\n\nRead it: ${link}\n\nOussama`,
+    postBody: (title, description, link) => `${title}\n\n${description}\n\nRead it: ${link}\n\nKrizaka, Montréal`,
     why: (date) =>
       `You receive this e-mail because you subscribed to the new posts of blog.krizaka.com${dateClause(date, " on ")} and confirmed it.`,
     whyConfirm:
@@ -85,9 +85,9 @@ const WORDS = {
   fr: {
     confirmSubject: "Confirmez votre inscription au blogue Krizaka",
     confirmBody: (link) =>
-      `Bonjour,\n\nQuelqu'un, sans doute vous, a demandé à recevoir les nouveaux billets du blogue Krizaka (blog.krizaka.com) à cette adresse.\n\nPour confirmer, ouvrez ce lien (valable 48 heures) :\n${link}\n\nSi ce n'était pas vous, ignorez ce courriel : rien n'a été enregistré, et vous n'entendrez plus parler de nous.\n\nOussama`,
+      `Bonjour,\n\nQuelqu'un, sans doute vous, a demandé à recevoir les nouveaux billets du blogue Krizaka (blog.krizaka.com) à cette adresse.\n\nPour confirmer, ouvrez ce lien (valable 48 heures) :\n${link}\n\nSi ce n'était pas vous, ignorez ce courriel : rien n'a été enregistré, et vous n'entendrez plus parler de nous.\n\nKrizaka, Montréal`,
     postSubject: (title) => `Nouveau sur le blogue Krizaka : ${title}`,
-    postBody: (title, description, link) => `${title}\n\n${description}\n\nLe lire : ${link}\n\nOussama`,
+    postBody: (title, description, link) => `${title}\n\n${description}\n\nLe lire : ${link}\n\nKrizaka, Montréal`,
     why: (date) =>
       `Vous recevez ce courriel parce que vous vous êtes inscrit aux nouveaux billets de blog.krizaka.com${dateClause(date, " le ")} et que vous l'avez confirmé.`,
     whyConfirm:
@@ -167,7 +167,7 @@ function newPostEmail({ email, locale, consentedAt }, post, env) {
   const token = makeToken({ email, locale, purpose: "u" }, env.MAIL_TOKEN_SECRET);
   const unsubscribeLink = actionUrl("unsubscribe", token, locale);
   const headers = { "List-Unsubscribe": `<${unsubscribeLink}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
-  /* The designed e-mail, rendered by the workflow with @krizaka/email: the cover, the button, dark mode, a plain-text part. */
+  /* The designed e-mail, rendered by the workflow with @krizaka/email: the title, the excerpt, the button, dark mode, a plain-text part. */
   if (typeof post.html === "string" && typeof post.text === "string") {
     const reader = { token, address: senderAddress(env) };
     return {

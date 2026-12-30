@@ -13,6 +13,7 @@ import {
   deliverSlug,
   cli,
 } from "../scripts/newsletter-send.mjs";
+import { linksOf, renderAt } from "./helpers/render.mjs";
 import { RENAMED } from "./renamed-chapters.mjs";
 
 const require = createRequire(import.meta.url);
@@ -461,6 +462,52 @@ test("the pages of the form and of the e-mail links exist in both languages; the
     assert.ok(nl.pageUrl("fr", `/newsletter/${s}/`).endsWith(`/fr/newsletter/${s}/`));
 });
 
+const PAGES = { en: "app/(en)/en/newsletter", fr: "app/fr/newsletter" };
+const PERSON = /Oussama|Abid|founder|fondateur/i;
+
+test("the notice gives a title and a contact, never a name", async () => {
+  const inCharge = {
+    en: "the person in charge is the president of Technologies Krizaka Inc.",
+    fr: "la personne responsable est le président de Technologies Krizaka Inc.",
+  };
+  for (const [locale, dir] of Object.entries(PAGES)) {
+    const html = await renderAt(`${dir}/page.tsx`, `/${locale}/newsletter/`);
+    const notice = /<dl\b[\s\S]*?<\/dl>/.exec(html)[0];
+    assert.equal(notice.match(/<dt\b/g).length, 6, locale);
+    assert.equal(notice.match(/<dd\b/g).length, 6, locale);
+    assert.ok(notice.includes(inCharge[locale]), `${locale}: the title of the person in charge`);
+    assert.deepEqual(linksOf(notice), [
+      { href: `https://www.krizaka.com/${locale}/contact`, words: `www.krizaka.com/${locale}/contact` },
+    ]);
+    assert.doesNotMatch(html, PERSON, locale);
+    assert.doesNotMatch(html, /Krizaka inc\./, `${locale}: « Inc. » has its capital`);
+    assert.ok(html.indexOf("<dl") < html.indexOf("<form"), `${locale}: the notice comes before the form`);
+  }
+});
+
+test("the four status pages have one way on and are not indexed", async () => {
+  const next = {
+    confirmed: "/",
+    expired: "/newsletter/#inscription",
+    unsubscribed: "/newsletter/#inscription",
+    "link-invalid": "/",
+  };
+  for (const [locale, dir] of Object.entries(PAGES))
+    for (const [status, path] of Object.entries(next)) {
+      const file = `${dir}/${status}/page.tsx`;
+      const html = await renderAt(file, `/${locale}/newsletter/${status}/`);
+      assert.equal(html.match(/<h1\b/g)?.length, 1, `${locale} ${status}`);
+      assert.deepEqual(
+        linksOf(html).map(({ href }) => href),
+        [`/${locale}${path}`],
+        `${locale} ${status}: one way on`,
+      );
+      assert.doesNotMatch(html, /<form\b/, `${locale} ${status}`);
+      const { metadata } = await import(`@/${file}`);
+      assert.equal(metadata.robots.index, false, `${locale} ${status}: not indexed`);
+    }
+});
+
 test("the landing pages of the mails are under the reader's language", async () => {
   const landing = async (email, locale) => {
     const t = nl.makeToken({ email, locale, purpose: "c" }, ENV.MAIL_TOKEN_SECRET);
@@ -590,10 +637,10 @@ test("no lookup form: no unsubscribe-request action or page; the notice says the
   assert.ok(!existsSync(new URL("../app/(en)/en/newsletter/unsubscribe", import.meta.url)));
   const form = readFileSync(new URL("../app/components/newsletter/SubscribeForm.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(form, /\/newsletter\/unsubscribe/);
-  assert.match(form, /n\.submitCompact/, "the button's words carry the consent (« M'abonner »)");
-  assert.doesNotMatch(form, /<Select|<h2|<h3/, "one line and one row");
-  const fr = JSON.parse(readFileSync(new URL("../messages/fr.json", import.meta.url), "utf8")).newsletter;
-  assert.match(fr.compactConsent, /Vous pourrez vous désabonner en un clic depuis chaque courriel/);
+  assert.doesNotMatch(form, /<Select|<h2|<h3/, "one field and one button");
+  const fr = JSON.parse(readFileSync(new URL("../messages/fr.json", import.meta.url), "utf8")).subscribe;
+  assert.equal(fr.submitShort, "M’abonner", "the button's words carry the consent");
+  assert.match(fr.consent, /Vous pourrez vous désabonner en un clic depuis chaque courriel/);
   for (const dir of ["app/(en)/en/newsletter", "app/fr/newsletter"]) {
     for (const page of ["unsubscribed", "link-invalid"])
       assert.match(
@@ -601,8 +648,6 @@ test("no lookup form: no unsubscribe-request action or page; the notice says the
         /robots: \{ index: false/,
       );
   }
-  const pages = readFileSync(new URL("../app/components/newsletter/NewsletterPages.tsx", import.meta.url), "utf8");
-  assert.match(pages, /n\.resubscribeButton/, "« Me réabonner » on the unsubscribed page, a plain link");
   assert.match(
     readFileSync(new URL("../app/components/newsletter/CaptchaWidget.tsx", import.meta.url), "utf8"),
     /appearance: "interaction-only"/,
@@ -958,18 +1003,16 @@ test("formatDryRunSummary serialises each rendered locale summary", () => {
         title: "Salut",
         url: "https://blog.krizaka.com/fr/posts/hi/",
         subject: "Sujet",
-        coverUrl: "https://cdn/x.webp",
         html: "<p>Salut</p>",
       },
     }),
   );
   assert.deepEqual(summary, {
-    en: { title: "Hi", url: "https://blog.krizaka.com/posts/hi/", subject: "Sub", cover: null, htmlBytes: 9 },
+    en: { title: "Hi", url: "https://blog.krizaka.com/posts/hi/", subject: "Sub", htmlBytes: 9 },
     fr: {
       title: "Salut",
       url: "https://blog.krizaka.com/fr/posts/hi/",
       subject: "Sujet",
-      cover: "https://cdn/x.webp",
       htmlBytes: 12,
     },
   });
@@ -982,10 +1025,10 @@ test("deliverSlug handles unpublished, dry-run, test-to, waitLive failure, and r
   const logs = [];
   console.log = (...a) => logs.push(a.join(" "));
   try {
-    await deliverSlug("missing", { after: "HEAD", dry: true, media: {}, showImpl });
+    await deliverSlug("missing", { after: "HEAD", dry: true, showImpl });
     assert.ok(logs.some((l) => l.includes("is not published at HEAD")));
 
-    await deliverSlug("demo", { after: "HEAD", dry: true, media: {}, showImpl });
+    await deliverSlug("demo", { after: "HEAD", dry: true, showImpl });
     assert.ok(logs.some((l) => l.includes("would send demo")));
 
     const sendFetch = (body) => async () => ({ ok: true, status: 200, text: async () => JSON.stringify(body) });
@@ -995,7 +1038,6 @@ test("deliverSlug handles unpublished, dry-run, test-to, waitLive failure, and r
       dry: false,
       testTo: "me@example.com",
       locale: "en",
-      media: {},
       token: "tok",
       readFileImpl: (p) => published[p] ?? null,
       fetchImpl: testFetch,
@@ -1006,7 +1048,6 @@ test("deliverSlug handles unpublished, dry-run, test-to, waitLive failure, and r
       deliverSlug("demo", {
         after: "HEAD",
         dry: false,
-        media: {},
         token: "tok",
         showImpl,
         waitLiveImpl: async () => false,
@@ -1019,7 +1060,6 @@ test("deliverSlug handles unpublished, dry-run, test-to, waitLive failure, and r
     await deliverSlug("demo", {
       after: "HEAD",
       dry: false,
-      media: {},
       token: "tok",
       showImpl,
       waitLiveImpl: async () => true,
@@ -1054,7 +1094,6 @@ test("cli gates on enabled flag, resolves slugs, validates token, and delivers i
       cli({
         argv: ["node", "newsletter-send.mjs", "--slug", "demo"],
         env: { MAIL_NEWSLETTER_ENABLED: "true" },
-        media: {},
       }),
       /MAIL_SEND_TOKEN is not set/,
     );
@@ -1070,7 +1109,6 @@ test("cli gates on enabled flag, resolves slugs, validates token, and delivers i
     await cli({
       argv: ["node", "newsletter-send.mjs", "--test-to", "me@example.com", "--slug", "no-such-post-xyz"],
       env: { MAIL_SEND_TOKEN: "tok" },
-      media: {},
     });
     assert.ok(logs.some((l) => l.includes("no-such-post-xyz is not published")));
   } finally {

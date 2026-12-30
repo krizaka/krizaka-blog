@@ -106,6 +106,13 @@ html::view-transition-new(.kz-page) {
 .kz-section :is(h2, h3)[id] {
   scroll-margin-top: 0;
 }
+/* The head of a page of the family's frame (krizaka-internal#8120): what follows sits close, the lead keeps a reading measure. */
+.bl-hero {
+  --kz-hero-bottom: 0.5rem;
+}
+.bl-hero .kz-hero-lead {
+  max-width: 62ch;
+}
 /* The hero always fits the window between the gutters (scripts/check-layout.mjs): the title scales with the window and wraps. */
 .kz-hero > .kz-frame {
   box-sizing: border-box;
@@ -1462,8 +1469,6 @@ picture {
   align-items: center;
   gap: 0.5rem 0.75rem;
   margin-top: 2rem;
-}
-#subscribe {
 }
 
 /* ═══ The reading page in the Cahier (krizaka-ui ADR-004, #417) ═══════════════════════════════════════════════════════

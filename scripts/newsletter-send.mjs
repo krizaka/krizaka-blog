@@ -21,7 +21,7 @@ import { pathToFileURL } from "node:url";
 import matter from "gray-matter";
 import { siteUrl } from "../lib/links.ts";
 import { formerSlugs } from "../lib/retired-core.mjs";
-import { coverOf, withRenderedEmails } from "./newsletter-email.mjs";
+import { withRenderedEmails } from "./newsletter-email.mjs";
 
 const SITE = siteUrl("blog");
 const LOCALES = ["en", "fr"];
@@ -78,9 +78,9 @@ function sourceOf(slug, locale, read) {
   return { source: null, base: KINDS[0][1] };
 }
 
-/** The post's (or chapter's) versions at a commit: { en?, fr? } with title, description, the public URL and the cover. Only published
-    versions. `media` is lib/media.json (the cover's e-mail-sized WebP). */
-export function versionsOf(slug, read, media = {}, { drafts = false } = {}) {
+/** The post's (or chapter's) versions at a commit: { en?, fr? } with title, description, and the public URL. Only published
+    versions. */
+export function versionsOf(slug, read, { drafts = false } = {}) {
   const out = {};
   for (const locale of LOCALES) {
     const { source, base } = sourceOf(slug, locale, read);
@@ -91,9 +91,6 @@ export function versionsOf(slug, read, media = {}, { drafts = false } = {}) {
       description: String(data.description),
       url: pageUrl(locale, `${base}${slug}/`),
     };
-    const coverUrl = data.cover ? coverOf(media, data.cover) : undefined;
-    if (coverUrl)
-      Object.assign(out[locale], { coverUrl, coverAlt: typeof data.coverAlt === "string" ? data.coverAlt : undefined });
   }
   return out;
 }
@@ -201,7 +198,7 @@ export function formatDryRunSummary(rendered) {
     Object.fromEntries(
       Object.entries(rendered).map(([l, v]) => [
         l,
-        { title: v.title, url: v.url, subject: v.subject, cover: v.coverUrl ?? null, htmlBytes: v.html.length },
+        { title: v.title, url: v.url, subject: v.subject, htmlBytes: v.html.length },
       ]),
     ),
   );
@@ -214,7 +211,6 @@ export async function deliverSlug(
     dry,
     testTo,
     locale,
-    media,
     token,
     readFileImpl = readWorkingFile,
     showImpl = show,
@@ -224,7 +220,7 @@ export async function deliverSlug(
 ) {
   /* A test may preview a draft (the working tree); a real send reads the published commit. */
   const read = testTo ? readFileImpl : (p) => showImpl(after, p);
-  const versions = versionsOf(slug, read, media, { drafts: Boolean(testTo) });
+  const versions = versionsOf(slug, read, { drafts: Boolean(testTo) });
   if (!Object.keys(versions).length) {
     console.log(`newsletter: ${slug} is not published at ${after}`);
     return;
@@ -256,7 +252,6 @@ export async function cli({
   readFileImpl = readWorkingFile,
   waitLiveImpl = waitLive,
   fetchImpl = fetch,
-  media,
 } = {}) {
   const dry = argv.includes("--dry-run");
   const testTo = readArg("--test-to", argv);
@@ -276,7 +271,6 @@ export async function cli({
     console.log("newsletter: no post published by these commits");
     return;
   }
-  const loadedMedia = media ?? JSON.parse(readFileSync("lib/media.json", "utf8"));
   const token = env.MAIL_SEND_TOKEN;
   if (!dry && !token) {
     throw new Error("newsletter: MAIL_SEND_TOKEN is not set");
@@ -288,7 +282,6 @@ export async function cli({
       dry,
       testTo,
       locale,
-      media: loadedMedia,
       token,
       readFileImpl,
       showImpl,

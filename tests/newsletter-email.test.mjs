@@ -3,19 +3,18 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import {
-  coverOf,
   imagesOf,
+  renderConfirmationEmail,
   renderPostEmail,
   withRenderedEmails,
   UNSUBSCRIBE_TOKEN,
   SENDER_ADDRESS,
 } from "../scripts/newsletter-email.mjs";
-import { versionsOf, requestSend } from "../scripts/newsletter-send.mjs";
+import { requestSend } from "../scripts/newsletter-send.mjs";
 
 const require = createRequire(import.meta.url);
 const nl = require("../functions/packages/newsletter/send/newsletter.generated.js");
 const { handle: sendAction } = require("../functions/packages/newsletter/send/index.js");
-const media = JSON.parse(readFileSync(new URL("../lib/media.json", import.meta.url), "utf8"));
 
 const ENV = {
   MAIL_API_KEY: "k",
@@ -27,21 +26,16 @@ const ENV = {
   DATABASE_URL: "postgres://x",
 };
 const auth = { __ow_method: "post", __ow_headers: { authorization: "Bearer bearer-token" } };
-const cover = coverOf(media, "accounts-keys");
 const VERSIONS = {
   fr: {
     title: "Un billet « d'essai »",
     description: "Deux ou trois lignes qui disent de quoi parle le billet, sans rien promettre de plus.",
     url: "https://blog.krizaka.com/fr/posts/essai/",
-    coverUrl: cover,
-    coverAlt: "Un trousseau de clés sur un bureau",
   },
   en: {
     title: "A test post, and <b>",
     description: "Two or three lines that say what the post is about, nothing more.",
     url: "https://blog.krizaka.com/posts/essai/",
-    coverUrl: cover,
-    coverAlt: "A key ring on a desk",
   },
 };
 
@@ -67,7 +61,7 @@ test("the placeholders of the script and of the function are the same strings", 
   assert.equal(SENDER_ADDRESS, nl.SENDER_ADDRESS);
 });
 
-test("the e-mail renders in both languages: the title, the cover, one button to the post, the excerpt, the footer", async () => {
+test("the e-mail renders in both languages: the title, one button to the post, the excerpt, the footer", async () => {
   const rendered = await withRenderedEmails(VERSIONS);
   assert.deepEqual(Object.keys(rendered).sort(), ["en", "fr"]);
   const fr = rendered.fr;
@@ -80,8 +74,6 @@ test("the e-mail renders in both languages: the title, the cover, one button to 
   ]) {
     const v = VERSIONS[l];
     assert.ok(mail.html.includes(`href="${v.url}"`), `${l}: the button leads to the post`);
-    assert.ok(mail.html.includes(v.coverUrl), `${l}: the cover is shown`);
-    assert.ok(mail.html.includes(`alt="${v.coverAlt}"`), `${l}: the cover has its alt`);
     assert.ok(mail.html.includes(v.description), `${l}: the excerpt`);
     assert.ok(
       mail.html.includes(`<html lang="${l}"`) || new RegExp(`lang="${l}"`).test(mail.html),
@@ -109,10 +101,37 @@ test("the plain-text part carries the title, the link, the unsubscribe link and 
   }
 });
 
-test("a post without a cover still renders (no image of the post, the mark only)", async () => {
-  const { html } = await renderPostEmail("en", { ...VERSIONS.en, coverUrl: undefined });
-  assert.ok(!html.includes("b-cdn.net/site/blog/"));
-  assert.ok(html.includes(VERSIONS.en.url));
+test("the new post mail has no cover", async () => {
+  for (const l of ["fr", "en"]) {
+    const { html } = await renderPostEmail(l, {
+      ...VERSIONS[l],
+      coverUrl: "https://cdn.example/cover.webp",
+      coverAlt: "A cover",
+    });
+    const pictures = imagesOf(html);
+    assert.ok(pictures.length > 0, `${l}: the mark is there`);
+    assert.ok(!html.includes("cover.webp"), `${l}: the post's picture is not`);
+    assert.equal(html.match(/<img\b[^>]*\balt="Krizaka"/g)?.length, pictures.length, `${l}: only the mark`);
+  }
+});
+
+test("no mail holds a person's name", async () => {
+  const spec = readFileSync(new URL("../.do/app.yaml", import.meta.url), "utf8");
+  assert.match(spec, /key: MAIL_FROM, .*value: "Krizaka Blog <blog@mg\.krizaka\.com>"/);
+  const reader = { email: "reader@x.co", consentedAt: null };
+  for (const locale of ["fr", "en"]) {
+    const designed = [await renderConfirmationEmail(locale, 48), await renderPostEmail(locale, VERSIONS[locale])];
+    const plain = [
+      nl.confirmationEmail({ ...reader, locale }, ENV),
+      nl.newPostEmail({ ...reader, locale }, VERSIONS[locale], ENV),
+    ];
+    for (const { subject, text, html } of [...designed, ...plain]) {
+      assert.doesNotMatch(subject + text + html, /Oussama|Abid|Founder|Fondateur/i, locale);
+      assert.match(text, /Krizaka/, `${locale}: the company signs`);
+    }
+    for (const { text } of plain)
+      assert.match(text, /\n\nKrizaka, Montréal\n/, `${locale}: the plain mail ends with it`);
+  }
 });
 
 /** A connection that fails or a 5xx is the network's hiccup (krizaka-internal#2962), so it is tried again; any other answer is the verdict. */
@@ -131,8 +150,7 @@ async function headWithRetries(src, attempts = 3) {
 test("no broken image: every image of the e-mail answers 200 with an image type", async () => {
   const { html } = await renderPostEmail("fr", VERSIONS.fr);
   const images = [...new Set(imagesOf(html))];
-  assert.ok(images.length >= 2, "the mark (light and dark) and the cover");
-  assert.ok(images.includes(cover));
+  assert.ok(images.length > 0, "the mark");
   for (const src of images) {
     assert.match(src, /^https:\/\//, src);
     const res = await headWithRetries(src);
@@ -273,19 +291,6 @@ test("the sender script passes the test address and the rendered e-mails to the 
   assert.ok(body.versions.fr.html.length > 1000 && body.versions.fr.text.length > 100);
 });
 
-test("versionsOf gives a post's cover as the e-mail-sized WebP of the media library, and none when the post has no cover", () => {
-  const files = {
-    "content/posts/a.en.mdx": `---\ntitle: A\ndescription: D\ndate: 2026-10-20\ncover: accounts-keys\ncoverAlt: Keys\ndraft: false\n---\nx`,
-    "content/posts/a.fr.mdx": `---\ntitle: A\ndescription: D\ndate: 2026-10-20\ndraft: false\n---\nx`,
-  };
-  const v = versionsOf("a", (p) => files[p] ?? null, media);
-  assert.equal(v.en.coverUrl, cover);
-  assert.equal(v.en.coverAlt, "Keys");
-  assert.equal(v.fr.coverUrl, undefined);
-  assert.match(cover, /r1200\.[0-9a-f]{10}\.webp$/);
-  assert.equal(coverOf(media, "no-such-id"), undefined);
-});
-
 test("the workflow runs the sender after npm ci, with the bearer only, and a draft never triggers it", () => {
   const wf = readFileSync(new URL("../.github/workflows/newsletter.yml", import.meta.url), "utf8");
   assert.match(wf, /npm ci/);
@@ -294,27 +299,4 @@ test("the workflow runs the sender after npm ci, with the bearer only, and a dra
     readFileSync(new URL("../scripts/newsletter-send.mjs", import.meta.url), "utf8"),
     /isPublished\(read\.after\(path\)\) && !wasPublished\(path, m\[1\], read\)/,
   );
-});
-
-test("a long cover description (the alt of a cover can be a sentence) is cut to what the template accepts, not refused", async () => {
-  const { html } = await renderPostEmail("fr", {
-    ...VERSIONS.fr,
-    coverAlt: "Un bureau en noyer à l'aube. ".repeat(30),
-  });
-  assert.ok(html.includes("<img"));
-  assert.ok(html.includes('…"'), "cut with an ellipsis");
-});
-
-test("coverOf falls back to the widest rendition when none reaches 1200 px", () => {
-  const narrow = {
-    tiny: {
-      renditions: {
-        webp: [
-          { w: 480, url: "https://cdn/tiny-480.webp" },
-          { w: 768, url: "https://cdn/tiny-768.webp" },
-        ],
-      },
-    },
-  };
-  assert.equal(coverOf(narrow, "tiny"), "https://cdn/tiny-768.webp");
 });

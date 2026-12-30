@@ -29,7 +29,8 @@ registerHooks({
   load(url, context, next) {
     // A stylesheet draws nothing here.
     if (/\.css$/.test(url)) return { format: "module", source: "", shortCircuit: true };
-    if (own(url) && url.endsWith(".json"))
+    // The functions `require` theirs, which Node reads by itself.
+    if (own(url) && url.endsWith(".json") && !context.conditions.includes("require"))
       return {
         format: "module",
         source: `export default ${readFileSync(fileURLToPath(url), "utf8")}`,

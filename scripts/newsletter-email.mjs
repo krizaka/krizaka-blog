@@ -10,8 +10,8 @@ const SITE = siteUrl("blog");
 /** The placeholders the function replaces, identical to its UNSUBSCRIBE_TOKEN and SENDER_ADDRESS (tests/newsletter.test.mjs). */
 export const UNSUBSCRIBE_TOKEN = "__UNSUBSCRIBE_TOKEN__";
 export const SENDER_ADDRESS = "__SENDER_ADDRESS__";
-/** The widest cover an e-mail column can use, twice (600 px, retina). */
-const COVER_WIDTH = 1200;
+/** Every mail speaks in the name of the company; without this the kit signs with a person's name (krizaka-internal#8120). */
+const SIGNATURE = { name: "Krizaka" };
 
 /** A value the template's schema bounds (a title, an excerpt): cut with an ellipsis rather than refuse the whole e-mail. */
 const clip = (v, max) =>
@@ -21,16 +21,7 @@ const clip = (v, max) =>
         .trimEnd()}…`
     : String(v);
 
-/** The cover of a post as an e-mail shows it: a WebP of about 1200 px (every e-mail client that matters reads WebP except
-    Outlook for Windows, where the alt text stands in; AVIF is not read by Gmail). `media` is lib/media.json. */
-export function coverOf(media, id) {
-  const list = media?.[id]?.renditions?.webp;
-  if (!Array.isArray(list) || !list.length) return undefined;
-  const sorted = [...list].sort((a, b) => a.w - b.w);
-  return (sorted.find((r) => r.w >= COVER_WIDTH) ?? sorted.at(-1)).url;
-}
-
-/** One language's e-mail: { subject, html, text, headers }, placeholders in place of the reader's own values. */
+/** One language's e-mail, with no picture of the post: { subject, html, text, headers }, placeholders in place of the reader's own values. */
 export async function renderPostEmail(locale, version) {
   const props = {
     title: clip(version.title, 200),
@@ -38,10 +29,9 @@ export async function renderPostEmail(locale, version) {
     url: version.url,
     unsubscribeUrl: `${SITE}/api/newsletter/unsubscribe?t=${UNSUBSCRIBE_TOKEN}${locale === "fr" ? "&l=fr" : ""}`,
     address: SENDER_ADDRESS,
+    signature: SIGNATURE,
     links: { privacy: `${SITE}/${locale}/newsletter/` },
   };
-  if (version.coverUrl)
-    Object.assign(props, { coverUrl: version.coverUrl, coverAlt: clip(version.coverAlt || version.title, 200) });
   const mail = await renderEmail("newPost", props, { locale });
   return { subject: mail.subject, html: mail.html, text: mail.text };
 }
@@ -66,6 +56,7 @@ export async function renderConfirmationEmail(locale, hours) {
     confirmUrl: `${SITE}/api/newsletter/confirm?t=${CONFIRM_TOKEN}${locale === "fr" ? "&l=fr" : ""}`,
     hours,
     address: SENDER_ADDRESS,
+    signature: SIGNATURE,
     links: { privacy: `${SITE}/${locale}/newsletter/` },
   };
   const mail = await renderEmail("newsletterConfirm", props, { locale });
