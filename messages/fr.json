@@ -187,7 +187,7 @@
       },
       {
         "term": "Où",
-        "text": "La liste et les courriels passent par Mailgun (Sinch), dont les serveurs sont aux États-Unis. La vérification anti-robot est Cloudflare Turnstile."
+        "text": "La liste est gardée dans notre base de données, chez DigitalOcean, à Toronto (Ontario). Les courriels sont envoyés par Mailgun (Sinch), dont les serveurs sont aux États-Unis et qui reçoit votre adresse à chaque envoi. La vérification anti-robot est Cloudflare Turnstile."
       },
       {
         "term": "Combien de temps",

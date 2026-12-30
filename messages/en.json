@@ -187,7 +187,7 @@
       },
       {
         "term": "Where",
-        "text": "The list and the e-mails go through Mailgun (Sinch), whose servers are in the United States. The anti-robot check is Cloudflare Turnstile."
+        "text": "The list is kept in our own database, hosted by DigitalOcean in Toronto, Ontario. The e-mails are sent by Mailgun (Sinch), whose servers are in the United States and which receives your address each time. The anti-robot check is Cloudflare Turnstile."
       },
       {
         "term": "How long",
