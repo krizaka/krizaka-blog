@@ -7,14 +7,23 @@
   },
   "bar": {
     "aria": "Navigation principale",
-    "toLight": "Passer au thème clair",
-    "toDark": "Passer au thème sombre",
-    "skip": "Aller au contenu",
-    "language": "Langue"
+    "name": "Blogue",
+    "home": "Blogue Krizaka, accueil",
+    "chapters": "Les chapitres",
+    "basics": "Les bases",
+    "newsletter": "Infolettre",
+    "theme": "Thème",
+    "language": "Langue",
+    "open": "Ouvrir le menu",
+    "close": "Fermer le menu",
+    "preferences": "Préférences",
+    "skip": "Aller au contenu"
   },
   "footer": {
+    "label": "Pied de page",
+    "wearers": "Aussi sous la marque Krizaka",
     "blogColumn": "Le blogue",
-    "readStory": "L’histoire",
+    "chapters": "Les chapitres",
     "basics": "Les bases",
     "newsletter": "Infolettre",
     "rss": "RSS",
@@ -135,9 +144,9 @@
   },
   "notFound": {
     "title": "Page introuvable",
-    "body": "Cette page n'existe pas sur le blogue Krizaka.",
+    "body": "Cette page n’existe pas sur le blogue Krizaka.",
     "back": "Retour au blogue",
-    "lead": "L'adresse a peut-être changé, ou le billet a été fusionné avec un autre."
+    "lead": "L’adresse a peut-être changé, ou le billet a été fusionné avec un autre."
   },
   "authors": {
     "krizaka": "L'équipe Krizaka",

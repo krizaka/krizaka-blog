@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { PAPER } from "@/lib/paper";
 
 export const dynamic = "force-static";
 
@@ -11,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Blog",
     start_url: "/en/",
     display: "standalone",
-    background_color: "#0d0d0f",
-    theme_color: "#0d0d0f",
+    background_color: PAPER.light,
+    theme_color: PAPER.light,
     icons: [
       { src: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/icon1.png", sizes: "192x192", type: "image/png", purpose: "any" },

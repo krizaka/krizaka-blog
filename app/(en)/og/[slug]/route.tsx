@@ -8,5 +8,5 @@ export const generateStaticParams = () =>
 
 export async function GET(_: Request, { params }: { params: Promise<{ slug: string }> }) {
   const post = postOf("en", (await params).slug.replace(/\.png$/, ""));
-  return ogImage("en", post?.title, post ? post.tags : [], post?.cover);
+  return ogImage("en", post?.title, post?.cover);
 }

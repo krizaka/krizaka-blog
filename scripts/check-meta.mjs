@@ -178,8 +178,8 @@ export function homeProblems(html) {
   const startLinks = start ? page.findAll((el) => el.name === "a" && isInside(el, start)) : [];
   if (!startLinks.some((a) => /\/story\/[^/]+\/$/.test(a.attribs.href ?? "") && a.attribs.href === rows.at(-1)?.href))
     out.push("the start line does not link chapter 1 (the last row of the list)");
-  if (!startLinks.some((a) => a.attribs.href === "#basics"))
-    out.push("the start line does not link the basics (#basics)");
+  if (!startLinks.some((a) => a.attribs.href === "#bases"))
+    out.push("the start line does not link the basics (#bases)");
   const h2 = page.tags("h2").length;
   if (h2 !== 3) out.push(`the home has ${h2} h2 (Featured, The chapters, The basics: exactly three)`);
   const card =

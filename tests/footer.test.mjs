@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
+import { linksOf, renderAt } from "./helpers/render.mjs";
 
-/* One footer, one contentinfo: @krizaka/ui's FamilyFooter drawn from footerFor("blog") of @krizaka/org (krizaka-internal#4120),
-   rendered once by the root, after <main>. Nothing typed: no URL, no social, no column but the blog's own. A local footer
-   (lib/footer.ts, a hand-made <footer>, the old SiteFooter settings) fails here. */
+/* One footer (krizaka-internal#8119): the family's strip, the blog's own row, one legal line and the blog's accounts, all read from
+   @krizaka/org but the row. Rendered by the root after <main>, and by the 404 once per language. */
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 const exists = (file) => {
   try {
@@ -20,21 +20,62 @@ const walk = (dir) =>
     return statSync(new URL(`../${rel}`, import.meta.url)).isDirectory() ? walk(rel) : [rel];
   });
 
-test("the footer is FamilyFooter of the family, read from @krizaka/org", () => {
-  const footer = read("app/components/SiteFooter.tsx");
-  assert.match(footer, /FamilyFooter/);
-  assert.match(footer, /footerFor\("blog"\)/);
-  assert.match(footer, /kind="company"/);
-  assert.doesNotMatch(footer, /<footer|resolveFooterSettings|config=\{/);
-  assert.doesNotMatch(read("app/globals.css"), /\.kz-footer/);
+const footerAt = (locale) => renderAt("app/components/SiteFooter.tsx", `/${locale}/`, { locale });
+/** The part of the HTML from the element that carries `attribute` to the end of its nav. */
+const navOf = (html, attribute) => html.slice(html.indexOf(attribute)).split("</nav>")[0];
+
+const PRODUCTS = ["Sovkora", "Verikora", "Folioviv", "Kridoc", "Krizaka Agents"];
+
+test("the family strip lists Krizaka Agents and not the Lab", async () => {
+  const { family } = await import("@krizaka/org");
+  const nameOf = (id) => family.find((member) => member.id === id).name;
+  const libraries = ["ui", "java", "ts", "rust"].map(nameOf);
+  for (const [locale, blog] of [
+    ["fr", "Blogue"],
+    ["en", "Blog"],
+  ]) {
+    const strip = navOf(await footerAt(locale), "data-family-strip");
+    const words = linksOf(strip).map((l) => l.words);
+    assert.deepEqual(words, [nameOf("krizaka"), ...PRODUCTS, ...libraries], locale);
+    assert.equal(strip.match(/<svg/g).length, 6, "six marks");
+    assert.match(strip, new RegExp(`aria-current="page"[^>]*>${blog}<`), "the blog is where the reader is");
+    assert.doesNotMatch(strip, /\bLab\b/);
+    assert.ok(linksOf(strip).some((l) => l.href === "https://agents.krizaka.com"));
+  }
 });
 
-test("the footer names the company without its NEQ (krizaka-internal#8485)", () => {
-  const footer = read("app/components/SiteFooter.tsx");
-  assert.match(footer, /const \{ legalName, city, region \} = org\.company;/);
-  assert.match(footer, /const company = \{ legalName, city, region \};/);
-  assert.match(footer, /company=\{company\}/);
-  assert.doesNotMatch(footer, /company=\{org\.company\}|\bneq\b/);
+test("the blog's own row has its six places", async () => {
+  const row = async (locale) => linksOf(navOf(await footerAt(locale), "data-own-links"));
+  assert.deepEqual(await row("fr"), [
+    { href: "/fr/#chapitres", words: "Les chapitres" },
+    { href: "/fr/#bases", words: "Les bases" },
+    { href: "/fr/newsletter/", words: "Infolettre" },
+    { href: "/fr/feed.xml", words: "RSS" },
+    { href: "/fr/atom.xml", words: "Atom" },
+    { href: "/fr/about/", words: "À propos" },
+  ]);
+  assert.deepEqual(
+    (await row("en")).map((l) => l.href),
+    ["/en/#chapitres", "/en/#bases", "/en/newsletter/", "/feed.xml", "/atom.xml", "/en/about/"],
+  );
+});
+
+test("the legal line names the company and its city, without its NEQ (krizaka-internal#8485)", async () => {
+  const { org } = await import("@krizaka/org");
+  for (const locale of ["fr", "en"]) {
+    const html = await footerAt(locale);
+    assert.ok(html.includes(org.company.legalName) && html.includes(org.company.city), locale);
+    assert.doesNotMatch(html, /NEQ/i);
+    assert.ok(!html.includes(org.company.neq), "nor its number");
+    for (const { url } of org.footer.legal) assert.ok(html.includes(url[locale]), url[locale]);
+    const socials = org.links.social.filter((l) => org.footer.sites.blog.social.includes(l.id));
+    for (const { url } of socials) assert.ok(html.includes(url), url);
+  }
+});
+
+test("the browser gets finished rows, never the settings of the family (krizaka-internal#7676)", () => {
+  for (const file of walk("app").filter((f) => f.endsWith(".tsx")))
+    if (/^\s*"use client"/.test(read(file))) assert.doesNotMatch(read(file), /@krizaka\/org/, file);
 });
 
 test("no local footer data comes back", () => {
@@ -51,7 +92,8 @@ test("no other file renders a footer", () => {
   const offenders = walk("app")
     .filter(
       (file) =>
-        /\.tsx$/.test(file) && file !== "app/components/SiteFooter.tsx" && file !== "app/components/SiteRoot.tsx",
+        file.endsWith(".tsx") &&
+        !["app/components/SiteFooter.tsx", "app/components/SiteRoot.tsx", "app/global-not-found.tsx"].includes(file),
     )
     .filter((file) => /<SiteFooter\b|<footer\b|<FamilyFooter\b/.test(read(file)));
   assert.deepEqual(offenders, []);
@@ -88,7 +130,7 @@ test("the org gives the blog its four socials, the open-source column from the f
 test("the blog's own column words exist in both languages", () => {
   for (const l of ["en", "fr"]) {
     const footer = JSON.parse(read(`messages/${l}.json`)).footer;
-    for (const k of ["blogColumn", "readStory", "basics", "newsletter", "rss", "atom", "about"]) {
+    for (const k of ["label", "wearers", "blogColumn", "chapters", "basics", "newsletter", "rss", "atom", "about"]) {
       assert.equal(typeof footer[k], "string", `${l}: ${k}`);
     }
   }

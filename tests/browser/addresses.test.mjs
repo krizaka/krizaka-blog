@@ -1,48 +1,29 @@
 // The addresses of the blog, on the built site and in a real browser (krizaka-internal#8118): the root opens the reader's language,
 // and every address published before /en still leads to a page. Reads out/, which `npm run build` writes.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { createServer } from "node:http";
-import { extname, join } from "node:path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { isRedirectStub } from "../../lib/retired-core.mjs";
+import { OUT, fileOf, serveBuiltSite } from "../helpers/built-site.mjs";
 import { RENAMED } from "../renamed-chapters.mjs";
 
-const OUT = fileURLToPath(new URL("../../out", import.meta.url));
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
 const OLD_PATHS = readFileSync(new URL("old-sitemap.txt", import.meta.url), "utf8")
   .trim()
   .split("\n");
 
-/** The file an address answers with, as a static host does: a folder answers with its index.html. */
-function fileOf(path) {
-  const file = join(OUT, decodeURIComponent(path));
-  return existsSync(file) && statSync(file).isDirectory() ? join(file, "index.html") : file;
-}
-
-let server;
+let site;
 let browser;
-let base;
 
 before(async () => {
-  assert.ok(existsSync(join(OUT, "en/index.html")), "out/ holds the built site: run `npm run build` first");
-  server = createServer((req, res) => {
-    const file = fileOf(new URL(req.url, "http://localhost").pathname);
-    if (!existsSync(file)) return res.writeHead(404).end();
-    res.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" });
-    return res.end(readFileSync(file));
-  });
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  base = `http://127.0.0.1:${server.address().port}`;
+  site = await serveBuiltSite();
   browser = await chromium.launch();
 });
 
 after(async () => {
   await browser?.close();
-  server?.closeAllConnections();
-  server?.close();
+  site?.close();
 });
 
 /** Where a browser ends when it opens `path`: the address once the page it leads to is loaded. */
@@ -50,9 +31,9 @@ async function landing(path, options = {}) {
   const context = await browser.newContext({ serviceWorkers: "block", ...options });
   try {
     const page = await context.newPage();
-    await page.goto(`${base}${path}`);
+    await page.goto(`${site.base}${path}`);
     await page.locator("h1").first().waitFor();
-    return page.url().slice(base.length);
+    return page.url().slice(site.base.length);
   } finally {
     await context.close();
   }
@@ -92,7 +73,7 @@ test("the two renamed chapters open from their old addresses, in one jump", asyn
 test("every address of the old sitemap leads to a page", async () => {
   assert.ok(OLD_PATHS.length > 90, "the sitemap of main before /en");
   for (const path of OLD_PATHS) {
-    const res = await fetch(`${base}${path}`);
+    const res = await fetch(`${site.base}${path}`);
     assert.equal(res.status, 200, path);
     const html = await res.text();
     if (!isRedirectStub(html)) continue;

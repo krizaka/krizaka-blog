@@ -21,7 +21,8 @@ export async function get(url, tries = 4) {
   let last;
   for (let i = 0; i < tries; i++) {
     try {
-      const res = await fetch(url);
+      // Plain bytes: the CDN keeps a compressed copy of its own, which can be an older release (seen on manifest.json, 2026-12-24).
+      const res = await fetch(url, { headers: { "accept-encoding": "identity" } });
       if (res.ok) return Buffer.from(await res.arrayBuffer());
       last = new Error(`${url}: HTTP ${res.status}`);
     } catch (e) {

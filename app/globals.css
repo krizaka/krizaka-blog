@@ -5,19 +5,19 @@
 /* The classes the @krizaka/ui primitives use, read from the built package. */
 @import "@krizaka/ui/tailwind.css";
 
-/* The Krizaka typography: the files of @krizaka/fonts, loaded by next/font/local (app/fonts.ts), in the token roles. */
+/* The two faces of the product register: the files of @krizaka/fonts, loaded by next/font/local (app/fonts.ts). The register
+   (`data-surface="product"`, @krizaka/ui/blocks.css) gives the titles' face to --kz-font-display and the system's monospace to
+   --kz-font-mono: neither is set here. */
 :root {
   --kz-font-sans:
     var(--font-kz-text), "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --kz-font-display: var(--font-kz-display), "Young Serif", Georgia, serif;
-  --kz-font-mono:
-    var(--font-kz-mono), "Courier Prime", "Courier New", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --kz-font-product-display: var(--font-kz-display), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-display: var(--kz-font-display);
   --font-mono: var(--kz-font-mono);
   /* One frame for the bar, the pages and the footer (the blocks' contract). */
   --kz-page-max: 72rem;
-  --kz-hero-top: clamp(112px, 14vw, 156px);
-  --kz-anchor-offset: 96px;
+  --kz-hero-top: clamp(2.5rem, 7vw, 5rem); /* the bar is in the flow, above the hero */
+  --kz-anchor-offset: 6rem; /* the height the sticky bar covers */
 }
 
 @layer base {
@@ -35,7 +35,8 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 96px;
+  /* An anchor and a stop of the Tab key land under the sticky bar, never behind it (gap B18). */
+  scroll-padding-top: var(--kz-anchor-offset);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -99,24 +100,13 @@ html::view-transition-new(.kz-page) {
   }
 }
 
-/* ─── The bar (@krizaka/ui NavBar): as wide as the page under it ─── */
-.kz-site-bar-wrap {
-  padding-inline: var(--kz-page-gutter, clamp(16px, 3.2vw, 32px));
+/* The window keeps the bar's height free (html, above): a section or a heading asks for no margin of its own, or an anchor would
+   land twice as low. */
+.kz-section[id],
+.kz-section :is(h2, h3)[id] {
+  scroll-margin-top: 0;
 }
-.kz-site-bar,
-.kz-site-bar[data-compact] {
-  max-width: var(--kz-page-max);
-}
-/* The bar and the hero always fit the window between the gutters (checked at 1750, 1366 and 390 px by scripts/check-layout.mjs):
-   the bar is never wider than its wrap and its zones may shrink; the hero title scales with the window and wraps. */
-.kz-site-bar {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-}
-.kz-site-bar > * {
-  min-width: 0;
-}
+/* The hero always fits the window between the gutters (scripts/check-layout.mjs): the title scales with the window and wraps. */
 .kz-hero > .kz-frame {
   box-sizing: border-box;
   width: 100%;
@@ -184,7 +174,6 @@ html::view-transition-new(.kz-page) {
   font-weight: 400;
   margin-top: 2.75rem;
   letter-spacing: -0.02em;
-  scroll-margin-top: 96px;
 }
 .bl-prose h3 {
   font-family: var(--kz-font-display);
@@ -192,7 +181,6 @@ html::view-transition-new(.kz-page) {
   line-height: 1.3;
   font-weight: 400;
   margin-top: 2rem;
-  scroll-margin-top: 96px;
 }
 .bl-prose p,
 .bl-prose li {
@@ -336,16 +324,30 @@ html::view-transition-new(.kz-page) {
 }
 
 /* ─── 404 (@krizaka/ui ErrorPage) ─── */
-.kz-404 {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: 2rem var(--kz-page-gutter, 16px);
+/* One file for both languages: the script of app/global-not-found.tsx names the one to read. */
+html[data-reads="en"] [data-language="fr"],
+html[data-reads="fr"] [data-language="en"] {
+  display: none;
 }
-.kz-404-fr {
-  display: block;
-  margin-top: 0.75rem;
-  color: var(--kz-text-secondary);
+/* Gap B8: ErrorPage is centred around a bird, its code drawn 10rem high. The page starts at the left edge with a small « 404 »
+   in ink, until krizaka-internal#8094. */
+.bl-missing.kz-tpl-error {
+  justify-items: start;
+  padding-block: clamp(3rem, 9vw, 7rem);
+  text-align: start;
+}
+.bl-missing.kz-tpl-error .kz-tpl-error-code {
+  font-family: var(--kz-font-sans);
+  font-size: var(--kz-type-body-sm-size);
+  font-weight: 600;
+  line-height: var(--kz-type-body-sm-line-height);
+  letter-spacing: 0;
+  color: var(--kz-text-primary);
+  -webkit-text-stroke: 0;
+}
+.bl-missing.kz-tpl-error h1 {
+  font-weight: 650;
+  letter-spacing: -0.02em;
 }
 
 /* ─── Media of a post: figures, clips, provenance ─── */
@@ -854,7 +856,7 @@ picture {
   }
 }
 .bl-post-layout .kz-toc-aside {
-  max-height: calc(100dvh - var(--kz-anchor-offset, 96px) - 2rem);
+  max-height: calc(100dvh - var(--kz-anchor-offset) - 2rem);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -864,7 +866,6 @@ picture {
   padding-block: 6px;
 }
 .bl-prose h2 {
-  scroll-margin-top: var(--kz-anchor-offset, 96px);
 }
 .bl-prose > p:first-child {
   font-size: 1.1875rem;
@@ -1454,13 +1455,6 @@ picture {
   box-shadow: none;
 }
 
-.kz-404-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  justify-content: center;
-}
-
 /* Following a post: e-mail first (the newsletter form, #subscribe), the RSS feed as a quiet second. */
 .bl-follow {
   display: flex;
@@ -1470,13 +1464,12 @@ picture {
   margin-top: 2rem;
 }
 #subscribe {
-  scroll-margin-top: var(--kz-anchor-offset, 96px);
 }
 
 /* ═══ The reading page in the Cahier (krizaka-ui ADR-004, #417) ═══════════════════════════════════════════════════════
    Calm long-form: every figure (image, clip) numbered in its caption, set in the typewriter like a plate's legend;
    the footnotes (GFM `[^1]`) set as a book's notes under a short rule; every figure of a statistic or a table in lining,
-   tabular digits (--kz-figures — Young Serif draws old-style digits by default). */
+   tabular digits (--kz-figures). */
 .bl-prose {
   counter-reset: bl-fig;
 }

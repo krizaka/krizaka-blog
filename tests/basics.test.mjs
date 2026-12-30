@@ -109,7 +109,7 @@ test("the reading path lists the shelf in order, starting with « Understanding 
   assert.equal(listed[0], "understanding-ai-before-you-start");
 });
 
-test("home and /basics/ show the path as BasicsPath, with the intro; no nav entry in the bar", () => {
+test("home and /basics/ show the path as BasicsPath, with the intro", () => {
   assert.match(read("app/components/pages/HomePage.tsx"), /<BasicsPath /);
   assert.match(read("app/components/pages/BasicsPage.tsx"), /<BasicsPath /);
   assert.match(read("app/components/pages/BasicsPath.tsx"), /<ol className="bl-path"/);
@@ -117,7 +117,6 @@ test("home and /basics/ show the path as BasicsPath, with the intro; no nav entr
     const b = messages[l].basics;
     assert.ok(b.for && b.startHere && b.step.includes("{n}") && b.step.includes("{total}"), `${l} words`);
   }
-  assert.doesNotMatch(read("app/components/TopBar.tsx"), /basics/i);
 });
 
 test("a withdrawn basic keeps a stub at its address, to the shelf (krizaka/.github#413)", async () => {
