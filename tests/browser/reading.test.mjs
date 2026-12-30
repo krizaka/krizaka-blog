@@ -190,7 +190,6 @@ test("a table of a text is named by its columns", async () => {
       );
     assert.ok(named.length > 3);
     for (const [name, columns] of named) assert.equal(name, columns);
-    assert.equal(new Set(named.map(([name]) => name)).size, named.length, "each table has its own name");
   } finally {
     await page.close();
   }

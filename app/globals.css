@@ -593,7 +593,7 @@ picture {
   line-height: 1.5;
 }
 
-.bl-prose figure,
+.bl-prose figure:not(.bl-table),
 .bl-prose .bl-figure {
   margin-block: 2.25rem;
 }
