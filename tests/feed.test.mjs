@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { RENAMED } from "./renamed-chapters.mjs";
 
 /* /feed.xml is pure RSS, for readers: no XSLT (Chrome is removing it). RSS and Atom stay as files, not as pages (krizaka-blog#123):
    the human page /feed/ is gone — its address is a stub to the story — and every « RSS » link of the site names the file itself. The
@@ -99,4 +103,42 @@ test("the feeds show each entry's publishedAt, the instant they are ordered by (
   assert.match(feeds, /<published>\$\{published\(p\)\}/);
   assert.match(feeds, /date_published: published\(p\)/);
   assert.doesNotMatch(feeds, /iso\(p\.date\)/);
+});
+
+/** lib/feeds.ts as the build runs it: bundled, with the imports of the app (`@/…`, no extension) resolved. */
+async function loadFeeds() {
+  const { build } = await import("esbuild");
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const outfile = join(mkdtempSync(join(tmpdir(), "feeds-")), "feeds.mjs");
+  await build({
+    entryPoints: [join(root, "lib/feeds.ts")],
+    outfile,
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    logLevel: "error",
+    absWorkingDir: root,
+    banner: { js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);' },
+  });
+  return import(pathToFileURL(outfile).href);
+}
+
+test("a renamed chapter keeps its identifier in the feeds", async () => {
+  const { atom, feedEntriesOf, jsonFeed, rss } = await loadFeeds();
+  for (const locale of ["en", "fr"]) {
+    const entries = feedEntriesOf(locale);
+    const xml = rss(locale, entries);
+    const feed = atom(locale, entries);
+    const items = new Map(JSON.parse(jsonFeed(locale, entries)).items.map((i) => [i.id, i.url]));
+    const address = (slug) => `https://blog.krizaka.com${locale === "fr" ? "/fr" : ""}/story/${slug}/`;
+    for (const [old, now] of Object.entries(RENAMED)) {
+      const [id, url] = [address(old), address(now)];
+      assert.ok(xml.includes(`<link>${url}</link>\n      <guid isPermaLink="false">${id}</guid>`), `RSS ${url}`);
+      assert.ok(feed.includes(`<link href="${url}"/>\n    <id>${id}</id>`), `Atom ${url}`);
+      assert.equal(items.get(id), url, `JSON Feed ${url}`);
+    }
+    const other = address("why-krizaka");
+    assert.ok(xml.includes(`<guid isPermaLink="true">${other}</guid>`), "a chapter that never moved is as it was");
+    assert.equal(items.get(other), other);
+  }
 });
