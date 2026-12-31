@@ -60,7 +60,7 @@ export default function CaptchaWidget({
   label: string;
   language: string;
 }>) {
-  const host = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLFieldSetElement>(null);
 
   useEffect(() => {
     if (!CAPTCHA_SITE_KEY || !host.current) return;
@@ -76,7 +76,9 @@ export default function CaptchaWidget({
         // Invisible unless Cloudflare needs the visitor to act (then the box appears in place).
         appearance: "interaction-only",
         // Then it stands clear of the words above; before, it takes no room.
-        "before-interactive-callback": () => el.setAttribute("data-shown", ""),
+        "before-interactive-callback": () => {
+          el.dataset.shown = "";
+        },
         theme: currentTheme(),
         language,
         callback: (token: string) => onToken(token),
@@ -116,10 +118,9 @@ export default function CaptchaWidget({
 
   if (!CAPTCHA_SITE_KEY) return null;
   return (
-    <div
+    <fieldset
       ref={host}
-      className="max-w-full overflow-hidden empty:hidden data-shown:mt-4"
-      role="group"
+      className="min-w-0 max-w-full overflow-hidden empty:hidden data-shown:mt-4"
       aria-label={label}
     />
   );

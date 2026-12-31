@@ -111,3 +111,13 @@ test("a check that cannot load says so, and the form can be sent again", () =>
     assert.deepEqual(received, []);
     assert.equal(asked.length, 2, "a new check is asked for at once");
   }));
+
+test("the box of the check stands clear of the words above only when Cloudflare needs the reader", () =>
+  open("page", {}, async (page) => {
+    await page.focus(FIELD);
+    await page.waitForFunction(() => globalThis.check);
+    const box = page.locator("form fieldset");
+    assert.equal(await box.getAttribute("data-shown"), null);
+    await page.evaluate(() => globalThis.check["before-interactive-callback"]());
+    assert.equal(await box.getAttribute("data-shown"), "");
+  }));
