@@ -36,7 +36,7 @@
   (`app/global-not-found.tsx`) is one file for both languages; a line of script shows the one of the address.
 - A chapter and a basic are one page (krizaka-internal#8122), `app/components/pages/ReadingPage.tsx`: the way back, the title, the sentence, one line
   of facts, what a chapter faced and built; the cover, once, at most 60rem wide; the text (`article.bl-article`, which the books are cut from) with
-  its contents on the right, chips above it under 64rem; then the texts around it, the books and the newsletter
+  its contents on the left (words 38rem wide, figures and tables up to 48rem), chips above it under 64rem; then the texts around it, the books and the newsletter
   (`scripts/check-post-pages.mjs` holds the order). No byline, no share row; a chapter ends on « Wu-sama » in blue ink (`Signature.tsx`). The author of a page, in its metadata, its JSON-LD
   and the feeds, is the Organization, whatever the front matter says.
 - The share card (`lib/og-card.tsx`) is the page's cover on plain paper with no word on it, the title, the blog's name and the mark.

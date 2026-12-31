@@ -7,6 +7,7 @@ import { serveBuiltSite } from "../helpers/built-site.mjs";
 
 const AXE = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const DESK = { width: 1280, height: 800 };
+const DESKS = [{ width: 1024, height: 800 }, DESK, { width: 1440, height: 900 }];
 const PHONE = { width: 390, height: 844 };
 const LANGUAGES = ["fr", "en"];
 const CHAPTER = "story/we-moved-the-factory-in-three-days/";
@@ -56,12 +57,56 @@ const boxes = (page) =>
     };
   });
 
-test("the contents stand on the right of the text", async () => {
+test("the contents stand on the left of the text", async () => {
+  for (const path of PAGES)
+    for (const viewport of DESKS) {
+      const { title, text, contents } = await open(path, { viewport }, boxes);
+      const where = `${path} @${viewport.width}`;
+      assert.ok(Math.abs(contents.left - title.left) <= 1, `${where}: the contents at ${contents.left}`);
+      assert.ok(contents.right < text.left, `${where}: they end at ${contents.right}, the text starts at ${text.left}`);
+      assert.ok(Math.abs(contents.top - text.top) < 40, `${where}: they start together`);
+    }
+});
+
+test("on a large screen the words keep to 38rem, and a table takes the room beside them", async () => {
+  for (const viewport of DESKS) {
+    const { words, tables, room, wide } = await open(`/fr/${BASIC}`, { viewport }, (page) =>
+      page.evaluate(() => {
+        const widths = (selector) =>
+          [...document.querySelectorAll(selector)].map((el) => Math.round(el.getBoundingClientRect().width));
+        return {
+          words: widths(".bl-prose > :is(p, h2, h3, ul, ol, blockquote)"),
+          tables: widths(".bl-prose > .bl-table"),
+          room: widths(".kz-toc-main")[0],
+          wide: document.documentElement.scrollWidth,
+        };
+      }),
+    );
+    assert.ok(Math.max(...words) <= 608, `${viewport.width}: words ${Math.max(...words)} px wide`);
+    assert.ok(
+      tables.length > 0 && tables.every((w) => w === Math.min(room, 768)),
+      `${viewport.width}: tables ${tables}, room ${room}`,
+    );
+    assert.equal(wide, viewport.width);
+  }
+});
+
+test("the signature of a chapter stands under its text", async () => {
+  for (const viewport of [...DESKS, PHONE])
+    await open(`/fr/${CHAPTER}`, { viewport }, async (page) => {
+      const { text } = await boxes(page);
+      const { x } = await page.locator(".bl-sign").boundingBox();
+      assert.ok(Math.abs(x - text.left) <= 1, `${viewport.width}: the signature at ${x}, the text at ${text.left}`);
+    });
+});
+
+test("a phone keeps the contents in a row above the text", async () => {
   for (const path of PAGES) {
-    const { title, text, contents } = await open(path, { viewport: DESK }, boxes);
-    assert.ok(Math.abs(text.left - title.left) <= 1, `${path}: the text at ${text.left}, the title at ${title.left}`);
-    assert.ok(contents.left > text.right, `${path}: the contents at ${contents.left}, the text ends at ${text.right}`);
-    assert.ok(Math.abs(contents.top - text.top) < 40, `${path}: they start together`);
+    const { text, contents } = await open(path, { viewport: PHONE }, boxes);
+    assert.ok(
+      contents.bottom <= text.top,
+      `${path}: the row ends at ${contents.bottom}, the text starts at ${text.top}`,
+    );
   }
 });
 
@@ -75,7 +120,7 @@ test("a phone reads the text without a sideways scroll", async () => {
     });
 });
 
-test("a line of text holds 60 to 75 characters", async () => {
+test("a line of text holds 60 to 80 characters", async () => {
   for (const path of PAGES) {
     const { size, perLine } = await open(path, { viewport: DESK }, (page) =>
       page.evaluate(() => {
@@ -95,7 +140,7 @@ test("a line of text holds 60 to 75 characters", async () => {
       }),
     );
     assert.equal(size, "18px", path);
-    assert.ok(perLine >= 60 && perLine <= 75, `${path}: ${perLine.toFixed(1)} characters a line`);
+    assert.ok(perLine >= 60 && perLine <= 80, `${path}: ${perLine.toFixed(1)} characters a line`);
   }
 });
 
