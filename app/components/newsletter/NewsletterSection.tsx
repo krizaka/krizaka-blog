@@ -9,7 +9,7 @@ export function NewsletterSection({ locale }: Readonly<{ locale: Locale }>) {
   return (
     <Section id="subscribe" title={asSentence(n.endOfPostTitle)} layout="split" reveal={false}>
       <p className="mt-0 mb-6 max-w-[58ch] text-body-lg text-fg lg:pt-1.5">{n.endOfPostLead}</p>
-      <SubscribeForm id="nl-post" submit="submitShort" />
+      <SubscribeForm id="nl-post" place="text" />
     </Section>
   );
 }

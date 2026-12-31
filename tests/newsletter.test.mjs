@@ -481,7 +481,10 @@ test("the notice gives a title and a contact, never a name", async () => {
     ]);
     assert.doesNotMatch(html, PERSON, locale);
     assert.doesNotMatch(html, /Krizaka inc\./, `${locale}: « Inc. » has its capital`);
-    assert.ok(html.indexOf("<dl") < html.indexOf("<form"), `${locale}: the notice comes before the form`);
+    const form = /<form\b[\s\S]*?<\/form>/.exec(html);
+    assert.ok(form.index < html.indexOf("<dl"), `${locale}: the form comes first, the notice under it`);
+    assert.ok(form[0].includes('href="#confidentialite"'), `${locale}: the form leads to the notice`);
+    assert.equal(html.match(/<form\b/g).length, 1, `${locale}: one form`);
   }
 });
 
@@ -681,11 +684,12 @@ test("no lookup form: no unsubscribe-request action or page; the notice says the
    on screen or takes focus (Lighthouse mobile: the eager script cost the home and post pages points of performance). */
 import { whenWanted } from "../lib/when-wanted.ts";
 
-function fakeForm() {
+function fakeForm(focused = false) {
   const handlers = new Map();
   return {
     addEventListener: (t, h) => handlers.set(t, h),
     removeEventListener: (t) => handlers.delete(t),
+    matches: () => focused,
     fire: (t) => handlers.get(t)?.(),
     handlers,
   };
@@ -734,6 +738,23 @@ test("focusing the form is enough, and it fires once", () =>
     made[0].cb([{ isIntersecting: true }]);
     assert.equal(calls, 1);
   }));
+
+test("a form of the first screen waits for the focus, however long it is seen", () =>
+  withObserver((made) => {
+    const form = fakeForm();
+    let calls = 0;
+    whenWanted(form, () => calls++, "focused");
+    assert.equal(made.length, 0, "nobody watches the screen");
+    assert.equal(calls, 0);
+    form.fire("focusin");
+    assert.equal(calls, 1);
+  }));
+
+test("a form that has the focus before the page's script is wanted at once", () => {
+  let calls = 0;
+  whenWanted(fakeForm(true), () => calls++, "focused");
+  assert.equal(calls, 1);
+});
 
 test("without IntersectionObserver the focus still loads it; the cleanup cancels a pending load", () => {
   const real = globalThis.IntersectionObserver;
