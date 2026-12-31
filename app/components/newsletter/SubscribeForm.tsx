@@ -55,7 +55,7 @@ const PLACES = {
     /* Stands for a field with no box and a button of text, which @krizaka/ui does not have: the line under both is the field's border,
        and takes the accent when the field has the focus; the button keeps its own ring. */
     line: "flex items-stretch gap-2 border-b border-border-control transition-[border-color,box-shadow] has-[input:focus]:border-accent has-[input:focus]:shadow-[0_1px_0_var(--kz-accent)] has-[input[aria-invalid=true]]:border-danger",
-    input: "rounded-none border-0 bg-transparent px-0 text-base focus-visible:ring-0",
+    input: "rounded-none border-0 bg-transparent px-0 text-base focus-visible:ring-0 focus-visible:outline-none!",
     button: "px-2 text-base font-semibold text-fg-accent hover:bg-transparent hover:text-fg-accent hover:underline",
   },
   text: {

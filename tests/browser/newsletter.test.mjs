@@ -89,6 +89,8 @@ test("the field and the button each show the focus of the keyboard", async () =>
       await field.focus();
       await page.waitForTimeout(250); // the line changes colour in a transition
       assert.notEqual(await drawn(field), fieldBefore, `${colorScheme}: the field`);
+      const frame = await field.evaluate((el) => getComputedStyle(el).outlineStyle);
+      assert.equal(frame, "none", `${colorScheme}: the line shows it, not a frame`);
       await page.keyboard.press("Tab");
       await page.waitForTimeout(250);
       assert.ok(await button.evaluate((el) => el === document.activeElement));
