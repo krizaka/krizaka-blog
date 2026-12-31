@@ -168,7 +168,7 @@ export function ReadingEnd({ text }: Readonly<{ text: Chapter | Post }>) {
 }
 
 /* One text of the blog, a chapter (/story/<slug>/) or a basic (/basics/<slug>/): its head, its cover once, the text with its contents on
-   the right, then what comes next. */
+   the left, then what comes next. */
 export function ReadingPage({ text }: Readonly<{ text: Chapter | Post }>) {
   const { locale } = text;
   const { toc, data } = settingOf(text);

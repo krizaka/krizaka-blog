@@ -111,13 +111,19 @@ const figureHead = () => {
   return out;
 };
 
-/* A chapter and a basic hang on one line (krizaka-internal#8122): the title, the cover and the text start at the same left edge. */
+/* A chapter and a basic hang on one line (krizaka-internal#8122): the title, the cover and the text start at the same left edge.
+   From 64rem the contents take that edge and the text stands on their right (krizaka-internal#8656). */
 const readingEdge = () => {
-  const left = (s) => document.querySelector(s)?.getBoundingClientRect().left;
-  const title = left("h1");
-  return [".bl-cover", ".bl-article"]
-    .filter((s) => Math.abs((left(s) ?? title) - title) > 2)
-    .map((s) => `${s} starts at ${Math.round(left(s))} px, the title at ${Math.round(title)} px`);
+  const box = (s) => document.querySelector(s)?.getBoundingClientRect();
+  const title = box("h1")?.left;
+  const [contents, text] = [box(".bl-reading > .kz-toc-aside"), box(".bl-article")];
+  const beside = matchMedia("(min-width: 64rem)").matches && contents?.width > 0;
+  const out = [".bl-cover", beside ? ".bl-reading > .kz-toc-aside" : ".bl-article"]
+    .filter((s) => Math.abs((box(s)?.left ?? title) - title) > 2)
+    .map((s) => `${s} starts at ${Math.round(box(s).left)} px, the title at ${Math.round(title)} px`);
+  if (beside && text && text.left < contents.right)
+    out.push(`the text starts at ${Math.round(text.left)} px, its contents end at ${Math.round(contents.right)} px`);
+  return out;
 };
 
 const LAYOUT_CHECKS = [sidewaysScroll, chromePastEdge, contentPastEdge, titleOverflow, figureHead, readingEdge];
