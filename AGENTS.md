@@ -45,7 +45,7 @@
 - Confidentiality: no registration number, company e-mail, private folder name, founder-machine path or key-looking value in content (`scripts/content-rules.mjs`).
 - Commercial names only (Verikora, Folioviv, Sovkora); published chapters keep the names of their day (see [docs/agents.md](docs/agents.md), « Commercial names »).
 - Newsletter: double opt-in, nothing stored before the click, no tracking, CAPTCHA never loads with the page; the list is bounded (`MAX_SUBSCRIBERS`). Detail in [docs/agents.md](docs/agents.md) §3.1.
-- Keep `APP_INDEXING_ENABLED` as set in `.do/app.yaml`; `scripts/check-seo-family.mjs` is the family's file, copied unchanged.
+- Keep `APP_INDEXING_ENABLED` as set in `.do/app.yaml`; the SEO check is `krizaka-seo-family` of `@krizaka/config`, never a copy.
 - Anti-slop (ADR-015): a closed set is a type, never a string compared by hand; use `?.` and `??`; no `*Utils`, `*Helper`, `*Manager`.
 - Start a fix with a failing test; never commit a secret, a capture or a log; no production data in a session.
 - Keep the edit hook in `.claude/settings.json`: `npx --no-install krizaka-edit-check` on `Edit|Write`.
